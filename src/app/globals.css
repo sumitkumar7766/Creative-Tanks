@@ -1,26 +1,112 @@
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
-}
-
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
-
-@media (prefers-color-scheme: dark) {
+@layer base {
   :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+    --background: #08090D;
+    --foreground: #FFFFFF;
+    --card: #0E1015;
+    --card-foreground: #FFFFFF;
+    --popover: #0E1015;
+    --popover-foreground: #FFFFFF;
+    --primary: #FF6B35;
+    --primary-foreground: #FFFFFF;
+    --secondary: #161922;
+    --secondary-foreground: #FFFFFF;
+    --muted: #1E2330;
+    --muted-foreground: #94A3B8;
+    --accent: #FF6B35;
+    --accent-foreground: #FFFFFF;
+    --destructive: #EF4444;
+    --destructive-foreground: #FFFFFF;
+    --border: rgba(255, 255, 255, 0.08);
+    --input: rgba(255, 255, 255, 0.12);
+    --ring: #FF6B35;
   }
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  background-color: #08090D;
+  color: #FFFFFF;
+  overflow-x: hidden;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  selection-background-color: #FF6B35;
+  selection-color: #FFFFFF;
+}
+
+::selection {
+  background: #FF6B35;
+  color: #FFFFFF;
+}
+
+/* Custom 3D & glow utility classes */
+.glow-orange {
+  box-shadow: 0 0 30px -5px rgba(255, 107, 53, 0.35);
+}
+
+.glow-orange-lg {
+  box-shadow: 0 0 60px -10px rgba(255, 107, 53, 0.5);
+}
+
+.glow-orange-text {
+  text-shadow: 0 0 25px rgba(255, 107, 53, 0.6);
+}
+
+.glass-card {
+  background: rgba(14, 16, 21, 0.75);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.glass-card-hover {
+  transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.glass-card-hover:hover {
+  background: rgba(20, 24, 33, 0.85);
+  border-color: rgba(255, 107, 53, 0.4);
+  transform: translateY(-4px);
+  box-shadow: 0 12px 30px -10px rgba(255, 107, 53, 0.25);
+}
+
+.perspective-1000 {
+  perspective: 1000px;
+}
+
+.transform-style-3d {
+  transform-style: preserve-3d;
+}
+
+/* Custom scrollbars */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: #08090D;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #1E2330;
+  border-radius: 4px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #FF6B35;
+}
+
+@keyframes pulseGlow {
+  0%, 100% {
+    opacity: 0.4;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.8;
+    transform: scale(1.05);
+  }
+}
+
+.animate-pulse-glow {
+  animation: pulseGlow 4s infinite ease-in-out;
 }
