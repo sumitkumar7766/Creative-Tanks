@@ -11,26 +11,30 @@ export default function TrophyScene3D() {
     if (!container) return;
 
     const scene = new THREE.Scene();
-    const width = container.clientWidth || 320;
-    const height = container.clientHeight || 320;
+    let width = container.clientWidth || 320;
+    let height = container.clientHeight || 300;
 
     const camera = new THREE.PerspectiveCamera(40, width / height, 0.1, 100);
-    camera.position.set(0, 0.5, 3.8);
+    camera.position.set(0, 0.5, width < 480 ? 4.3 : 3.8);
 
-    const renderer = new THREE.WebGLRenderer({ alpha: true, antialias: true, powerPreference: "high-performance" });
+    const renderer = new THREE.WebGLRenderer({
+      alpha: true,
+      antialias: true,
+      powerPreference: "high-performance",
+    });
     renderer.setSize(width, height);
     renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
     container.appendChild(renderer.domElement);
 
     // Warm ambient & golden spotlight
-    const ambientLight = new THREE.AmbientLight(0xffffff, 1.2);
+    const ambientLight = new THREE.AmbientLight(0xffffff, 1.4);
     scene.add(ambientLight);
 
-    const goldSpot = new THREE.PointLight(0xffb703, 4, 10);
+    const goldSpot = new THREE.PointLight(0xffb703, 4.5, 10);
     goldSpot.position.set(2, 2.5, 2.5);
     scene.add(goldSpot);
 
-    const orangeRim = new THREE.PointLight(0xff6b35, 3, 8);
+    const orangeRim = new THREE.PointLight(0xff6b35, 3.5, 8);
     orangeRim.position.set(-2, -1, 1.5);
     scene.add(orangeRim);
 
@@ -89,7 +93,7 @@ export default function TrophyScene3D() {
 
     // 4. Handles (Torus arcs on left and right)
     const handleGeo = new THREE.TorusGeometry(0.35, 0.05, 16, 32, Math.PI * 1.2);
-    
+
     const leftHandle = new THREE.Mesh(handleGeo, goldMat);
     leftHandle.position.set(-0.68, 0.35, 0);
     leftHandle.rotation.z = Math.PI * 0.4;
@@ -100,7 +104,7 @@ export default function TrophyScene3D() {
     rightHandle.rotation.z = -Math.PI * 0.4;
     trophyGroup.add(rightHandle);
 
-    // 5. Sparkling starburst particles around the trophy
+    // 5. Starburst particles around the trophy
     const starCount = 30;
     const starGeo = new THREE.BufferGeometry();
     const starPos = new Float32Array(starCount * 3);
@@ -120,14 +124,43 @@ export default function TrophyScene3D() {
     const starField = new THREE.Points(starGeo, starMat);
     trophyGroup.add(starField);
 
-    // Animation & subtle rotation
+    // Interactive mouse / touch dragging
+    let isDragging = false;
+    let prevPointerX = 0;
+    let dragRotation = 0;
+
+    const onPointerDown = (e: MouseEvent | TouchEvent) => {
+      isDragging = true;
+      prevPointerX = "touches" in e ? e.touches[0].clientX : e.clientX;
+    };
+
+    const onPointerMove = (e: MouseEvent | TouchEvent) => {
+      if (!isDragging) return;
+      const currentX = "touches" in e ? e.touches[0].clientX : e.clientX;
+      const deltaX = currentX - prevPointerX;
+      dragRotation += deltaX * 0.01;
+      prevPointerX = currentX;
+    };
+
+    const onPointerUp = () => {
+      isDragging = false;
+    };
+
+    container.addEventListener("mousedown", onPointerDown);
+    container.addEventListener("touchstart", onPointerDown, { passive: true });
+    window.addEventListener("mousemove", onPointerMove, { passive: true });
+    window.addEventListener("touchmove", onPointerMove, { passive: true });
+    window.addEventListener("mouseup", onPointerUp);
+    window.addEventListener("touchend", onPointerUp);
+
+    // Animation & gentle rotation
     let frameId: number;
     let clock = new THREE.Clock();
 
     const animate = () => {
       frameId = requestAnimationFrame(animate);
       const t = clock.getElapsedTime();
-      trophyGroup.rotation.y = Math.sin(t * 0.6) * 0.35;
+      trophyGroup.rotation.y = dragRotation + Math.sin(t * 0.6) * 0.35;
       trophyGroup.position.y = Math.sin(t * 1.2) * 0.04;
       starField.rotation.y = t * 0.2;
       renderer.render(scene, camera);
@@ -137,19 +170,26 @@ export default function TrophyScene3D() {
 
     const handleResize = () => {
       if (!container) return;
-      const nw = container.clientWidth;
-      const nh = container.clientHeight;
-      camera.aspect = nw / nh;
+      width = container.clientWidth;
+      height = container.clientHeight;
+      camera.aspect = width / height;
+      camera.position.z = width < 480 ? 4.3 : 3.8;
       camera.updateProjectionMatrix();
-      renderer.setSize(nw, nh);
+      renderer.setSize(width, height);
     };
 
     window.addEventListener("resize", handleResize);
 
     return () => {
+      container.removeEventListener("mousedown", onPointerDown);
+      container.removeEventListener("touchstart", onPointerDown);
+      window.removeEventListener("mousemove", onPointerMove);
+      window.removeEventListener("touchmove", onPointerMove);
+      window.removeEventListener("mouseup", onPointerUp);
+      window.removeEventListener("touchend", onPointerUp);
       window.removeEventListener("resize", handleResize);
       cancelAnimationFrame(frameId);
-      if (container && renderer.domElement) {
+      if (container && renderer.domElement && container.contains(renderer.domElement)) {
         container.removeChild(renderer.domElement);
       }
       renderer.dispose();
@@ -159,7 +199,8 @@ export default function TrophyScene3D() {
   return (
     <div
       ref={containerRef}
-      className="relative w-full h-[260px] sm:h-[300px] flex items-center justify-center pointer-events-none"
+      style={{ touchAction: "pan-y" }}
+      className="relative w-full h-[240px] sm:h-[280px] lg:h-[300px] flex items-center justify-center cursor-grab active:cursor-grabbing select-none"
     />
   );
 }

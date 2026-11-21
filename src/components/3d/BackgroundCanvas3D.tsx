@@ -10,6 +10,9 @@ export default function BackgroundCanvas3D() {
     const canvas = canvasRef.current;
     if (!canvas) return;
 
+    const isMobile = window.innerWidth < 768;
+    const particleCount = isMobile ? 80 : 180;
+
     const scene = new THREE.Scene();
     const camera = new THREE.PerspectiveCamera(60, window.innerWidth / window.innerHeight, 1, 1000);
     camera.position.z = 400;
@@ -24,7 +27,6 @@ export default function BackgroundCanvas3D() {
     renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.5));
 
     // Particle field
-    const particleCount = 220;
     const geometry = new THREE.BufferGeometry();
     const positions = new Float32Array(particleCount * 3);
     const colors = new Float32Array(particleCount * 3);
@@ -32,7 +34,7 @@ export default function BackgroundCanvas3D() {
 
     const orangeColor = new THREE.Color(0xff6b35);
     const amberColor = new THREE.Color(0xf59e0b);
-    const darkOrangeColor = new THREE.Color(0x993d14);
+    const darkOrangeColor = new THREE.Color(0x8a320c);
 
     for (let i = 0; i < particleCount; i++) {
       positions[i * 3] = (Math.random() - 0.5) * 1200;
@@ -45,17 +47,17 @@ export default function BackgroundCanvas3D() {
       colors[i * 3 + 1] = chosenColor.g;
       colors[i * 3 + 2] = chosenColor.b;
 
-      velocities[i] = 0.2 + Math.random() * 0.6;
+      velocities[i] = 0.2 + Math.random() * 0.5;
     }
 
     geometry.setAttribute("position", new THREE.BufferAttribute(positions, 3));
     geometry.setAttribute("color", new THREE.BufferAttribute(colors, 3));
 
     const material = new THREE.PointsMaterial({
-      size: 3.5,
+      size: isMobile ? 2.5 : 3.5,
       vertexColors: true,
       transparent: true,
-      opacity: 0.55,
+      opacity: 0.5,
       blending: THREE.AdditiveBlending,
     });
 
@@ -84,8 +86,8 @@ export default function BackgroundCanvas3D() {
       geometry.attributes.position.needsUpdate = true;
 
       // Subtle parallax reaction to scroll
-      particles.rotation.y = scrollY * 0.0003;
-      particles.rotation.x = scrollY * 0.00015;
+      particles.rotation.y = scrollY * 0.0002;
+      particles.rotation.x = scrollY * 0.0001;
 
       renderer.render(scene, camera);
     };
@@ -111,7 +113,8 @@ export default function BackgroundCanvas3D() {
   return (
     <canvas
       ref={canvasRef}
-      className="fixed inset-0 pointer-events-none z-0 opacity-70"
+      style={{ touchAction: "none" }}
+      className="fixed inset-0 pointer-events-none z-0 opacity-60"
     />
   );
 }

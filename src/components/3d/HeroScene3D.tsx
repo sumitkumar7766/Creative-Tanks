@@ -12,32 +12,37 @@ export default function HeroScene3D() {
 
     // 1. Scene, Camera, Renderer
     const scene = new THREE.Scene();
-    const width = container.clientWidth;
-    const height = container.clientHeight;
+    let width = container.clientWidth || 360;
+    let height = container.clientHeight || 420;
 
     const camera = new THREE.PerspectiveCamera(45, width / height, 0.1, 1000);
-    camera.position.set(0, 1.2, 5.5);
+    // Dynamic camera distance: pull back slightly on narrow mobile screens so the model isn't clipped
+    camera.position.set(0, 1.1, width < 640 ? 6.8 : 5.4);
 
-    const renderer = new THREE.WebGLRenderer({ alpha: true, antialias: true, powerPreference: "high-performance" });
+    const renderer = new THREE.WebGLRenderer({
+      alpha: true,
+      antialias: true,
+      powerPreference: "high-performance",
+    });
     renderer.setSize(width, height);
     renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
-    renderer.toneMappingExposure = 1.2;
+    renderer.toneMappingExposure = 1.25;
     container.appendChild(renderer.domElement);
 
     // 2. Lighting (Cinematic rim & volcanic orange glow)
-    const ambientLight = new THREE.AmbientLight(0x0e1015, 2.5);
+    const ambientLight = new THREE.AmbientLight(0x0e1015, 2.8);
     scene.add(ambientLight);
 
-    const mainOrangeLight = new THREE.PointLight(0xff6b35, 4, 15);
+    const mainOrangeLight = new THREE.PointLight(0xff6b35, 4.5, 16);
     mainOrangeLight.position.set(2, 3, 3);
     scene.add(mainOrangeLight);
 
-    const secondaryGoldLight = new THREE.PointLight(0xf59e0b, 2.5, 12);
+    const secondaryGoldLight = new THREE.PointLight(0xf59e0b, 2.8, 12);
     secondaryGoldLight.position.set(-3, -1, 2);
     scene.add(secondaryGoldLight);
 
-    const bottomGlow = new THREE.PointLight(0xff4500, 3, 10);
+    const bottomGlow = new THREE.PointLight(0xff4500, 3.5, 10);
     bottomGlow.position.set(0, -2.5, 1);
     scene.add(bottomGlow);
 
@@ -52,8 +57,8 @@ export default function HeroScene3D() {
     const baseGeo = new THREE.BoxGeometry(2.4, 0.08, 1.6);
     const darkMetalMat = new THREE.MeshStandardMaterial({
       color: 0x12151d,
-      metalness: 0.85,
-      roughness: 0.25,
+      metalness: 0.88,
+      roughness: 0.22,
     });
     const laptopBase = new THREE.Mesh(baseGeo, darkMetalMat);
     laptopBase.position.y = -0.4;
@@ -183,28 +188,28 @@ export default function HeroScene3D() {
     ring2.rotation.y = -Math.PI / 4;
     centralGroup.add(ring2);
 
-    // 6. Floating 3D Tech Tokens (React, Python, Node, JS, Next, DB, Angular)
+    // 6. Floating 3D Tech Tokens
     const tokenMaterials = [
-      new THREE.MeshStandardMaterial({ color: 0x61dafb, metalness: 0.8, roughness: 0.2 }), // React Cyan
-      new THREE.MeshStandardMaterial({ color: 0xff6b35, metalness: 0.7, roughness: 0.3 }), // CT Orange
-      new THREE.MeshStandardMaterial({ color: 0x47a248, metalness: 0.8, roughness: 0.2 }), // Node/Mongo Green
-      new THREE.MeshStandardMaterial({ color: 0xf7df1e, metalness: 0.6, roughness: 0.3 }), // JS Yellow
-      new THREE.MeshStandardMaterial({ color: 0x8b5cf6, metalness: 0.8, roughness: 0.2 }), // Purple Accent
-      new THREE.MeshStandardMaterial({ color: 0x38bdf8, metalness: 0.9, roughness: 0.1 }), // Tailwind Blue
+      new THREE.MeshStandardMaterial({ color: 0x61dafb, metalness: 0.8, roughness: 0.2 }),
+      new THREE.MeshStandardMaterial({ color: 0xff6b35, metalness: 0.7, roughness: 0.3 }),
+      new THREE.MeshStandardMaterial({ color: 0x47a248, metalness: 0.8, roughness: 0.2 }),
+      new THREE.MeshStandardMaterial({ color: 0xf7df1e, metalness: 0.6, roughness: 0.3 }),
+      new THREE.MeshStandardMaterial({ color: 0x8b5cf6, metalness: 0.8, roughness: 0.2 }),
+      new THREE.MeshStandardMaterial({ color: 0x38bdf8, metalness: 0.9, roughness: 0.1 }),
     ];
 
     const tokens: THREE.Mesh[] = [];
     const tokenOffsets = [
-      { x: -2.4, y: 1.4, z: 0.5, speed: 0.8, rotSpeed: 0.02 },
-      { x: 2.5, y: 1.2, z: -0.4, speed: 0.6, rotSpeed: -0.015 },
-      { x: -2.1, y: -0.8, z: 0.8, speed: 1.1, rotSpeed: 0.025 },
-      { x: 2.2, y: -0.9, z: 0.4, speed: 0.7, rotSpeed: 0.018 },
-      { x: -1.2, y: 2.1, z: -0.8, speed: 0.9, rotSpeed: -0.02 },
-      { x: 1.6, y: 2.2, z: -0.5, speed: 0.5, rotSpeed: 0.015 },
+      { x: -2.3, y: 1.3, z: 0.5, speed: 0.8, rotSpeed: 0.02 },
+      { x: 2.3, y: 1.1, z: -0.4, speed: 0.6, rotSpeed: -0.015 },
+      { x: -2.0, y: -0.8, z: 0.8, speed: 1.1, rotSpeed: 0.025 },
+      { x: 2.1, y: -0.9, z: 0.4, speed: 0.7, rotSpeed: 0.018 },
+      { x: -1.1, y: 1.9, z: -0.8, speed: 0.9, rotSpeed: -0.02 },
+      { x: 1.5, y: 2.0, z: -0.5, speed: 0.5, rotSpeed: 0.015 },
     ];
 
     tokenOffsets.forEach((cfg, i) => {
-      const geo = i % 2 === 0 ? new THREE.OctahedronGeometry(0.24, 0) : new THREE.IcosahedronGeometry(0.22, 0);
+      const geo = i % 2 === 0 ? new THREE.OctahedronGeometry(0.22, 0) : new THREE.IcosahedronGeometry(0.2, 0);
       const mesh = new THREE.Mesh(geo, tokenMaterials[i % tokenMaterials.length]);
       mesh.position.set(cfg.x, cfg.y, cfg.z);
       centralGroup.add(mesh);
@@ -212,7 +217,7 @@ export default function HeroScene3D() {
     });
 
     // 7. Volcanic Ember Particles
-    const particleCount = 180;
+    const particleCount = width < 640 ? 100 : 180;
     const particleGeo = new THREE.BufferGeometry();
     const positions = new Float32Array(particleCount * 3);
     const particleSpeeds = new Float32Array(particleCount);
@@ -235,7 +240,7 @@ export default function HeroScene3D() {
     const particleSystem = new THREE.Points(particleGeo, particleMat);
     scene.add(particleSystem);
 
-    // 8. Mouse parallax interaction
+    // 8. Mouse & Touch parallax interaction
     let mouseX = 0;
     let mouseY = 0;
     let targetX = 0;
@@ -249,7 +254,19 @@ export default function HeroScene3D() {
       targetY = (y / height - 0.5) * 2;
     };
 
-    window.addEventListener("mousemove", handleMouseMove);
+    const handleTouchMove = (event: TouchEvent) => {
+      if (event.touches.length > 0) {
+        const touch = event.touches[0];
+        const rect = container.getBoundingClientRect();
+        const x = touch.clientX - rect.left;
+        const y = touch.clientY - rect.top;
+        targetX = (x / width - 0.5) * 2;
+        targetY = (y / height - 0.5) * 2;
+      }
+    };
+
+    window.addEventListener("mousemove", handleMouseMove, { passive: true });
+    container.addEventListener("touchmove", handleTouchMove, { passive: true });
 
     // 9. Animation Loop
     let animationFrameId: number;
@@ -298,20 +315,22 @@ export default function HeroScene3D() {
     // 10. Resize handler
     const handleResize = () => {
       if (!container) return;
-      const newWidth = container.clientWidth;
-      const newHeight = container.clientHeight;
-      camera.aspect = newWidth / newHeight;
+      width = container.clientWidth;
+      height = container.clientHeight;
+      camera.aspect = width / height;
+      camera.position.z = width < 640 ? 6.8 : 5.4;
       camera.updateProjectionMatrix();
-      renderer.setSize(newWidth, newHeight);
+      renderer.setSize(width, height);
     };
 
     window.addEventListener("resize", handleResize);
 
     return () => {
       window.removeEventListener("mousemove", handleMouseMove);
+      container.removeEventListener("touchmove", handleTouchMove);
       window.removeEventListener("resize", handleResize);
       cancelAnimationFrame(animationFrameId);
-      if (container && renderer.domElement) {
+      if (container && renderer.domElement && container.contains(renderer.domElement)) {
         container.removeChild(renderer.domElement);
       }
       renderer.dispose();
@@ -321,7 +340,8 @@ export default function HeroScene3D() {
   return (
     <div
       ref={containerRef}
-      className="relative w-full h-[420px] sm:h-[480px] lg:h-[580px] flex items-center justify-center pointer-events-auto cursor-grab active:cursor-grabbing"
+      style={{ touchAction: "pan-y" }}
+      className="relative w-full h-[360px] sm:h-[460px] lg:h-[560px] flex items-center justify-center pointer-events-auto cursor-grab active:cursor-grabbing select-none"
     />
   );
 }

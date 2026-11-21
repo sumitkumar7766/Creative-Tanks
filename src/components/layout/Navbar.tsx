@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useState, useEffect } from "react";
-import Link from "next/navigation";
+import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
   Menu,
@@ -9,18 +9,25 @@ import {
   ChevronDown,
   ArrowRight,
   Sparkles,
-  ShieldCheck,
   Layers,
   Award,
   DollarSign,
   Phone,
   Laptop,
+  Smartphone,
+  Cpu,
+  Cloud,
+  PenTool,
+  Grid,
+  Shield,
+  HelpCircle,
 } from "lucide-react";
 
 export default function Navbar() {
   const [scrolled, setScrolled] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [servicesDropdown, setServicesDropdown] = useState(false);
+  const [mobileServicesOpen, setMobileServicesOpen] = useState(false);
   const pathname = usePathname();
 
   useEffect(() => {
@@ -31,6 +38,27 @@ export default function Navbar() {
     return () => window.removeEventListener("scroll", handleScroll);
   }, []);
 
+  // Lock body scroll when mobile menu is open
+  useEffect(() => {
+    if (mobileMenuOpen) {
+      document.body.style.overflow = "hidden";
+    } else {
+      document.body.style.overflow = "unset";
+    }
+    return () => {
+      document.body.style.overflow = "unset";
+    };
+  }, [mobileMenuOpen]);
+
+  const serviceItems = [
+    { label: "Website Development", href: "/services/website-development", icon: Laptop, price: "From ₹1,399" },
+    { label: "Mobile App Development", href: "/services/mobile-app-development", icon: Smartphone, price: "From ₹9,999" },
+    { label: "AI & ML Solutions", href: "/services/ai-ml-solutions", icon: Cpu, price: "From ₹14,999" },
+    { label: "SaaS Development", href: "/services/saas-development", icon: Cloud, price: "From ₹19,999" },
+    { label: "UI/UX Design", href: "/services/ui-ux-design", icon: PenTool, price: "From ₹3,999" },
+    { label: "Custom Software", href: "/services/custom-software", icon: Grid, price: "From ₹7,999" },
+  ];
+
   const navLinks = [
     { label: "Home", href: "/" },
     { label: "About", href: "/about" },
@@ -40,14 +68,7 @@ export default function Navbar() {
       label: "Services",
       href: "/services",
       hasDropdown: true,
-      items: [
-        { label: "Website Development", href: "/services/website-development" },
-        { label: "Mobile App Development", href: "/services/mobile-app-development" },
-        { label: "AI & ML Solutions", href: "/services/ai-ml-solutions" },
-        { label: "SaaS Development", href: "/services/saas-development" },
-        { label: "UI/UX Design", href: "/services/ui-ux-design" },
-        { label: "Custom Software", href: "/services/custom-software" },
-      ],
+      items: serviceItems,
     },
     { label: "Pricing", href: "/pricing" },
     { label: "Contact", href: "/contact" },
@@ -57,34 +78,34 @@ export default function Navbar() {
     <header
       className={`fixed top-0 left-0 right-0 z-50 transition-all duration-300 ${
         scrolled
-          ? "bg-[#08090D]/85 backdrop-blur-xl border-b border-white/10 shadow-2xl py-3.5"
-          : "bg-transparent py-5"
+          ? "bg-[#08090D]/90 backdrop-blur-xl border-b border-white/10 shadow-2xl py-3"
+          : "bg-transparent py-4 sm:py-5"
       }`}
     >
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex items-center justify-between">
           {/* Brand Logo matching Reference Image */}
-          <a href="/" className="flex items-center gap-3 group">
-            <div className="relative w-10 h-10 rounded-xl bg-gradient-to-br from-[#FF6B35] to-[#B3390B] p-[2px] transition-transform duration-300 group-hover:scale-105 shadow-[0_0_20px_rgba(255,107,53,0.4)]">
-              <div className="w-full h-full bg-[#08090D] rounded-[10px] flex items-center justify-center font-black text-lg tracking-tighter">
+          <Link href="/" className="flex items-center gap-3 group">
+            <div className="relative w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-gradient-to-br from-[#FF6B35] to-[#B3390B] p-[2px] transition-transform duration-300 group-hover:scale-105 shadow-[0_0_20px_rgba(255,107,53,0.4)]">
+              <div className="w-full h-full bg-[#08090D] rounded-[10px] flex items-center justify-center font-black text-base sm:text-lg tracking-tighter">
                 <span className="text-[#FF6B35]">C</span>
                 <span className="text-white">T</span>
               </div>
             </div>
             <div className="flex flex-col">
-              <span className="text-lg font-black tracking-wider text-white leading-none group-hover:text-[#FF6B35] transition-colors">
+              <span className="text-base sm:text-lg font-black tracking-wider text-white leading-none group-hover:text-[#FF6B35] transition-colors">
                 CREATIVE
               </span>
-              <span className="text-xs font-bold tracking-[0.25em] text-[#A1A1AA] leading-tight">
+              <span className="text-[10px] sm:text-xs font-bold tracking-[0.25em] text-[#A1A1AA] leading-tight">
                 TANKS
               </span>
             </div>
-          </a>
+          </Link>
 
           {/* Desktop Navigation */}
           <nav className="hidden lg:flex items-center gap-1 xl:gap-2">
             {navLinks.map((link) => {
-              const isActive = pathname === link.href;
+              const isActive = link.href === "/" ? pathname === "/" : pathname.startsWith(link.href);
 
               if (link.hasDropdown) {
                 return (
@@ -94,34 +115,59 @@ export default function Navbar() {
                     onMouseEnter={() => setServicesDropdown(true)}
                     onMouseLeave={() => setServicesDropdown(false)}
                   >
-                    <a
+                    <Link
                       href={link.href}
-                      className={`px-3.5 py-2 rounded-full text-sm font-medium transition-colors flex items-center gap-1.5 ${
+                      className={`px-3.5 py-2 rounded-full text-xs xl:text-sm font-medium transition-colors flex items-center gap-1.5 ${
                         isActive
-                          ? "bg-white/10 text-white"
+                          ? "bg-[#FF6B35]/20 text-[#FF6B35] border border-[#FF6B35]/40 shadow-[0_0_15px_rgba(255,107,53,0.2)]"
                           : "text-slate-300 hover:text-white hover:bg-white/5"
                       }`}
                     >
-                      {link.label}
+                      <span>{link.label}</span>
                       <ChevronDown
-                        className={`w-4 h-4 transition-transform duration-200 ${
+                        className={`w-3.5 h-3.5 transition-transform duration-200 ${
                           servicesDropdown ? "rotate-180 text-[#FF6B35]" : ""
                         }`}
                       />
-                    </a>
+                    </Link>
 
                     {/* Services Dropdown */}
                     {servicesDropdown && (
-                      <div className="absolute top-full left-0 mt-1 w-64 rounded-2xl bg-[#0E1015]/95 backdrop-blur-2xl border border-white/10 p-2 shadow-2xl shadow-black/80 animate-in fade-in slide-in-from-top-2 duration-200">
-                        {link.items?.map((item) => (
-                          <a
-                            key={item.label}
-                            href={item.href}
-                            className="block px-3.5 py-2.5 rounded-xl text-xs font-medium text-slate-300 hover:text-white hover:bg-white/10 hover:border-l-2 hover:border-[#FF6B35] transition-all"
+                      <div className="absolute top-full left-0 mt-2 w-72 rounded-2xl bg-[#0E1015]/95 backdrop-blur-2xl border border-white/10 p-2.5 shadow-2xl shadow-black/80 animate-in fade-in slide-in-from-top-2 duration-200">
+                        <div className="text-[10px] font-mono uppercase tracking-wider text-[#FF6B35] font-bold px-3 py-1.5 border-b border-white/5 mb-1">
+                          Our Engineering Services
+                        </div>
+                        {link.items?.map((item) => {
+                          const Icon = item.icon;
+                          const isItemActive = pathname === item.href;
+                          return (
+                            <Link
+                              key={item.label}
+                              href={item.href}
+                              className={`flex items-center justify-between px-3 py-2 rounded-xl text-xs font-medium transition-all ${
+                                isItemActive
+                                  ? "bg-[#FF6B35]/20 text-[#FF6B35] border border-[#FF6B35]/30"
+                                  : "text-slate-300 hover:text-white hover:bg-white/5"
+                              }`}
+                            >
+                              <div className="flex items-center gap-2.5">
+                                <Icon className="w-4 h-4 text-[#FF6B35]" />
+                                <span>{item.label}</span>
+                              </div>
+                              <span className="text-[10px] font-mono text-slate-500">
+                                {item.price}
+                              </span>
+                            </Link>
+                          );
+                        })}
+                        <div className="pt-2 mt-1 border-t border-white/5">
+                          <Link
+                            href="/services"
+                            className="block text-center text-[11px] font-bold text-[#FF6B35] hover:underline py-1"
                           >
-                            {item.label}
-                          </a>
-                        ))}
+                            Explore All 12 Services →
+                          </Link>
+                        </div>
                       </div>
                     )}
                   </div>
@@ -129,80 +175,147 @@ export default function Navbar() {
               }
 
               return (
-                <a
+                <Link
                   key={link.label}
                   href={link.href}
-                  className={`px-3.5 py-2 rounded-full text-sm font-medium transition-all ${
+                  className={`px-3.5 py-2 rounded-full text-xs xl:text-sm font-medium transition-all ${
                     isActive
                       ? "bg-[#FF6B35]/20 text-[#FF6B35] border border-[#FF6B35]/40 shadow-[0_0_15px_rgba(255,107,53,0.2)]"
                       : "text-slate-300 hover:text-white hover:bg-white/5"
                   }`}
                 >
                   {link.label}
-                </a>
+                </Link>
               );
             })}
           </nav>
 
           {/* Right Action Buttons */}
           <div className="hidden sm:flex items-center gap-3">
-            <a
+            <Link
               href="/build-your-project"
               className="text-xs uppercase tracking-wider font-semibold text-slate-300 hover:text-white px-3 py-2 transition-colors flex items-center gap-1.5"
             >
               <Sparkles className="w-3.5 h-3.5 text-[#FF6B35]" />
-              Builder
-            </a>
-            <a
+              <span>3D Builder</span>
+            </Link>
+            <Link
               href="/build-your-project"
-              className="relative inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-full text-sm font-semibold text-white bg-gradient-to-r from-[#FF6B35] to-[#FF5514] hover:shadow-[0_0_25px_rgba(255,107,53,0.5)] transition-all duration-300 hover:scale-105 active:scale-95"
+              className="relative inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-full text-xs xl:text-sm font-bold text-white bg-gradient-to-r from-[#FF6B35] to-[#FF5514] hover:shadow-[0_0_25px_rgba(255,107,53,0.5)] transition-all duration-300 hover:scale-105 active:scale-95"
             >
               <span>Start a Project</span>
               <ArrowRight className="w-4 h-4" />
-            </a>
+            </Link>
           </div>
 
-          {/* Mobile Menu Button */}
+          {/* Mobile Menu Toggle Button */}
           <button
             onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-            className="lg:hidden p-2 rounded-xl bg-white/5 text-slate-300 hover:text-white border border-white/10"
-            aria-label="Toggle menu"
+            className="lg:hidden p-2.5 rounded-xl bg-white/5 text-slate-200 hover:text-white border border-white/10 active:scale-95 transition-all"
+            aria-label="Toggle Navigation Menu"
           >
-            {mobileMenuOpen ? <X className="w-6 h-6" /> : <Menu className="w-6 h-6" />}
+            {mobileMenuOpen ? <X className="w-5 h-5 text-[#FF6B35]" /> : <Menu className="w-5 h-5" />}
           </button>
         </div>
       </div>
 
       {/* Mobile Drawer */}
       {mobileMenuOpen && (
-        <div className="lg:hidden fixed inset-x-0 top-[68px] bottom-0 bg-[#08090D]/95 backdrop-blur-2xl border-t border-white/10 p-6 overflow-y-auto">
-          <div className="flex flex-col gap-3">
-            {navLinks.map((link) => (
-              <a
-                key={link.label}
-                href={link.href}
-                onClick={() => setMobileMenuOpen(false)}
-                className="px-4 py-3 rounded-xl text-base font-medium text-slate-200 hover:bg-white/10 hover:text-white flex items-center justify-between"
-              >
-                <span>{link.label}</span>
-                <ArrowRight className="w-4 h-4 text-slate-500" />
-              </a>
-            ))}
-            <div className="pt-4 border-t border-white/10 flex flex-col gap-3">
-              <a
+        <div className="lg:hidden fixed inset-x-0 top-[60px] sm:top-[68px] bottom-0 bg-[#08090D]/95 backdrop-blur-2xl border-t border-white/10 p-5 sm:p-6 overflow-y-auto animate-in fade-in slide-in-from-top-4 duration-200 z-50">
+          <div className="flex flex-col gap-2 max-w-lg mx-auto">
+            {navLinks.map((link) => {
+              const isActive = link.href === "/" ? pathname === "/" : pathname.startsWith(link.href);
+
+              if (link.hasDropdown) {
+                return (
+                  <div key={link.label} className="rounded-2xl bg-white/5 border border-white/5 overflow-hidden">
+                    <button
+                      onClick={() => setMobileServicesOpen(!mobileServicesOpen)}
+                      className="w-full px-4 py-3 text-sm font-semibold text-slate-200 flex items-center justify-between"
+                    >
+                      <span className="flex items-center gap-2">
+                        <span>{link.label}</span>
+                        <span className="text-[10px] px-2 py-0.5 rounded-full bg-[#FF6B35]/20 text-[#FF6B35] font-mono">
+                          12 Available
+                        </span>
+                      </span>
+                      <ChevronDown
+                        className={`w-4 h-4 transition-transform duration-200 ${
+                          mobileServicesOpen ? "rotate-180 text-[#FF6B35]" : "text-slate-400"
+                        }`}
+                      />
+                    </button>
+
+                    {mobileServicesOpen && (
+                      <div className="px-3 pb-3 pt-1 space-y-1 border-t border-white/5">
+                        {link.items?.map((item) => {
+                          const Icon = item.icon;
+                          return (
+                            <Link
+                              key={item.label}
+                              href={item.href}
+                              onClick={() => setMobileMenuOpen(false)}
+                              className="flex items-center justify-between p-2.5 rounded-xl bg-black/40 text-xs text-slate-300 active:bg-[#FF6B35]/20"
+                            >
+                              <div className="flex items-center gap-2">
+                                <Icon className="w-3.5 h-3.5 text-[#FF6B35]" />
+                                <span>{item.label}</span>
+                              </div>
+                              <span className="text-[10px] text-slate-500 font-mono">
+                                {item.price}
+                              </span>
+                            </Link>
+                          );
+                        })}
+                      </div>
+                    )}
+                  </div>
+                );
+              }
+
+              return (
+                <Link
+                  key={link.label}
+                  href={link.href}
+                  onClick={() => setMobileMenuOpen(false)}
+                  className={`px-4 py-3 rounded-2xl text-sm font-semibold flex items-center justify-between transition-all ${
+                    isActive
+                      ? "bg-[#FF6B35]/20 text-[#FF6B35] border border-[#FF6B35]/40"
+                      : "text-slate-200 bg-white/5 hover:bg-white/10"
+                  }`}
+                >
+                  <span>{link.label}</span>
+                  <ArrowRight className="w-4 h-4 opacity-40" />
+                </Link>
+              );
+            })}
+
+            {/* Mobile Actions */}
+            <div className="pt-4 mt-2 border-t border-white/10 flex flex-col gap-3">
+              <Link
                 href="/build-your-project"
                 onClick={() => setMobileMenuOpen(false)}
-                className="w-full text-center py-3 rounded-xl font-semibold text-white bg-gradient-to-r from-[#FF6B35] to-[#FF5514] shadow-lg shadow-[#FF6B35]/25"
+                className="w-full text-center py-3.5 rounded-2xl font-bold text-sm text-white bg-gradient-to-r from-[#FF6B35] to-[#FF5514] shadow-lg shadow-[#FF6B35]/30 flex items-center justify-center gap-2 active:scale-95 transition-all"
               >
-                Start a Project
-              </a>
-              <a
-                href="/admin/login"
-                onClick={() => setMobileMenuOpen(false)}
-                className="w-full text-center py-2.5 rounded-xl font-medium text-xs text-slate-400 hover:text-white border border-white/10 bg-white/5"
-              >
-                Admin Access
-              </a>
+                <Sparkles className="w-4 h-4" />
+                <span>Build Your Project (3D)</span>
+              </Link>
+              <div className="flex items-center justify-between gap-3">
+                <Link
+                  href="/contact"
+                  onClick={() => setMobileMenuOpen(false)}
+                  className="flex-1 text-center py-2.5 rounded-xl font-medium text-xs text-slate-300 border border-white/10 bg-white/5"
+                >
+                  Contact Us
+                </Link>
+                <Link
+                  href="/admin/login"
+                  onClick={() => setMobileMenuOpen(false)}
+                  className="flex-1 text-center py-2.5 rounded-xl font-medium text-xs text-slate-400 hover:text-white border border-white/10 bg-white/5"
+                >
+                  Admin Login
+                </Link>
+              </div>
             </div>
           </div>
         </div>

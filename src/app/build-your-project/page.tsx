@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState, useEffect } from "react";
+import Link from "next/link";
 import Navbar from "@/components/layout/Navbar";
 import Footer from "@/components/layout/Footer";
 import Configurator3D from "@/components/3d/Configurator3D";
@@ -184,10 +185,22 @@ export default function BuildYourProjectPage() {
   ];
 
   const packagesList = [
-    { id: "starter", name: "Starter", desc: "Essential features, fast delivery" },
+    { id: "starter", name: "Starter", desc: "Essential features, fast 3-5 day delivery" },
     { id: "professional", name: "Professional", desc: "Recommended for high conversions & CMS" },
     { id: "business", name: "Business", desc: "Full-stack web application with DB & Auth" },
-    { id: "enterprise", name: "Enterprise / Custom", desc: "Tailored scope and architecture" },
+    { id: "enterprise", name: "Enterprise / Custom", desc: "Tailored enterprise scope & architecture" },
+  ];
+
+  const stepTitles = [
+    "Select Service",
+    "Project Description",
+    "Select Features",
+    "Select Package",
+    "Select Integrations",
+    "Budget Range",
+    "Timeline",
+    "Contact Info",
+    "Review & Submit",
   ];
 
   return (
@@ -195,17 +208,17 @@ export default function BuildYourProjectPage() {
       <BackgroundCanvas3D />
       <Navbar />
 
-      <main className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-32 pb-24">
+      <main className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-28 sm:pt-32 pb-24">
         {/* Header */}
-        <div className="text-center max-w-3xl mx-auto space-y-3 mb-10">
+        <div className="text-center max-w-3xl mx-auto space-y-3 mb-8 sm:mb-12">
           <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-[#FF6B35]/10 border border-[#FF6B35]/40 text-[#FF6B35] text-xs font-bold tracking-wider">
             <Sparkles className="w-3.5 h-3.5" />
-            Interactive 3D Project Configurator
+            <span>Interactive 3D Project Configurator</span>
           </div>
           <h1 className="text-3xl sm:text-5xl font-black tracking-tight text-white">
             Build Your Custom Project.
           </h1>
-          <p className="text-sm sm:text-base text-slate-300">
+          <p className="text-xs sm:text-base text-slate-300 max-w-xl mx-auto">
             Configure your technical scope in 9 smart steps. Watch your 3D architecture stack update
             in real-time with verified indicative server-side pricing.
           </p>
@@ -213,8 +226,8 @@ export default function BuildYourProjectPage() {
 
         {/* Success Modal / Screen */}
         {successData ? (
-          <div className="max-w-2xl mx-auto rounded-3xl bg-[#0E1015] border border-[#FF6B35]/50 p-8 sm:p-12 text-center space-y-6 shadow-2xl shadow-[#FF6B35]/20 animate-in fade-in zoom-in-95 duration-300">
-            <div className="w-16 h-16 rounded-full bg-[#FF6B35]/20 border-2 border-[#FF6B35] flex items-center justify-center mx-auto text-[#FF6B35]">
+          <div className="max-w-2xl mx-auto rounded-3xl bg-[#0E1015] border border-[#FF6B35]/50 p-6 sm:p-12 text-center space-y-6 shadow-2xl shadow-[#FF6B35]/20 animate-in fade-in zoom-in-95 duration-300">
+            <div className="w-14 h-14 sm:w-16 sm:h-16 rounded-full bg-[#FF6B35]/20 border-2 border-[#FF6B35] flex items-center justify-center mx-auto text-[#FF6B35]">
               <CheckCircle2 className="w-8 h-8" />
             </div>
 
@@ -225,7 +238,7 @@ export default function BuildYourProjectPage() {
               <h2 className="text-2xl sm:text-3xl font-extrabold text-white">
                 We&apos;ve Received Your Project Requirement!
               </h2>
-              <p className="text-sm text-slate-300 max-w-md mx-auto">
+              <p className="text-xs sm:text-sm text-slate-300 max-w-md mx-auto">
                 Thank you, <span className="text-white font-bold">{contact.name}</span>. Our lead
                 architects will review your requirements and get back within 2-4 hours.
               </p>
@@ -237,7 +250,7 @@ export default function BuildYourProjectPage() {
                 <div className="text-[10px] text-slate-400 uppercase font-mono tracking-wider">
                   Your Unique Enquiry ID
                 </div>
-                <div className="text-lg font-mono font-black text-[#FF6B35]">
+                <div className="text-base sm:text-lg font-mono font-black text-[#FF6B35]">
                   {successData.enquiryId}
                 </div>
               </div>
@@ -251,9 +264,9 @@ export default function BuildYourProjectPage() {
             </div>
 
             {/* Estimated Pricing Badge */}
-            <div className="text-sm text-slate-300">
+            <div className="text-xs sm:text-sm text-slate-300">
               Indicative Server Estimate:{" "}
-              <span className="text-white font-black text-lg">
+              <span className="text-white font-black text-base sm:text-lg">
                 ₹{successData.estimatedPrice?.toLocaleString("en-IN")}
               </span>
             </div>
@@ -278,39 +291,31 @@ export default function BuildYourProjectPage() {
                 <span>Accelerate on WhatsApp</span>
               </a>
 
-              <a
+              <Link
                 href="/"
-                className="w-full sm:w-auto px-6 py-3.5 rounded-full bg-white/5 hover:bg-white/10 text-white font-semibold text-xs border border-white/10 transition-colors"
+                className="w-full sm:w-auto px-6 py-3.5 rounded-full bg-white/5 hover:bg-white/10 text-white font-semibold text-xs border border-white/10 transition-colors text-center"
               >
                 Back to Home
-              </a>
+              </Link>
             </div>
           </div>
         ) : (
           /* Main 2-Column Builder Interface */
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-start">
             {/* Left Column: Multi-Step Interactive Form */}
-            <div className="lg:col-span-8 rounded-3xl bg-[#0E1015]/90 border border-white/10 p-6 sm:p-10 shadow-2xl relative">
+            <div className="lg:col-span-8 rounded-3xl bg-[#0E1015]/90 border border-white/10 p-5 sm:p-8 lg:p-10 shadow-2xl relative">
               {/* Stepper Progress Bar */}
-              <div className="mb-8">
+              <div className="mb-6 sm:mb-8">
                 <div className="flex items-center justify-between text-xs font-semibold text-slate-400 mb-2">
                   <span>
                     Step {step} of 9:{" "}
-                    <strong className="text-white">
-                      {step === 1 && "Select Service"}
-                      {step === 2 && "Project Description"}
-                      {step === 3 && "Select Features"}
-                      {step === 4 && "Select Package"}
-                      {step === 5 && "Select Integrations"}
-                      {step === 6 && "Budget Range"}
-                      {step === 7 && "Timeline"}
-                      {step === 8 && "Contact Info"}
-                      {step === 9 && "Review & Submit"}
-                    </strong>
+                    <strong className="text-white ml-1">{stepTitles[step - 1]}</strong>
                   </span>
-                  <span className="text-[#FF6B35] font-mono">{Math.round((step / 9) * 100)}%</span>
+                  <span className="text-[#FF6B35] font-mono font-bold">
+                    {Math.round((step / 9) * 100)}%
+                  </span>
                 </div>
-                <div className="h-1.5 w-full bg-white/10 rounded-full overflow-hidden">
+                <div className="h-2 w-full bg-white/10 rounded-full overflow-hidden">
                   <div
                     className="h-full bg-gradient-to-r from-[#FF6B35] to-[#FF5514] transition-all duration-300"
                     style={{ width: `${(step / 9) * 100}%` }}
@@ -320,8 +325,15 @@ export default function BuildYourProjectPage() {
 
               {/* STEP 1: Select Service */}
               {step === 1 && (
-                <div className="space-y-6 animate-in fade-in duration-200">
-                  <h2 className="text-xl font-bold text-white">1. What type of service do you need?</h2>
+                <div className="space-y-5 animate-in fade-in duration-200">
+                  <div>
+                    <h2 className="text-lg sm:text-xl font-bold text-white">
+                      1. What type of service do you need?
+                    </h2>
+                    <p className="text-xs text-slate-400 mt-1">
+                      Choose the primary category for your digital product.
+                    </p>
+                  </div>
                   <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
                     {servicesList.map((item) => {
                       const Icon = item.icon;
@@ -331,18 +343,20 @@ export default function BuildYourProjectPage() {
                           key={item.id}
                           type="button"
                           onClick={() => setService(item.id)}
-                          className={`p-4 rounded-2xl border text-center flex flex-col items-center justify-between space-y-3 transition-all ${
+                          className={`p-3.5 sm:p-4 rounded-2xl border text-center flex flex-col items-center justify-between space-y-2.5 transition-all min-h-[110px] ${
                             active
-                              ? "bg-[#FF6B35]/20 border-[#FF6B35] shadow-[0_0_20px_rgba(255,107,53,0.3)]"
+                              ? "bg-[#FF6B35]/20 border-[#FF6B35] shadow-[0_0_20px_rgba(255,107,53,0.3)] scale-[1.02]"
                               : "bg-white/5 border-white/10 hover:bg-white/10 text-slate-300 hover:text-white"
                           }`}
                         >
                           <Icon
-                            className={`w-6 h-6 ${active ? "text-[#FF6B35]" : "text-slate-400"}`}
+                            className={`w-5 h-5 sm:w-6 sm:h-6 ${
+                              active ? "text-[#FF6B35]" : "text-slate-400"
+                            }`}
                           />
                           <div>
                             <div className="text-xs font-bold leading-tight">{item.label}</div>
-                            <div className="text-[10px] text-slate-400 mt-1">
+                            <div className="text-[10px] text-slate-400 font-mono mt-1">
                               From {item.starting}
                             </div>
                           </div>
@@ -356,11 +370,14 @@ export default function BuildYourProjectPage() {
               {/* STEP 2: Project Description */}
               {step === 2 && (
                 <div className="space-y-4 animate-in fade-in duration-200">
-                  <h2 className="text-xl font-bold text-white">2. What do you want to build?</h2>
-                  <p className="text-xs text-slate-400">
-                    Describe your vision, target audience, core user problems, or reference
-                    products.
-                  </p>
+                  <div>
+                    <h2 className="text-lg sm:text-xl font-bold text-white">
+                      2. What do you want to build?
+                    </h2>
+                    <p className="text-xs text-slate-400 mt-1">
+                      Describe your vision, core user problems, target audience, or reference products.
+                    </p>
+                  </div>
                   <textarea
                     rows={6}
                     value={description}
@@ -374,9 +391,14 @@ export default function BuildYourProjectPage() {
               {/* STEP 3: Select Features */}
               {step === 3 && (
                 <div className="space-y-5 animate-in fade-in duration-200">
-                  <h2 className="text-xl font-bold text-white">
-                    3. Select required features & modules
-                  </h2>
+                  <div>
+                    <h2 className="text-lg sm:text-xl font-bold text-white">
+                      3. Select required features & modules
+                    </h2>
+                    <p className="text-xs text-slate-400 mt-1">
+                      Tap modules to add or remove them from your 3D architecture stack.
+                    </p>
+                  </div>
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                     {featuresList.map((item) => {
                       const Icon = item.icon;
@@ -385,7 +407,7 @@ export default function BuildYourProjectPage() {
                         <div
                           key={item.id}
                           onClick={() => toggleFeature(item.id)}
-                          className={`p-3.5 rounded-2xl border cursor-pointer flex items-center justify-between transition-all ${
+                          className={`p-3.5 rounded-2xl border cursor-pointer flex items-center justify-between transition-all min-h-[56px] select-none ${
                             active
                               ? "bg-[#FF6B35]/15 border-[#FF6B35]"
                               : "bg-white/5 border-white/10 hover:bg-white/10"
@@ -401,13 +423,13 @@ export default function BuildYourProjectPage() {
                             </div>
                           </div>
                           <div
-                            className={`w-5 h-5 rounded-full border flex items-center justify-center ${
+                            className={`w-5 h-5 rounded-full border flex items-center justify-center shrink-0 ${
                               active
                                 ? "bg-[#FF6B35] border-[#FF6B35] text-white"
                                 : "border-slate-500"
                             }`}
                           >
-                            {active && <CheckCircle2 className="w-4 h-4" />}
+                            {active && <CheckCircle2 className="w-3.5 h-3.5" />}
                           </div>
                         </div>
                       );
@@ -419,8 +441,15 @@ export default function BuildYourProjectPage() {
               {/* STEP 4: Select Package */}
               {step === 4 && (
                 <div className="space-y-5 animate-in fade-in duration-200">
-                  <h2 className="text-xl font-bold text-white">4. Select base package tier</h2>
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                  <div>
+                    <h2 className="text-lg sm:text-xl font-bold text-white">
+                      4. Select base package tier
+                    </h2>
+                    <p className="text-xs text-slate-400 mt-1">
+                      Pick the delivery framework that matches your scale.
+                    </p>
+                  </div>
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4">
                     {packagesList.map((pkg) => {
                       const active = selectedPackage === pkg.id;
                       return (
@@ -428,7 +457,7 @@ export default function BuildYourProjectPage() {
                           key={pkg.id}
                           type="button"
                           onClick={() => setSelectedPackage(pkg.id)}
-                          className={`p-5 rounded-2xl border text-left transition-all ${
+                          className={`p-4 sm:p-5 rounded-2xl border text-left transition-all ${
                             active
                               ? "bg-[#FF6B35]/20 border-[#FF6B35] shadow-[0_0_25px_rgba(255,107,53,0.3)]"
                               : "bg-white/5 border-white/10 hover:bg-white/10"
@@ -438,7 +467,7 @@ export default function BuildYourProjectPage() {
                             <span className="text-sm font-bold text-white">{pkg.name}</span>
                             {active && <CheckCircle2 className="w-4 h-4 text-[#FF6B35]" />}
                           </div>
-                          <p className="text-xs text-slate-400 mt-1">{pkg.desc}</p>
+                          <p className="text-xs text-slate-400 mt-1.5 leading-relaxed">{pkg.desc}</p>
                         </button>
                       );
                     })}
@@ -449,9 +478,14 @@ export default function BuildYourProjectPage() {
               {/* STEP 5: Select Integrations */}
               {step === 5 && (
                 <div className="space-y-5 animate-in fade-in duration-200">
-                  <h2 className="text-xl font-bold text-white">
-                    5. Select external APIs & Integrations
-                  </h2>
+                  <div>
+                    <h2 className="text-lg sm:text-xl font-bold text-white">
+                      5. Select external APIs & Integrations
+                    </h2>
+                    <p className="text-xs text-slate-400 mt-1">
+                      We configure secure webhooks, environment keys, and official SDKs.
+                    </p>
+                  </div>
                   <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
                     {integrationsList.map((item) => {
                       const active = selectedIntegrations.includes(item.id);
@@ -460,7 +494,7 @@ export default function BuildYourProjectPage() {
                           key={item.id}
                           type="button"
                           onClick={() => toggleIntegration(item.id)}
-                          className={`p-3.5 rounded-xl border text-left transition-all ${
+                          className={`p-3.5 rounded-xl border text-left transition-all min-h-[48px] ${
                             active
                               ? "bg-[#FF6B35]/20 border-[#FF6B35] text-white"
                               : "bg-white/5 border-white/10 hover:bg-white/10 text-slate-300"
@@ -477,7 +511,14 @@ export default function BuildYourProjectPage() {
               {/* STEP 6: Budget */}
               {step === 6 && (
                 <div className="space-y-5 animate-in fade-in duration-200">
-                  <h2 className="text-xl font-bold text-white">6. What is your estimated budget?</h2>
+                  <div>
+                    <h2 className="text-lg sm:text-xl font-bold text-white">
+                      6. What is your estimated budget?
+                    </h2>
+                    <p className="text-xs text-slate-400 mt-1">
+                      Helps us recommend appropriate architectures and timelines.
+                    </p>
+                  </div>
                   <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
                     {[
                       "Under ₹5,000",
@@ -491,7 +532,7 @@ export default function BuildYourProjectPage() {
                         key={b}
                         type="button"
                         onClick={() => setBudget(b)}
-                        className={`p-4 rounded-2xl border text-center font-bold text-xs transition-all ${
+                        className={`p-4 rounded-2xl border text-center font-bold text-xs transition-all min-h-[50px] ${
                           budget === b
                             ? "bg-[#FF6B35] text-white border-[#FF6B35]"
                             : "bg-white/5 border-white/10 text-slate-300 hover:bg-white/10"
@@ -507,7 +548,14 @@ export default function BuildYourProjectPage() {
               {/* STEP 7: Timeline */}
               {step === 7 && (
                 <div className="space-y-5 animate-in fade-in duration-200">
-                  <h2 className="text-xl font-bold text-white">7. What is your target timeline?</h2>
+                  <div>
+                    <h2 className="text-lg sm:text-xl font-bold text-white">
+                      7. What is your target timeline?
+                    </h2>
+                    <p className="text-xs text-slate-400 mt-1">
+                      We offer rush hackathon sprints and structured phased milestones.
+                    </p>
+                  </div>
                   <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
                     {[
                       { id: "urgent", label: "Urgent (Rush Delivery)" },
@@ -520,7 +568,7 @@ export default function BuildYourProjectPage() {
                         key={t.id}
                         type="button"
                         onClick={() => setTimeline(t.id)}
-                        className={`p-4 rounded-2xl border text-center font-semibold text-xs transition-all ${
+                        className={`p-4 rounded-2xl border text-center font-semibold text-xs transition-all min-h-[50px] ${
                           timeline === t.id
                             ? "bg-[#FF6B35] text-white border-[#FF6B35]"
                             : "bg-white/5 border-white/10 text-slate-300 hover:bg-white/10"
@@ -536,8 +584,15 @@ export default function BuildYourProjectPage() {
               {/* STEP 8: Contact Information */}
               {step === 8 && (
                 <div className="space-y-4 animate-in fade-in duration-200">
-                  <h2 className="text-xl font-bold text-white">8. Enter your contact details</h2>
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                  <div>
+                    <h2 className="text-lg sm:text-xl font-bold text-white">
+                      8. Enter your contact details
+                    </h2>
+                    <p className="text-xs text-slate-400 mt-1">
+                      We will attach your verified estimate to a unique enquiry ID.
+                    </p>
+                  </div>
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5 sm:gap-4">
                     <div>
                       <label className="block text-xs font-semibold text-slate-300 mb-1">
                         Your Full Name *
@@ -619,10 +674,17 @@ export default function BuildYourProjectPage() {
 
               {/* STEP 9: Summary & Submission */}
               {step === 9 && (
-                <div className="space-y-6 animate-in fade-in duration-200">
-                  <h2 className="text-xl font-bold text-white">9. Review your project blueprint</h2>
+                <div className="space-y-5 animate-in fade-in duration-200">
+                  <div>
+                    <h2 className="text-lg sm:text-xl font-bold text-white">
+                      9. Review your project blueprint
+                    </h2>
+                    <p className="text-xs text-slate-400 mt-1">
+                      Check your specifications before final submission to our engineering lead.
+                    </p>
+                  </div>
 
-                  <div className="grid grid-cols-2 gap-4 p-4 rounded-2xl bg-white/5 border border-white/10 text-xs">
+                  <div className="grid grid-cols-2 gap-3 p-4 rounded-2xl bg-white/5 border border-white/10 text-xs">
                     <div>
                       <span className="text-slate-400">Service:</span>
                       <span className="block font-bold text-white capitalize">{service}</span>
@@ -659,16 +721,16 @@ export default function BuildYourProjectPage() {
                 </div>
               )}
 
-              {/* Step Navigation Buttons */}
-              <div className="flex items-center justify-between pt-8 border-t border-white/10 mt-8">
+              {/* Desktop & Inline Navigation Buttons */}
+              <div className="flex items-center justify-between pt-6 sm:pt-8 border-t border-white/10 mt-6 sm:mt-8">
                 {step > 1 ? (
                   <button
                     type="button"
                     onClick={() => setStep(step - 1)}
-                    className="px-5 py-2.5 rounded-full bg-white/5 hover:bg-white/10 text-slate-300 hover:text-white text-xs font-semibold flex items-center gap-2 transition-colors"
+                    className="px-5 py-2.5 rounded-full bg-white/5 hover:bg-white/10 text-slate-300 hover:text-white text-xs font-semibold flex items-center gap-2 transition-colors active:scale-95"
                   >
                     <ArrowLeft className="w-3.5 h-3.5" />
-                    Back
+                    <span>Back</span>
                   </button>
                 ) : (
                   <div />
@@ -700,28 +762,30 @@ export default function BuildYourProjectPage() {
             {/* Right Column: 3D Configurator Canvas & Live Server Pricing Card */}
             <div className="lg:col-span-4 space-y-6">
               {/* 3D Visual Architecture Canvas */}
-              <div className="rounded-3xl bg-[#0E1015]/90 border border-white/10 p-5 shadow-2xl relative overflow-hidden">
-                <div className="flex items-center justify-between mb-2">
+              <div className="rounded-3xl bg-[#0E1015]/90 border border-white/10 p-4 sm:p-5 shadow-2xl relative overflow-hidden">
+                <div className="flex items-center justify-between mb-1">
                   <span className="text-[11px] font-mono uppercase text-[#FF6B35] tracking-wider font-bold">
                     3D System Mesh
                   </span>
                   <span className="w-2 h-2 rounded-full bg-emerald-500 animate-ping" />
                 </div>
-                <Configurator3D
-                  service={service}
-                  hasAuth={selectedFeatures.includes("user-auth")}
-                  hasDb={selectedFeatures.includes("database-integration")}
-                  hasAi={selectedFeatures.includes("ai-chatbot") || service === "ai"}
-                  hasPayment={selectedFeatures.includes("payment-gateway")}
-                  hasAdmin={selectedFeatures.includes("admin-panel")}
-                />
+                <div className="h-[200px] sm:h-[260px] flex items-center justify-center">
+                  <Configurator3D
+                    service={service}
+                    hasAuth={selectedFeatures.includes("user-auth")}
+                    hasDb={selectedFeatures.includes("database-integration")}
+                    hasAi={selectedFeatures.includes("ai-chatbot") || service === "ai"}
+                    hasPayment={selectedFeatures.includes("payment-gateway")}
+                    hasAdmin={selectedFeatures.includes("admin-panel")}
+                  />
+                </div>
                 <div className="text-center text-[10px] text-slate-500 font-mono mt-1">
-                  Rotating dynamic architecture representation
+                  Dynamic 3D model reacting to your selected stack
                 </div>
               </div>
 
               {/* Dynamic Server Estimate Card */}
-              <div className="rounded-3xl bg-gradient-to-b from-[#12151E] to-[#0A0C11] border border-[#FF6B35]/40 p-6 space-y-4 shadow-xl">
+              <div className="rounded-3xl bg-gradient-to-b from-[#12151E] to-[#0A0C11] border border-[#FF6B35]/40 p-5 sm:p-6 space-y-4 shadow-xl">
                 <div className="flex items-center justify-between">
                   <span className="text-xs uppercase font-bold tracking-wider text-slate-400">
                     Live Server Estimate
@@ -733,7 +797,7 @@ export default function BuildYourProjectPage() {
 
                 <div className="border-b border-white/10 pb-4">
                   <div className="text-xs text-slate-400">Estimated Total</div>
-                  <div className="text-3xl font-black text-[#FF6B35] tracking-tight">
+                  <div className="text-2xl sm:text-3xl font-black text-[#FF6B35] tracking-tight">
                     {loadingEstimate
                       ? "Calculating..."
                       : `₹${estimate.estimatedPrice?.toLocaleString("en-IN")}`}
@@ -765,7 +829,7 @@ export default function BuildYourProjectPage() {
                   )}
                 </div>
 
-                <p className="text-[10px] text-slate-500 italic leading-snug pt-2">
+                <p className="text-[10px] text-slate-500 italic leading-snug pt-1">
                   * Note: Estimate is indicative. Final commercial quote depends on detailed scope
                   verification.
                 </p>

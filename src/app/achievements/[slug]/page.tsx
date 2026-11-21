@@ -1,5 +1,6 @@
 import React from "react";
 import { notFound } from "next/navigation";
+import Link from "next/link";
 import Navbar from "@/components/layout/Navbar";
 import Footer from "@/components/layout/Footer";
 import BackgroundCanvas3D from "@/components/3d/BackgroundCanvas3D";
@@ -13,6 +14,7 @@ import {
   ExternalLink,
   CheckCircle2,
   ArrowRight,
+  ArrowLeft,
   ShieldCheck,
   Sparkles,
 } from "lucide-react";
@@ -34,7 +36,18 @@ export default async function AchievementDetailsPage({ params }: AchievementDeta
       <BackgroundCanvas3D />
       <Navbar />
 
-      <main className="relative z-10 max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 pt-32 pb-24 space-y-12">
+      <main className="relative z-10 max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 pt-28 sm:pt-36 pb-24 space-y-10 sm:space-y-12">
+        {/* Back Link */}
+        <div>
+          <Link
+            href="/achievements"
+            className="inline-flex items-center gap-2 text-xs font-semibold text-slate-400 hover:text-white transition-colors"
+          >
+            <ArrowLeft className="w-3.5 h-3.5" />
+            <span>Back to All Achievements</span>
+          </Link>
+        </div>
+
         {/* Header */}
         <div className="space-y-4">
           <div className="flex flex-wrap items-center gap-3">
@@ -56,16 +69,16 @@ export default async function AchievementDetailsPage({ params }: AchievementDeta
           </div>
 
           {item.prizeAmount && (
-            <div className="inline-block px-4 py-2 rounded-2xl bg-[#FF6B35]/15 border border-[#FF6B35]/40 text-sm font-bold text-[#FF6B35]">
+            <div className="inline-block px-4 py-2 rounded-2xl bg-[#FF6B35]/15 border border-[#FF6B35]/40 text-xs sm:text-sm font-bold text-[#FF6B35]">
               Prize / Honor: {item.prizeAmount}
             </div>
           )}
         </div>
 
         {/* Certificate / Editorial Showcase Card */}
-        <div className="p-8 rounded-3xl bg-[#0E1015]/90 border border-white/10 space-y-6 shadow-2xl">
+        <div className="p-6 sm:p-10 rounded-3xl bg-[#0E1015]/90 border border-white/10 space-y-6 shadow-2xl">
           <div className="space-y-2">
-            <h2 className="text-xl font-bold text-white flex items-center gap-2">
+            <h2 className="text-lg sm:text-xl font-bold text-white flex items-center gap-2">
               <Award className="w-5 h-5 text-[#FF6B35]" />
               Achievement Summary
             </h2>
@@ -124,9 +137,9 @@ export default async function AchievementDetailsPage({ params }: AchievementDeta
 
           {/* Official Verification Link */}
           {item.proofUrl && (
-            <div className="pt-4 border-t border-white/10 flex items-center justify-between">
+            <div className="pt-4 border-t border-white/10 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
               <div className="flex items-center gap-2 text-xs text-emerald-400">
-                <ShieldCheck className="w-4 h-4" />
+                <ShieldCheck className="w-4 h-4 shrink-0" />
                 <span>Verified Competition Credential</span>
               </div>
               <a
@@ -143,18 +156,18 @@ export default async function AchievementDetailsPage({ params }: AchievementDeta
         </div>
 
         {/* CTA */}
-        <div className="p-8 rounded-3xl bg-gradient-to-r from-[#180C07] via-[#12151E] to-[#08090D] border border-[#FF6B35]/40 text-center space-y-4">
-          <h2 className="text-2xl font-black text-white">Work With Award-Winning Engineers</h2>
-          <p className="text-xs text-slate-300 max-w-md mx-auto">
+        <div className="p-6 sm:p-10 rounded-3xl bg-gradient-to-r from-[#180C07] via-[#12151E] to-[#08090D] border border-[#FF6B35]/40 text-center space-y-4 shadow-xl">
+          <h2 className="text-xl sm:text-2xl font-black text-white">Work With Award-Winning Engineers</h2>
+          <p className="text-xs sm:text-sm text-slate-300 max-w-md mx-auto">
             Harness the same innovation and speed that wins national hackathons for your business.
           </p>
-          <a
+          <Link
             href="/build-your-project"
-            className="inline-flex items-center gap-2 px-6 py-3 rounded-full bg-gradient-to-r from-[#FF6B35] to-[#FF5514] text-white font-bold text-xs tracking-wider uppercase shadow-lg shadow-[#FF6B35]/30 hover:scale-105 transition-all"
+            className="inline-flex items-center gap-2 px-7 py-3.5 rounded-full bg-gradient-to-r from-[#FF6B35] to-[#FF5514] text-white font-bold text-xs tracking-wider uppercase shadow-lg shadow-[#FF6B35]/30 hover:scale-105 active:scale-95 transition-all"
           >
             <span>Start a Project</span>
             <ArrowRight className="w-4 h-4" />
-          </a>
+          </Link>
         </div>
       </main>
 

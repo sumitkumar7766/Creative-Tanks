@@ -1,5 +1,6 @@
 import React from "react";
 import { notFound } from "next/navigation";
+import Link from "next/link";
 import Navbar from "@/components/layout/Navbar";
 import Footer from "@/components/layout/Footer";
 import BackgroundCanvas3D from "@/components/3d/BackgroundCanvas3D";
@@ -9,6 +10,7 @@ import {
   ExternalLink,
   CheckCircle2,
   ArrowRight,
+  ArrowLeft,
   Sparkles,
   BarChart3,
   Layers,
@@ -34,7 +36,18 @@ export default async function ProjectDetailsPage({ params }: ProjectDetailsPageP
       <BackgroundCanvas3D />
       <Navbar />
 
-      <main className="relative z-10 max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 pt-32 pb-24 space-y-12">
+      <main className="relative z-10 max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 pt-28 sm:pt-36 pb-24 space-y-10 sm:space-y-12">
+        {/* Back Link */}
+        <div>
+          <Link
+            href="/projects"
+            className="inline-flex items-center gap-2 text-xs font-semibold text-slate-400 hover:text-white transition-colors"
+          >
+            <ArrowLeft className="w-3.5 h-3.5" />
+            <span>Back to All Projects</span>
+          </Link>
+        </div>
+
         {/* Header Hero */}
         <div className="space-y-4">
           <div className="flex flex-wrap items-center gap-3">
@@ -50,18 +63,18 @@ export default async function ProjectDetailsPage({ params }: ProjectDetailsPageP
             {project.title}
           </h1>
 
-          <p className="text-lg text-slate-300 max-w-3xl leading-relaxed">
+          <p className="text-base sm:text-lg text-slate-300 max-w-3xl leading-relaxed">
             {project.tagline || project.shortOverview}
           </p>
 
           {/* Action Links */}
-          <div className="flex flex-wrap items-center gap-4 pt-3">
+          <div className="flex flex-wrap items-center gap-3.5 pt-2">
             {project.liveUrl && (
               <a
                 href={project.liveUrl}
                 target="_blank"
                 rel="noreferrer"
-                className="inline-flex items-center gap-2 px-6 py-3 rounded-full bg-gradient-to-r from-[#FF6B35] to-[#FF5514] text-white font-bold text-xs tracking-wider shadow-lg shadow-[#FF6B35]/30 hover:scale-105 transition-all"
+                className="inline-flex items-center gap-2 px-6 py-3 rounded-full bg-gradient-to-r from-[#FF6B35] to-[#FF5514] text-white font-bold text-xs tracking-wider shadow-lg shadow-[#FF6B35]/30 hover:scale-105 active:scale-95 transition-all"
               >
                 <span>Visit Live Platform</span>
                 <ExternalLink className="w-4 h-4" />
@@ -93,11 +106,11 @@ export default async function ProjectDetailsPage({ params }: ProjectDetailsPageP
 
         {/* Key Metrics / Verified Outcomes */}
         {project.metrics && project.metrics.length > 0 && (
-          <div className="grid grid-cols-2 md:grid-cols-3 gap-4">
+          <div className="grid grid-cols-2 md:grid-cols-3 gap-3.5 sm:gap-4">
             {project.metrics.map((m: any, idx: number) => (
               <div
                 key={idx}
-                className="p-6 rounded-2xl bg-[#0E1015]/90 border border-white/10 text-center space-y-1"
+                className="p-5 sm:p-6 rounded-2xl sm:rounded-3xl bg-[#0E1015]/90 border border-white/10 text-center space-y-1 shadow-lg"
               >
                 <div className="text-2xl sm:text-3xl font-black text-[#FF6B35] tracking-tight">
                   {m.value}
@@ -109,25 +122,25 @@ export default async function ProjectDetailsPage({ params }: ProjectDetailsPageP
         )}
 
         {/* Detailed Case Study Sections */}
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-10">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10">
           {/* Main Content Column */}
-          <div className="lg:col-span-8 space-y-8">
+          <div className="lg:col-span-8 space-y-6 sm:space-y-8">
             {/* Overview */}
-            <div className="p-8 rounded-3xl bg-[#0E1015]/80 border border-white/10 space-y-3">
-              <h2 className="text-xl font-bold text-white flex items-center gap-2">
+            <div className="p-6 sm:p-8 rounded-3xl bg-[#0E1015]/85 border border-white/10 space-y-3 shadow-xl">
+              <h2 className="text-lg sm:text-xl font-bold text-white flex items-center gap-2">
                 <Sparkles className="w-5 h-5 text-[#FF6B35]" />
                 Project Overview
               </h2>
-              <p className="text-sm text-slate-300 leading-relaxed">
+              <p className="text-xs sm:text-sm text-slate-300 leading-relaxed">
                 {project.detailedOverview}
               </p>
             </div>
 
             {/* Problem & Solution */}
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 sm:gap-6">
               {project.problemStatement && (
-                <div className="p-6 rounded-3xl bg-[#0E1015]/80 border border-white/10 space-y-3">
-                  <h3 className="text-base font-bold text-white">The Problem</h3>
+                <div className="p-6 rounded-3xl bg-[#0E1015]/85 border border-white/10 space-y-2.5 shadow-xl">
+                  <h3 className="text-sm sm:text-base font-bold text-white">The Problem</h3>
                   <p className="text-xs text-slate-300 leading-relaxed">
                     {project.problemStatement}
                   </p>
@@ -135,8 +148,8 @@ export default async function ProjectDetailsPage({ params }: ProjectDetailsPageP
               )}
 
               {project.solution && (
-                <div className="p-6 rounded-3xl bg-[#0E1015]/80 border border-[#FF6B35]/30 space-y-3">
-                  <h3 className="text-base font-bold text-[#FF6B35]">The Solution</h3>
+                <div className="p-6 rounded-3xl bg-[#0E1015]/85 border border-[#FF6B35]/30 space-y-2.5 shadow-xl">
+                  <h3 className="text-sm sm:text-base font-bold text-[#FF6B35]">The Solution</h3>
                   <p className="text-xs text-slate-300 leading-relaxed">{project.solution}</p>
                 </div>
               )}
@@ -144,11 +157,11 @@ export default async function ProjectDetailsPage({ params }: ProjectDetailsPageP
 
             {/* Core Features */}
             {project.features && project.features.length > 0 && (
-              <div className="p-8 rounded-3xl bg-[#0E1015]/80 border border-white/10 space-y-4">
-                <h2 className="text-xl font-bold text-white">Key Architectural Features</h2>
+              <div className="p-6 sm:p-8 rounded-3xl bg-[#0E1015]/85 border border-white/10 space-y-4 shadow-xl">
+                <h2 className="text-lg sm:text-xl font-bold text-white">Key Architectural Features</h2>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   {project.features.map((feat: string, i: number) => (
-                    <div key={i} className="flex items-start gap-3 text-xs text-slate-300">
+                    <div key={i} className="flex items-start gap-2.5 text-xs text-slate-300">
                       <CheckCircle2 className="w-4 h-4 text-[#FF6B35] shrink-0 mt-0.5" />
                       <span>{feat}</span>
                     </div>
@@ -160,8 +173,8 @@ export default async function ProjectDetailsPage({ params }: ProjectDetailsPageP
 
           {/* Sidebar Info */}
           <div className="lg:col-span-4 space-y-6">
-            <div className="p-6 rounded-3xl bg-[#0E1015]/90 border border-white/10 space-y-4">
-              <h3 className="text-sm font-bold uppercase tracking-wider text-white">
+            <div className="p-6 rounded-3xl bg-[#0E1015]/90 border border-white/10 space-y-4 shadow-xl">
+              <h3 className="text-xs font-bold uppercase tracking-wider text-slate-400">
                 Technology Stack
               </h3>
               <div className="flex flex-wrap gap-2">
@@ -177,20 +190,20 @@ export default async function ProjectDetailsPage({ params }: ProjectDetailsPageP
             </div>
 
             {/* CTA Box */}
-            <div className="p-6 rounded-3xl bg-gradient-to-br from-[#FF6B35]/20 to-[#12151D] border-2 border-[#FF6B35]/50 space-y-4 text-center">
-              <h3 className="text-base font-black text-white">
+            <div className="p-6 sm:p-8 rounded-3xl bg-gradient-to-br from-[#FF6B35]/20 to-[#12151D] border-2 border-[#FF6B35]/50 space-y-4 text-center shadow-xl">
+              <h3 className="text-base sm:text-lg font-black text-white">
                 Want a Similar Solution?
               </h3>
               <p className="text-xs text-slate-300 leading-relaxed">
                 Let&apos;s build an award-winning digital experience tailored to your exact scope.
               </p>
-              <a
+              <Link
                 href={`/build-your-project?ref=${project.slug}`}
-                className="w-full py-3 rounded-full bg-gradient-to-r from-[#FF6B35] to-[#FF5514] text-white font-bold text-xs tracking-wider uppercase flex items-center justify-center gap-2 shadow-lg shadow-[#FF6B35]/40 hover:scale-105 transition-all"
+                className="w-full py-3.5 rounded-full bg-gradient-to-r from-[#FF6B35] to-[#FF5514] text-white font-bold text-xs tracking-wider uppercase flex items-center justify-center gap-2 shadow-lg shadow-[#FF6B35]/40 hover:scale-105 active:scale-95 transition-all block"
               >
                 <span>Start Your Project</span>
                 <ArrowRight className="w-4 h-4" />
-              </a>
+              </Link>
             </div>
           </div>
         </div>

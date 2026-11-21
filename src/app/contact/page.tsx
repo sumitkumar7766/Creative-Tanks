@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState } from "react";
+import Link from "next/link";
 import Navbar from "@/components/layout/Navbar";
 import Footer from "@/components/layout/Footer";
 import BackgroundCanvas3D from "@/components/3d/BackgroundCanvas3D";
@@ -71,61 +72,61 @@ export default function ContactPage() {
       <BackgroundCanvas3D />
       <Navbar />
 
-      <main className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-32 pb-24">
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-start">
+      <main className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-28 sm:pt-36 pb-24">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-start">
           {/* Left Column: Contact Channels */}
-          <div className="lg:col-span-5 space-y-8">
+          <div className="lg:col-span-5 space-y-6 sm:space-y-8">
             <div className="space-y-3">
               <span className="text-xs font-bold uppercase tracking-widest text-[#FF6B35] flex items-center gap-1.5">
                 <span className="text-[#FF6B35] font-black">//</span> Direct Contact
               </span>
-              <h1 className="text-4xl sm:text-5xl font-black tracking-tight text-white">
+              <h1 className="text-3xl sm:text-5xl font-black tracking-tight text-white leading-tight">
                 Let&apos;s Build Something Extraordinary.
               </h1>
-              <p className="text-sm text-slate-300 leading-relaxed">
+              <p className="text-xs sm:text-sm text-slate-300 leading-relaxed">
                 Whether you have an upcoming software project, need a hackathon-level technical
                 consultation, or want to discuss enterprise architecture, we&apos;re here.
               </p>
             </div>
 
-            <div className="space-y-4">
-              <div className="p-5 rounded-2xl bg-[#0E1015]/90 border border-white/10 flex items-center gap-4">
-                <div className="w-12 h-12 rounded-xl bg-[#FF6B35]/15 border border-[#FF6B35]/30 text-[#FF6B35] flex items-center justify-center shrink-0">
+            <div className="space-y-3.5 sm:space-y-4">
+              <div className="p-4 sm:p-5 rounded-2xl sm:rounded-3xl bg-[#0E1015]/90 border border-white/10 flex items-center gap-4">
+                <div className="w-11 h-11 sm:w-12 sm:h-12 rounded-xl bg-[#FF6B35]/15 border border-[#FF6B35]/30 text-[#FF6B35] flex items-center justify-center shrink-0">
                   <Mail className="w-5 h-5" />
                 </div>
                 <div>
-                  <div className="text-xs text-slate-400">Direct Email</div>
+                  <div className="text-[11px] text-slate-400">Direct Email</div>
                   <a
                     href="mailto:contact@creativetanks.com"
-                    className="text-sm font-bold text-white hover:text-[#FF6B35] transition-colors"
+                    className="text-xs sm:text-sm font-bold text-white hover:text-[#FF6B35] transition-colors"
                   >
                     contact@creativetanks.com
                   </a>
                 </div>
               </div>
 
-              <div className="p-5 rounded-2xl bg-[#0E1015]/90 border border-white/10 flex items-center gap-4">
-                <div className="w-12 h-12 rounded-xl bg-[#FF6B35]/15 border border-[#FF6B35]/30 text-[#FF6B35] flex items-center justify-center shrink-0">
+              <div className="p-4 sm:p-5 rounded-2xl sm:rounded-3xl bg-[#0E1015]/90 border border-white/10 flex items-center gap-4">
+                <div className="w-11 h-11 sm:w-12 sm:h-12 rounded-xl bg-[#FF6B35]/15 border border-[#FF6B35]/30 text-[#FF6B35] flex items-center justify-center shrink-0">
                   <Phone className="w-5 h-5" />
                 </div>
                 <div>
-                  <div className="text-xs text-slate-400">Call / WhatsApp</div>
+                  <div className="text-[11px] text-slate-400">Call / WhatsApp</div>
                   <a
                     href="tel:+919876543210"
-                    className="text-sm font-bold text-white hover:text-[#FF6B35] transition-colors"
+                    className="text-xs sm:text-sm font-bold text-white hover:text-[#FF6B35] transition-colors"
                   >
                     +91 98765 43210
                   </a>
                 </div>
               </div>
 
-              <div className="p-5 rounded-2xl bg-[#0E1015]/90 border border-white/10 flex items-center gap-4">
-                <div className="w-12 h-12 rounded-2xl bg-[#FF6B35]/15 border border-[#FF6B35]/30 text-[#FF6B35] flex items-center justify-center shrink-0">
+              <div className="p-4 sm:p-5 rounded-2xl sm:rounded-3xl bg-[#0E1015]/90 border border-white/10 flex items-center gap-4">
+                <div className="w-11 h-11 sm:w-12 sm:h-12 rounded-xl bg-[#FF6B35]/15 border border-[#FF6B35]/30 text-[#FF6B35] flex items-center justify-center shrink-0">
                   <MapPin className="w-5 h-5" />
                 </div>
                 <div>
-                  <div className="text-xs text-slate-400">HQ Location</div>
-                  <div className="text-sm font-bold text-white">
+                  <div className="text-[11px] text-slate-400">HQ Location</div>
+                  <div className="text-xs sm:text-sm font-bold text-white">
                     Tech City, Innovation Hub, India
                   </div>
                 </div>
@@ -133,12 +134,12 @@ export default function ContactPage() {
             </div>
 
             {/* Instant WhatsApp Card */}
-            <div className="p-6 rounded-2xl bg-gradient-to-br from-[#25D366]/20 to-[#0E1015] border border-[#25D366]/40 space-y-3">
+            <div className="p-5 sm:p-6 rounded-2xl sm:rounded-3xl bg-gradient-to-br from-[#25D366]/20 to-[#0E1015] border border-[#25D366]/40 space-y-3 shadow-xl">
               <div className="flex items-center gap-2 text-[#25D366] text-xs font-bold uppercase tracking-wider">
                 <MessageSquare className="w-4 h-4 fill-current" />
                 <span>Instant Technical WhatsApp</span>
               </div>
-              <p className="text-xs text-slate-300">
+              <p className="text-xs text-slate-300 leading-relaxed">
                 Prefer immediate messaging? Reach out directly on WhatsApp for same-hour response.
               </p>
               <a
@@ -148,7 +149,7 @@ export default function ContactPage() {
                 })}
                 target="_blank"
                 rel="noreferrer"
-                className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-[#25D366] hover:bg-[#20ba59] text-white text-xs font-bold transition-all"
+                className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-[#25D366] hover:bg-[#20ba59] text-white text-xs font-bold transition-all shadow-md shadow-[#25D366]/30"
               >
                 <span>Chat on WhatsApp</span>
                 <ArrowRight className="w-3.5 h-3.5" />
@@ -157,14 +158,14 @@ export default function ContactPage() {
           </div>
 
           {/* Right Column: Direct Contact Form */}
-          <div className="lg:col-span-7 rounded-3xl bg-[#0E1015]/90 border border-white/10 p-8 sm:p-10 shadow-2xl">
+          <div className="lg:col-span-7 rounded-3xl bg-[#0E1015]/90 border border-white/10 p-6 sm:p-8 lg:p-10 shadow-2xl">
             {submittedId ? (
               <div className="text-center py-10 space-y-4">
                 <div className="w-14 h-14 rounded-full bg-emerald-500/20 text-emerald-400 flex items-center justify-center mx-auto">
                   <CheckCircle2 className="w-8 h-8" />
                 </div>
-                <h3 className="text-2xl font-bold text-white">Message Dispatched!</h3>
-                <p className="text-xs text-slate-300 max-w-sm mx-auto">
+                <h3 className="text-xl sm:text-2xl font-bold text-white">Message Dispatched!</h3>
+                <p className="text-xs sm:text-sm text-slate-300 max-w-sm mx-auto">
                   Thank you! We will review your message and reply promptly.
                 </p>
                 <div className="p-3 rounded-xl bg-white/5 border border-white/10 text-xs font-mono text-[#FF6B35]">
@@ -173,7 +174,7 @@ export default function ContactPage() {
                 <button
                   type="button"
                   onClick={() => setSubmittedId(null)}
-                  className="px-6 py-2.5 rounded-full bg-white/10 hover:bg-white/20 text-xs font-semibold text-white"
+                  className="px-6 py-2.5 rounded-full bg-white/10 hover:bg-white/20 text-xs font-semibold text-white transition-colors"
                 >
                   Send Another Message
                 </button>
@@ -181,7 +182,7 @@ export default function ContactPage() {
             ) : (
               <form onSubmit={handleSubmit} className="space-y-4">
                 <div className="space-y-1 mb-6">
-                  <h2 className="text-2xl font-black text-white">Send Us an Enquiry</h2>
+                  <h2 className="text-xl sm:text-2xl font-black text-white">Send Us an Enquiry</h2>
                   <p className="text-xs text-slate-400">
                     Fill out the form below and we will get back to you with next steps.
                   </p>
