@@ -10,7 +10,21 @@ export interface IAchievement extends Document {
   position: string;
   prizeAmount?: string;
   currency: string;
-  category: "winner" | "grand_finalist" | "runner_up" | "top_rank" | "innovation_award" | "recognition";
+  category:
+    | "winner"
+    | "grand_finalist"
+    | "runner_up"
+    | "top_rank"
+    | "innovation_award"
+    | "recognition"
+    | "hackathon"
+    | "coding_competition"
+    | "certification"
+    | "open_source"
+    | "research"
+    | "project_milestone"
+    | "award"
+    | "other";
   competitionTheme?: string;
   problemStatement: string;
   solutionSummary: string;
@@ -18,6 +32,8 @@ export interface IAchievement extends Document {
   technologies: string[];
   teamLeader: string;
   teamMembers: string[];
+  memberId?: string;
+  hackathonId?: string;
   certificateImage: string;
   certificates: string[];
   eventPhotos: string[];
@@ -27,6 +43,10 @@ export interface IAchievement extends Document {
   seoTitle?: string;
   metaDescription?: string;
   status: "draft" | "published" | "archived";
+  verificationStatus: "draft" | "submitted" | "verified" | "rejected" | "public";
+  verifiedBy?: string;
+  verifiedAt?: Date;
+  rejectionReason?: string;
   featured: boolean;
   isPublished: boolean;
   viewsCount: number;
@@ -48,7 +68,22 @@ const AchievementSchema = new Schema<IAchievement>(
     currency: { type: String, default: "INR" },
     category: {
       type: String,
-      enum: ["winner", "grand_finalist", "runner_up", "top_rank", "innovation_award", "recognition"],
+      enum: [
+        "winner",
+        "grand_finalist",
+        "runner_up",
+        "top_rank",
+        "innovation_award",
+        "recognition",
+        "hackathon",
+        "coding_competition",
+        "certification",
+        "open_source",
+        "research",
+        "project_milestone",
+        "award",
+        "other",
+      ],
       default: "winner",
       index: true,
     },
@@ -59,6 +94,8 @@ const AchievementSchema = new Schema<IAchievement>(
     technologies: [{ type: String }],
     teamLeader: { type: String, required: true },
     teamMembers: [{ type: String }],
+    memberId: { type: String, index: true },
+    hackathonId: { type: String, index: true },
     certificateImage: { type: String, default: "" },
     certificates: [{ type: String }],
     eventPhotos: [{ type: String }],
@@ -68,6 +105,15 @@ const AchievementSchema = new Schema<IAchievement>(
     seoTitle: { type: String },
     metaDescription: { type: String },
     status: { type: String, enum: ["draft", "published", "archived"], default: "published", index: true },
+    verificationStatus: {
+      type: String,
+      enum: ["draft", "submitted", "verified", "rejected", "public"],
+      default: "verified",
+      index: true,
+    },
+    verifiedBy: { type: String },
+    verifiedAt: { type: Date },
+    rejectionReason: { type: String },
     featured: { type: Boolean, default: false, index: true },
     isPublished: { type: Boolean, default: true, index: true },
     viewsCount: { type: Number, default: 0 },

@@ -1,14 +1,17 @@
 import React from "react";
 import Link from "next/link";
-import HeroScene3D from "@/components/3d/HeroScene3D";
-import TrophyScene3D from "@/components/3d/TrophyScene3D";
+import {
+  LazyHeroScene3D,
+  LazyTrophyScene3D,
+  LazyBackgroundCanvas3D,
+} from "@/components/3d/Lazy3D";
 import Card3D from "@/components/3d/Card3D";
-import BackgroundCanvas3D from "@/components/3d/BackgroundCanvas3D";
 import Navbar from "@/components/layout/Navbar";
 import Footer from "@/components/layout/Footer";
 import WhatsAppButton from "@/components/shared/WhatsAppButton";
 import MaintenanceScreen from "@/components/shared/MaintenanceScreen";
 import AnalyticsTracker from "@/components/shared/AnalyticsTracker";
+import TrustRatingsModal from "@/components/public/TrustRatingsModal";
 import {
   getPublicProjects,
   getPublicAchievements,
@@ -42,14 +45,15 @@ import {
 export const dynamic = "force-dynamic";
 
 export default async function HomePage() {
-  const [projects, achievements, services, packages, settings, testimonials] = await Promise.all([
-    getPublicProjects(),
-    getPublicAchievements(),
-    getPublicServices(),
-    getPublicPackages(),
-    getWebsiteSettings(),
-    getPublicTestimonials(),
-  ]);
+  const [projects, achievements, services, packages, settings, testimonials] =
+    await Promise.all([
+      getPublicProjects(),
+      getPublicAchievements(),
+      getPublicServices(),
+      getPublicPackages(),
+      getWebsiteSettings(),
+      getPublicTestimonials(),
+    ]);
 
   if (settings?.maintenanceMode?.enabled) {
     return (
@@ -63,11 +67,11 @@ export default async function HomePage() {
   }
 
   const stats = settings?.stats || {
-    hackathonsWon: "4+",
-    projectsDelivered: "25+",
-    liveProducts: "8+",
+    hackathonsWon: "8+",
+    projectsDelivered: "15+",
+    liveProducts: "4+",
     clientsServed: "15+",
-    technologiesCount: "20+",
+    technologiesCount: "25+",
   };
 
   const serviceIcons: Record<string, React.ReactNode> = {
@@ -84,7 +88,7 @@ export default async function HomePage() {
     <div className="relative min-h-screen bg-[#08090D] text-white selection:bg-[#FF6B35] selection:text-white overflow-x-hidden">
       <AnalyticsTracker eventType="page_view" />
       {/* 3D Global Ember & Particle Field */}
-      <BackgroundCanvas3D />
+      <LazyBackgroundCanvas3D />
 
       <Navbar />
 
@@ -135,46 +139,17 @@ export default async function HomePage() {
                 </Link>
               </div>
 
-              {/* Trust Indicators */}
-              <div className="pt-3 sm:pt-4 flex flex-wrap items-center gap-3.5 sm:gap-4 border-t border-white/10">
-                <div className="flex -space-x-2 shrink-0">
-                  <div className="w-8 h-8 rounded-full border-2 border-[#08090D] bg-slate-700 overflow-hidden">
-                    <img
-                      src="https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=100&auto=format&fit=crop&q=80"
-                      alt="Client"
-                      className="w-full h-full object-cover"
-                    />
-                  </div>
-                  <div className="w-8 h-8 rounded-full border-2 border-[#08090D] bg-slate-700 overflow-hidden">
-                    <img
-                      src="https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=100&auto=format&fit=crop&q=80"
-                      alt="Client"
-                      className="w-full h-full object-cover"
-                    />
-                  </div>
-                  <div className="w-8 h-8 rounded-full border-2 border-[#08090D] bg-slate-700 overflow-hidden">
-                    <img
-                      src="https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=100&auto=format&fit=crop&q=80"
-                      alt="Client"
-                      className="w-full h-full object-cover"
-                    />
-                  </div>
-                  <div className="w-8 h-8 rounded-full border-2 border-[#08090D] bg-[#FF6B35] text-[11px] font-bold text-white flex items-center justify-center">
-                    +10
-                  </div>
-                </div>
-                <div className="text-xs text-slate-300 font-medium leading-tight">
-                  Trusted by Clients,
-                  <br />
-                  <span className="text-slate-400">Institutions & Organizations</span>
-                </div>
-              </div>
+              {/* Trust Indicators & Ratings Popup (No Avatar Images) */}
+              <TrustRatingsModal
+                testimonials={testimonials}
+                projects={projects}
+              />
             </div>
 
             {/* Right Column: 3D Floating Scene with Volcanic Rock & Laptop */}
             <div className="lg:col-span-6 relative flex items-center justify-center mt-4 lg:mt-0">
               <div className="absolute inset-0 bg-radial-gradient from-[#FF6B35]/20 via-transparent to-transparent blur-3xl pointer-events-none" />
-              <HeroScene3D />
+              <LazyHeroScene3D />
             </div>
           </div>
 
@@ -189,8 +164,12 @@ export default async function HomePage() {
                   <Trophy className="w-4 h-4 sm:w-5 sm:h-5" />
                 </div>
                 <div>
-                  <div className="text-xl sm:text-2xl font-black text-white tracking-tight">{stats.hackathonsWon}</div>
-                  <div className="text-[11px] sm:text-xs font-medium text-slate-400">Hackathons Won</div>
+                  <div className="text-xl sm:text-2xl font-black text-white tracking-tight">
+                    {stats.hackathonsWon}
+                  </div>
+                  <div className="text-[11px] sm:text-xs font-medium text-slate-400">
+                    Hackathons Won
+                  </div>
                 </div>
               </div>
 
@@ -200,8 +179,12 @@ export default async function HomePage() {
                   <Layers className="w-4 h-4 sm:w-5 sm:h-5" />
                 </div>
                 <div>
-                  <div className="text-xl sm:text-2xl font-black text-white tracking-tight">{stats.projectsDelivered}</div>
-                  <div className="text-[11px] sm:text-xs font-medium text-slate-400">Projects Delivered</div>
+                  <div className="text-xl sm:text-2xl font-black text-white tracking-tight">
+                    {stats.projectsDelivered}
+                  </div>
+                  <div className="text-[11px] sm:text-xs font-medium text-slate-400">
+                    Projects Delivered
+                  </div>
                 </div>
               </div>
 
@@ -211,8 +194,12 @@ export default async function HomePage() {
                   <Globe className="w-4 h-4 sm:w-5 sm:h-5" />
                 </div>
                 <div>
-                  <div className="text-xl sm:text-2xl font-black text-white tracking-tight">{stats.liveProducts}</div>
-                  <div className="text-[11px] sm:text-xs font-medium text-slate-400">Live Products</div>
+                  <div className="text-xl sm:text-2xl font-black text-white tracking-tight">
+                    {stats.liveProducts}
+                  </div>
+                  <div className="text-[11px] sm:text-xs font-medium text-slate-400">
+                    Live Products
+                  </div>
                 </div>
               </div>
 
@@ -222,8 +209,12 @@ export default async function HomePage() {
                   <Users className="w-4 h-4 sm:w-5 sm:h-5" />
                 </div>
                 <div>
-                  <div className="text-xl sm:text-2xl font-black text-white tracking-tight">{stats.clientsServed}</div>
-                  <div className="text-[11px] sm:text-xs font-medium text-slate-400">Clients Served</div>
+                  <div className="text-xl sm:text-2xl font-black text-white tracking-tight">
+                    {stats.clientsServed}
+                  </div>
+                  <div className="text-[11px] sm:text-xs font-medium text-slate-400">
+                    Clients Served
+                  </div>
                 </div>
               </div>
 
@@ -233,8 +224,12 @@ export default async function HomePage() {
                   <Code2 className="w-4 h-4 sm:w-5 sm:h-5" />
                 </div>
                 <div>
-                  <div className="text-xl sm:text-2xl font-black text-white tracking-tight">{stats.technologiesCount}</div>
-                  <div className="text-[11px] sm:text-xs font-medium text-slate-400">Technologies</div>
+                  <div className="text-xl sm:text-2xl font-black text-white tracking-tight">
+                    {stats.technologiesCount}
+                  </div>
+                  <div className="text-[11px] sm:text-xs font-medium text-slate-400">
+                    Technologies
+                  </div>
                 </div>
               </div>
             </div>
@@ -248,7 +243,8 @@ export default async function HomePage() {
           <div className="flex flex-col sm:flex-row items-start sm:items-end justify-between gap-4 mb-8 sm:mb-10">
             <div>
               <span className="text-xs font-bold uppercase tracking-widest text-[#FF6B35] flex items-center gap-1.5">
-                <span className="text-[#FF6B35] font-black">//</span> Our Services <span className="text-[#FF6B35] font-black">/</span>
+                <span className="text-[#FF6B35] font-black">//</span> Our
+                Services <span className="text-[#FF6B35] font-black">/</span>
               </span>
               <h2 className="text-2xl sm:text-4xl font-extrabold tracking-tight text-white mt-1">
                 End-to-End Digital Solutions
@@ -285,7 +281,9 @@ export default async function HomePage() {
                             : "bg-white/5 text-slate-300 group-hover:text-[#FF6B35] group-hover:bg-[#FF6B35]/15"
                         }`}
                       >
-                        {serviceIcons[service.title] || <Laptop className="w-6 h-6" />}
+                        {serviceIcons[service.title] || (
+                          <Laptop className="w-6 h-6" />
+                        )}
                       </div>
 
                       <div className="space-y-1">
@@ -293,7 +291,9 @@ export default async function HomePage() {
                           {service.title}
                         </h3>
                         <p className="text-[10px] sm:text-[11px] text-slate-400 font-mono">
-                          Starting ₹{service.startingPrice?.toLocaleString("en-IN") || "1,399"}
+                          Starting ₹
+                          {service.startingPrice?.toLocaleString("en-IN") ||
+                            "1,399"}
                         </p>
                       </div>
 
@@ -321,13 +321,15 @@ export default async function HomePage() {
           <div className="flex flex-col sm:flex-row items-start sm:items-end justify-between gap-4 mb-8 sm:mb-10">
             <div>
               <span className="text-xs font-bold uppercase tracking-widest text-[#FF6B35] flex items-center gap-1.5">
-                <span className="text-[#FF6B35] font-black">//</span> Our Achievements
+                <span className="text-[#FF6B35] font-black">//</span> Our
+                Achievements
               </span>
               <h2 className="text-2xl sm:text-4xl font-extrabold tracking-tight text-white mt-1">
                 Recognized for Innovation
               </h2>
               <p className="text-xs sm:text-sm text-slate-400 mt-1 max-w-xl">
-                Hackathon wins, grand finalist positions and top rankings at national-level competitions.
+                Hackathon wins, grand finalist positions and top rankings at
+                national-level competitions.
               </p>
             </div>
             <Link
@@ -347,7 +349,7 @@ export default async function HomePage() {
               {/* Left: 3D Golden Trophy on Illuminated Pedestal */}
               <div className="lg:col-span-4 flex flex-col items-center justify-center text-center">
                 <div className="relative w-full max-w-[260px] sm:max-w-[280px]">
-                  <TrophyScene3D />
+                  <LazyTrophyScene3D />
                 </div>
                 <div className="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full bg-amber-500/15 border border-amber-500/30 text-amber-400 text-xs font-bold mt-1">
                   <Star className="w-3.5 h-3.5 fill-current" />
@@ -363,12 +365,18 @@ export default async function HomePage() {
                     href={`/achievements/${ach.slug}`}
                     className="p-3.5 sm:p-4 rounded-2xl bg-[#0E1015]/85 hover:bg-[#141722] border border-white/10 hover:border-[#FF6B35]/50 transition-all text-center flex flex-col items-center justify-center space-y-1.5 group"
                   >
-                    <div className="text-amber-400 text-lg sm:text-xl font-serif">🪶</div>
+                    <div className="text-amber-400 text-lg sm:text-xl font-serif">
+                      🪶
+                    </div>
                     <div className="text-xs font-bold text-white group-hover:text-[#FF6B35] transition-colors leading-tight line-clamp-2">
                       {ach.title}
                     </div>
-                    <div className="text-[11px] font-semibold text-amber-400">{ach.position}</div>
-                    <div className="text-[10px] text-slate-500 font-mono">{ach.year}</div>
+                    <div className="text-[11px] font-semibold text-amber-400">
+                      {ach.position}
+                    </div>
+                    <div className="text-[10px] text-slate-500 font-mono">
+                      {ach.year}
+                    </div>
                   </Link>
                 ))}
               </div>
@@ -386,7 +394,9 @@ export default async function HomePage() {
                     <div className="w-8 h-8 mx-auto rounded-full bg-[#FF6B35] flex items-center justify-center text-white font-black text-xs shadow-[0_0_15px_rgba(255,107,53,0.6)]">
                       CT
                     </div>
-                    <div className="text-[9px] text-slate-400">Verified by Hackathon Council</div>
+                    <div className="text-[9px] text-slate-400">
+                      Verified by Hackathon Council
+                    </div>
                   </div>
                 </div>
               </div>
@@ -401,7 +411,8 @@ export default async function HomePage() {
           <div className="flex flex-col sm:flex-row items-start sm:items-end justify-between gap-4 mb-8 sm:mb-10">
             <div>
               <span className="text-xs font-bold uppercase tracking-widest text-[#FF6B35] flex items-center gap-1.5">
-                <span className="text-[#FF6B35] font-black">//</span> Featured Projects
+                <span className="text-[#FF6B35] font-black">//</span> Featured
+                Projects
               </span>
               <h2 className="text-2xl sm:text-4xl font-extrabold tracking-tight text-white mt-1">
                 Real-World Solutions. Real Impact.
@@ -419,11 +430,28 @@ export default async function HomePage() {
           {/* 4 Featured Project Cards with 3D Tilt */}
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5 sm:gap-6">
             {projects.slice(0, 4).map((project) => {
-              const statusBadges: Record<string, { label: string; color: string }> = {
-                live: { label: "Live", color: "bg-emerald-500/20 text-emerald-400 border-emerald-500/40" },
-                delivered: { label: "Completed", color: "bg-amber-500/20 text-amber-400 border-amber-500/40" },
-                in_development: { label: "In Development", color: "bg-blue-500/20 text-blue-400 border-blue-500/40" },
-                prototype: { label: "Prototype", color: "bg-purple-500/20 text-purple-400 border-purple-500/40" },
+              const statusBadges: Record<
+                string,
+                { label: string; color: string }
+              > = {
+                live: {
+                  label: "Live",
+                  color:
+                    "bg-emerald-500/20 text-emerald-400 border-emerald-500/40",
+                },
+                delivered: {
+                  label: "Completed",
+                  color: "bg-amber-500/20 text-amber-400 border-amber-500/40",
+                },
+                in_development: {
+                  label: "In Development",
+                  color: "bg-blue-500/20 text-blue-400 border-blue-500/40",
+                },
+                prototype: {
+                  label: "Prototype",
+                  color:
+                    "bg-purple-500/20 text-purple-400 border-purple-500/40",
+                },
               };
               const badge = statusBadges[project.status] || statusBadges.live;
 
@@ -467,14 +495,16 @@ export default async function HomePage() {
                       {/* Tech Stack + Arrow Link */}
                       <div className="pt-3 border-t border-white/10 flex items-center justify-between">
                         <div className="flex items-center gap-1.5 flex-wrap">
-                          {project.technologies?.slice(0, 3).map((tech: string) => (
-                            <span
-                              key={tech}
-                              className="px-2 py-0.5 rounded-md bg-white/5 border border-white/10 text-[10px] font-mono text-slate-300"
-                            >
-                              {tech}
-                            </span>
-                          ))}
+                          {project.technologies
+                            ?.slice(0, 3)
+                            .map((tech: string) => (
+                              <span
+                                key={tech}
+                                className="px-2 py-0.5 rounded-md bg-white/5 border border-white/10 text-[10px] font-mono text-slate-300"
+                              >
+                                {tech}
+                              </span>
+                            ))}
                         </div>
 
                         <div className="w-7 h-7 rounded-full bg-white/5 group-hover:bg-[#FF6B35] text-slate-400 group-hover:text-white flex items-center justify-center transition-colors shrink-0">
@@ -498,7 +528,8 @@ export default async function HomePage() {
               Flexible Pricing for Every Idea.
             </h2>
             <p className="text-xs sm:text-sm text-slate-400 mt-1 max-w-xl">
-              Choose a plan that fits your requirement or get a custom quote for your project.
+              Choose a plan that fits your requirement or get a custom quote for
+              your project.
             </p>
           </div>
 
@@ -511,16 +542,20 @@ export default async function HomePage() {
                     pkg.isFeatured
                       ? "bg-gradient-to-b from-[#180C07] via-[#12151E] to-[#0E1015] border-2 border-[#FF6B35] shadow-[0_0_30px_rgba(255,107,53,0.25)]"
                       : pkg.packageType === "enterprise"
-                      ? "bg-gradient-to-br from-[#FF6B35]/20 to-[#12151D] border-2 border-[#FF6B35]/60 shadow-xl"
-                      : "bg-[#0E1015]/90 border border-white/10 hover:border-[#FF6B35]/40"
+                        ? "bg-gradient-to-br from-[#FF6B35]/20 to-[#12151D] border-2 border-[#FF6B35]/60 shadow-xl"
+                        : "bg-[#0E1015]/90 border border-white/10 hover:border-[#FF6B35]/40"
                   }`}
                 >
                   <div className="space-y-4">
                     <div className="flex items-center justify-between">
                       <div>
-                        <h3 className="text-lg font-bold text-white">{pkg.name}</h3>
+                        <h3 className="text-lg font-bold text-white">
+                          {pkg.name}
+                        </h3>
                         <div className="text-[11px] text-slate-400 mt-0.5">
-                          {pkg.packageType === "enterprise" ? "Custom Quotation" : "Starting at"}
+                          {pkg.packageType === "enterprise"
+                            ? "Custom Quotation"
+                            : "Starting at"}
                         </div>
                       </div>
                       {pkg.isFeatured && (
@@ -533,17 +568,19 @@ export default async function HomePage() {
                       {pkg.priceDisplay
                         ? pkg.priceDisplay
                         : pkg.price > 0
-                        ? `₹${pkg.price.toLocaleString("en-IN")}`
-                        : "Custom"}
+                          ? `₹${pkg.price.toLocaleString("en-IN")}`
+                          : "Custom"}
                     </div>
 
                     <ul className="space-y-2 text-xs text-slate-300">
-                      {(pkg.features || []).slice(0, 3).map((feat: string, i: number) => (
-                        <li key={i} className="flex items-center gap-2">
-                          <CheckCircle2 className="w-4 h-4 text-[#FF6B35] shrink-0" />
-                          <span>{feat}</span>
-                        </li>
-                      ))}
+                      {(pkg.features || [])
+                        .slice(0, 3)
+                        .map((feat: string, i: number) => (
+                          <li key={i} className="flex items-center gap-2">
+                            <CheckCircle2 className="w-4 h-4 text-[#FF6B35] shrink-0" />
+                            <span>{feat}</span>
+                          </li>
+                        ))}
                     </ul>
                   </div>
 
@@ -556,9 +593,13 @@ export default async function HomePage() {
                     }`}
                   >
                     <span>
-                      {pkg.packageType === "enterprise" ? "Get Custom Quote" : `Choose ${pkg.name}`}
+                      {pkg.packageType === "enterprise"
+                        ? "Get Custom Quote"
+                        : `Choose ${pkg.name}`}
                     </span>
-                    {pkg.packageType === "enterprise" && <ArrowRight className="w-3.5 h-3.5" />}
+                    {pkg.packageType === "enterprise" && (
+                      <ArrowRight className="w-3.5 h-3.5" />
+                    )}
                   </Link>
                 </div>
               </Card3D>
@@ -598,7 +639,9 @@ export default async function HomePage() {
                   </div>
                   <div className="pt-4 border-t border-white/10 flex items-center justify-between">
                     <div>
-                      <div className="text-xs font-bold text-white">{item.clientName}</div>
+                      <div className="text-xs font-bold text-white">
+                        {item.clientName}
+                      </div>
                       <div className="text-[11px] text-slate-400">
                         {item.designation}, {item.organization}
                       </div>
@@ -639,10 +682,15 @@ export default async function HomePage() {
 
               <div className="flex flex-col sm:flex-row items-center justify-center gap-3 sm:gap-4 pt-2 sm:pt-4">
                 <Link
-                  href={settings?.finalCta?.primaryHref || "/build-your-project"}
+                  href={
+                    settings?.finalCta?.primaryHref || "/build-your-project"
+                  }
                   className="w-full sm:w-auto px-8 py-3.5 rounded-full bg-gradient-to-r from-[#FF6B35] to-[#FF5514] text-white font-bold text-xs sm:text-sm tracking-wide shadow-[0_0_35px_rgba(255,107,53,0.5)] hover:scale-105 active:scale-95 transition-all duration-300 flex items-center justify-center gap-2"
                 >
-                  <span>{settings?.finalCta?.primaryLabel || "Let's Discuss Your Project"}</span>
+                  <span>
+                    {settings?.finalCta?.primaryLabel ||
+                      "Let's Discuss Your Project"}
+                  </span>
                   <ArrowRight className="w-4 h-4" />
                 </Link>
 
@@ -662,7 +710,9 @@ export default async function HomePage() {
       </main>
 
       <Footer settings={settings} />
-      <WhatsAppButton phoneNumber={settings?.whatsappNumber || "916204414757"} />
+      <WhatsAppButton
+        phoneNumber={settings?.whatsappNumber || "916204414757"}
+      />
     </div>
   );
 }

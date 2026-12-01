@@ -93,6 +93,11 @@ export const achievementSchema = z.object({
   seoTitle: z.string().optional().default(""),
   metaDescription: z.string().optional().default(""),
   status: z.enum(["draft", "published", "archived"]).default("published"),
+  verificationStatus: z
+    .enum(["draft", "submitted", "verified", "rejected", "public"])
+    .optional()
+    .default("verified"),
+  rejectionReason: z.string().optional().default(""),
   featured: z.boolean().default(false),
   isPublished: z.boolean().default(true),
   order: z.coerce.number().default(0),
@@ -203,7 +208,9 @@ export const clientSchema = z.object({
   phone: z.string().optional().default(""),
   whatsapp: z.string().optional().default(""),
   website: z.string().optional().default(""),
+  address: z.string().optional().default(""),
   status: z.enum(["active", "inactive", "completed", "archived"]).default("active"),
+  portalEnabled: z.boolean().optional().default(true),
   linkedProjects: z.array(z.string()).default([]),
   linkedEnquiries: z.array(z.string()).default([]),
   notes: z.string().optional().default(""),
@@ -227,14 +234,21 @@ export const testimonialSchema = z.object({
 
 export const teamMemberSchema = z.object({
   name: z.string().min(2, "Name is required"),
+  username: z.string().optional().default(""),
+  email: z.string().optional().default(""),
+  phone: z.string().optional().default(""),
   designation: z.string().min(2, "Designation is required"),
   role: z.string().optional().default(""),
   avatar: z.string().min(1, "Profile image is required"),
   bio: z.string().min(5, "Biography is required"),
   skills: z.array(z.string()).default([]),
+  technologies: z.array(z.string()).default([]),
   linkedin: z.string().optional().default(""),
   github: z.string().optional().default(""),
   portfolioUrl: z.string().optional().default(""),
+  availabilityStatus: z.enum(["available", "busy", "overloaded", "offline"]).optional().default("available"),
+  maxActiveTasks: z.coerce.number().optional().default(6),
+  profileApproved: z.boolean().optional().default(true),
   order: z.coerce.number().default(0),
   isVisible: z.boolean().default(true),
 });

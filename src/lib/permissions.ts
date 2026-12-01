@@ -70,10 +70,14 @@ export function canAccessSection(
     | "dashboard"
     | "analytics"
     | "projects"
+    | "tasks"
     | "achievements"
+    | "hackathons"
     | "services"
     | "team"
     | "testimonials"
+    | "reviews"
+    | "calendar"
     | "enquiries"
     | "clients"
     | "packages"
@@ -104,7 +108,11 @@ export function canAccessSection(
     case "pricing_rules":
       return ["admin"].includes(role);
     case "projects":
+    case "tasks":
+    case "calendar":
       return ["admin", "project_manager", "content_manager"].includes(role);
+    case "reviews":
+    case "hackathons":
     case "achievements":
     case "services":
     case "team":
@@ -112,7 +120,7 @@ export function canAccessSection(
     case "content":
     case "media":
     case "seo":
-      return ["admin", "content_manager"].includes(role);
+      return ["admin", "content_manager", "project_manager"].includes(role);
     default:
       return true;
   }

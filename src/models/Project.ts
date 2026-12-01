@@ -1,5 +1,39 @@
 import mongoose, { Schema, Document, Model } from "mongoose";
 
+export const AGENCY_PROJECT_STATUSES = [
+  "Project Initiated",
+  "Requirements Gathering",
+  "Planning",
+  "UI/UX Design",
+  "Design Review",
+  "Development",
+  "Frontend Development",
+  "Backend Development",
+  "Integration",
+  "Testing",
+  "Quality Assurance",
+  "Client Review",
+  "Revision",
+  "Deployment",
+  "Final Delivery",
+  "Delivered — Awaiting Client Review",
+  "Completed",
+  "On Hold",
+  "Cancelled",
+] as const;
+
+export type AgencyProjectStatus = (typeof AGENCY_PROJECT_STATUSES)[number];
+
+export interface IProjectTeamAssignment {
+  memberId: string;
+  memberName: string;
+  avatar?: string;
+  role: string;
+  responsibility: string;
+  clientVisible: boolean;
+  assignedAt: Date;
+}
+
 export interface IProject extends Document {
   title: string;
   slug: string;
@@ -15,6 +49,30 @@ export interface IProject extends Document {
   apis: string[];
   tools: string[];
   status: "live" | "delivered" | "in_development" | "prototype" | "maintenance" | "archived";
+  agencyStatus: AgencyProjectStatus;
+  clientId?: string;
+  projectManagerId?: string;
+  projectManagerName?: string;
+  teamAssignments: IProjectTeamAssignment[];
+  progressMode: "milestone_weighted" | "task_weighted" | "manual";
+  calculatedProgress: number;
+  progressBasis: string;
+  manualProgressAdjustment?: number;
+  manualProgressReason?: string;
+  clientBlockedNotice?: string;
+  lastProgressUpdate?: Date;
+  estimatedCompletionDate?: Date;
+  budgetPrivate?: number;
+  deliveryConfirmation?: {
+    decision:
+      | "Project Delivered Successfully"
+      | "Minor Revisions Needed"
+      | "Major Issue/Not Yet Complete";
+    feedback?: string;
+    confirmedBy?: string;
+    confirmedAt?: Date;
+  };
+  reviewEligible: boolean;
   logo?: string;
   thumbnail?: string;
   coverImage: string;
@@ -91,6 +149,53 @@ const ProjectSchema = new Schema<IProject>(
       default: "delivered",
       index: true,
     },
+    agencyStatus: {
+      type: String,
+      enum: AGENCY_PROJECT_STATUSES,
+      default: "Project Initiated",
+      index: true,
+    },
+    clientId: { type: String, index: true },
+    projectManagerId: { type: String, index: true },
+    projectManagerName: { type: String },
+    teamAssignments: [
+      {
+        memberId: { type: String, required: true },
+        memberName: { type: String, required: true },
+        avatar: { type: String },
+        role: { type: String, default: "Developer" },
+        responsibility: { type: String, default: "" },
+        clientVisible: { type: Boolean, default: true },
+        assignedAt: { type: Date, default: Date.now },
+      },
+    ],
+    progressMode: {
+      type: String,
+      enum: ["milestone_weighted", "task_weighted", "manual"],
+      default: "milestone_weighted",
+    },
+    calculatedProgress: { type: Number, default: 0, min: 0, max: 100 },
+    progressBasis: { type: String, default: "Milestone weighted completion" },
+    manualProgressAdjustment: { type: Number, min: 0, max: 100 },
+    manualProgressReason: { type: String },
+    clientBlockedNotice: { type: String },
+    lastProgressUpdate: { type: Date },
+    estimatedCompletionDate: { type: Date },
+    budgetPrivate: { type: Number },
+    deliveryConfirmation: {
+      decision: {
+        type: String,
+        enum: [
+          "Project Delivered Successfully",
+          "Minor Revisions Needed",
+          "Major Issue/Not Yet Complete",
+        ],
+      },
+      feedback: { type: String },
+      confirmedBy: { type: String },
+      confirmedAt: { type: Date },
+    },
+    reviewEligible: { type: Boolean, default: false },
     logo: { type: String },
     thumbnail: { type: String },
     coverImage: { type: String, required: true },

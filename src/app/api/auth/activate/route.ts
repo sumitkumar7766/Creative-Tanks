@@ -1,0 +1,102 @@
+import { NextRequest, NextResponse } from "next/server";
+import { connectToDatabase, isDbConnected } from "@/lib/mongodb";
+import { verifyInvitationToken } from "@/lib/invitations";
+import { hashPassword } from "@/lib/auth";
+import { Client } from "@/models/Client";
+import { TeamMember } from "@/models/TeamMember";
+import { checkRateLimit, getClientIp } from "@/lib/rate-limit";
+
+export async function GET(req: NextRequest) {
+  try {
+    const db = await connectToDatabase();
+    if (!db || !isDbConnected()) {
+      return NextResponse.json({ success: false, error: "Database unavailable" }, { status: 503 });
+    }
+    const { searchParams } = new URL(req.url);
+    const token = searchParams.get("token") || "";
+    const userType = searchParams.get("type") as "client" | "team" | undefined;
+    const inv = await verifyInvitationToken(token, userType);
+    if (!inv) {
+      return NextResponse.json(
+        { success: false, error: "Invitation token is invalid, expired, or has been revoked." },
+        { status: 400 }
+      );
+    }
+
+    return NextResponse.json({
+      success: true,
+      data: {
+        email: inv.email,
+        userType: inv.userType,
+        expiresAt: inv.expiresAt,
+      },
+    });
+  } catch {
+    return NextResponse.json({ success: false, error: "Verification failed" }, { status: 500 });
+  }
+}
+
+export async function POST(req: NextRequest) {
+  const ip = getClientIp(req);
+  const rate = checkRateLimit(`activate:${ip}`, 10, 15 * 60 * 1000);
+  if (!rate.allowed) {
+    return NextResponse.json(
+      { success: false, error: "Too many activation attempts. Try again later." },
+      { status: 429 }
+    );
+  }
+
+  try {
+    const db = await connectToDatabase();
+    if (!db || !isDbConnected()) {
+      return NextResponse.json({ success: false, error: "Database unavailable" }, { status: 503 });
+    }
+
+    const { token, password, userType } = await req.json();
+    if (!token || !password || String(password).length < 8) {
+      return NextResponse.json(
+        { success: false, error: "Valid token and password (minimum 8 characters) are required." },
+        { status: 400 }
+      );
+    }
+
+    const inv = await verifyInvitationToken(String(token), userType);
+    if (!inv) {
+      return NextResponse.json(
+        { success: false, error: "Invitation link is invalid, expired, or already used." },
+        { status: 400 }
+      );
+    }
+
+    const passwordHash = await hashPassword(String(password));
+    const now = new Date();
+
+    if (inv.userType === "client") {
+      await Client.findByIdAndUpdate(inv.targetId, {
+        passwordHash,
+        accountStatus: "active",
+        emailVerified: true,
+        portalEnabled: true,
+        activatedAt: now,
+      });
+    } else {
+      await TeamMember.findByIdAndUpdate(inv.targetId, {
+        passwordHash,
+        accountStatus: "active",
+        activatedAt: now,
+      });
+    }
+
+    inv.usedAt = now;
+    await inv.save();
+
+    return NextResponse.json({
+      success: true,
+      message: "Account activated successfully! You can now sign in.",
+      data: { userType: inv.userType, email: inv.email },
+    });
+  } catch (err) {
+    console.error("Activation error:", err);
+    return NextResponse.json({ success: false, error: "Account activation failed" }, { status: 500 });
+  }
+}

@@ -371,12 +371,17 @@ export default function AdminProjectsPage() {
                       />
                       <div>
                         <Link
-                          href={`/admin/projects/${p._id}/edit`}
+                          href={`/admin/projects/${p._id}`}
                           className="font-bold text-[#F5F7FA] hover:text-[#FF6B2C]"
                         >
                           {p.title}
                         </Link>
-                        <div className="text-[11px] text-[#8B96A5] font-mono">/{p.slug}</div>
+                        <div className="text-[11px] text-[#8B96A5] font-mono">
+                          /{p.slug} •{" "}
+                          <Link href={`/admin/projects/${p._id}`} className="text-[#FF6B2C] hover:underline">
+                            Control Room
+                          </Link>
+                        </div>
                       </div>
                     </div>
                   </td>

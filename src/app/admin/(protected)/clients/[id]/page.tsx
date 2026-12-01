@@ -14,6 +14,8 @@ export default function AdminClientDetailPage() {
   const [loading, setLoading] = useState(true);
   const [commNote, setCommNote] = useState("");
   const [linkedProjectInput, setLinkedProjectInput] = useState("");
+  const [activationUrl, setActivationUrl] = useState("");
+  const [inviting, setInviting] = useState(false);
 
   const loadClient = useCallback(async () => {
     setLoading(true);
@@ -87,6 +89,57 @@ export default function AdminClientDetailPage() {
           <option value="inactive">Inactive</option>
           <option value="archived">Archived</option>
         </select>
+      </div>
+
+      <div className="rounded-2xl bg-[#121720] border border-[#FF6B2C]/30 p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div className="space-y-1 text-xs">
+          <div className="font-bold text-[#FF6B2C] uppercase tracking-wider">Client Portal Invitation & Access</div>
+          <div className="text-[#8B96A5]">
+            Account Status: <strong className="text-white uppercase">{client.accountStatus || "pending_invitation"}</strong>
+            {client.lastLogin ? ` • Last Login: ${new Date(client.lastLogin).toLocaleString()}` : " • Not yet signed in"}
+          </div>
+          {activationUrl && (
+            <div className="mt-1 p-2 rounded bg-[#08090D] border border-[#242C38] font-mono text-[11px] text-emerald-300 break-all">
+              Activation Link: {activationUrl}
+            </div>
+          )}
+        </div>
+        <div className="flex flex-wrap gap-2">
+          <button
+            type="button"
+            disabled={inviting}
+            onClick={async () => {
+              setInviting(true);
+              const res = await fetch("/api/admin/invitations", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ userType: "client", targetId: id }),
+              });
+              const j = await res.json();
+              setInviting(false);
+              if (j.success) {
+                setActivationUrl(j.data.activationUrl);
+                showToast(j.message);
+                loadClient();
+              } else showToast(j.error || "Failed", "error");
+            }}
+            className="px-4 py-2 rounded-xl bg-[#FF6B2C] text-white text-xs font-bold"
+          >
+            {client.accountStatus === "invited" ? "Resend Invitation" : "Send Portal Invitation"}
+          </button>
+          <button
+            type="button"
+            onClick={async () => {
+              await fetch(`/api/admin/invitations?userType=client&targetId=${id}`, { method: "DELETE" });
+              setActivationUrl("");
+              showToast("Invitation revoked");
+              loadClient();
+            }}
+            className="px-3 py-2 rounded-xl bg-[#0D1016] border border-[#242C38] text-xs text-red-400"
+          >
+            Revoke Invite
+          </button>
+        </div>
       </div>
 
       <div className="grid grid-cols-1 md:grid-cols-2 gap-6">

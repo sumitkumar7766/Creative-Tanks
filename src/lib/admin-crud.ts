@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { revalidatePath, revalidateTag } from "next/cache";
 import { Model, Types } from "mongoose";
 import { ZodSchema } from "zod";
 import { connectToDatabase, isDbConnected } from "./mongodb";
@@ -139,6 +140,8 @@ export async function handleAdminCreate(
       await onCreated(created, auth.user);
     }
 
+    revalidateTag("public-data", "max");
+    revalidatePath("/", "layout");
     return NextResponse.json({ success: true, data: created }, { status: 201 });
   } catch (err: any) {
     if (err.code === 11000) {
@@ -236,6 +239,8 @@ export async function handleAdminUpdateById(
       ip: getClientIp(req),
     });
 
+    revalidateTag("public-data", "max");
+    revalidatePath("/", "layout");
     return NextResponse.json({ success: true, data: updated });
   } catch (err: any) {
     if (err.code === 11000) {
@@ -281,6 +286,8 @@ export async function handleAdminDeleteById(
       ip: getClientIp(req),
     });
 
+    revalidateTag("public-data", "max");
+    revalidatePath("/", "layout");
     return NextResponse.json({ success: true, message: "Deleted successfully" });
   } catch (err) {
     return NextResponse.json({ success: false, error: "Failed to delete record" }, { status: 500 });

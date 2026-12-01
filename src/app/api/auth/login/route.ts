@@ -28,12 +28,13 @@ export async function POST(req: NextRequest) {
     }
 
     const cleanEmail = String(email).trim().toLowerCase();
-    await ensureDatabaseBootstrapped();
 
     let user: any = null;
     const db = await connectToDatabase();
     if (db && isDbConnected()) {
-      user = await AdminUser.findOne({ email: cleanEmail });
+      user = await AdminUser.findOne({ email: cleanEmail })
+        .select("name email passwordHash role permissions avatar isActive loginAttempts lockUntil")
+        .lean();
       if (user && !user.isActive) {
         return NextResponse.json(
           { success: false, error: "This administrator account has been disabled." },
@@ -71,14 +72,6 @@ export async function POST(req: NextRequest) {
 
     resetRateLimit(`login:${ip}`);
 
-    if (db && isDbConnected() && user._id !== "default_super_admin") {
-      await AdminUser.findByIdAndUpdate(user._id, {
-        lastLogin: new Date(),
-        loginAttempts: 0,
-        $unset: { lockUntil: 1 },
-      });
-    }
-
     const role = (user.role || "super_admin") as AdminRoleSlug;
     const permissions =
       user.permissions && user.permissions.length > 0
@@ -96,14 +89,23 @@ export async function POST(req: NextRequest) {
 
     const token = signToken(sessionPayload);
 
-    await logActivity({
-      user: sessionPayload,
-      action: "login",
-      entityType: "auth",
-      entityId: sessionPayload.id,
-      details: `${sessionPayload.name} signed into Admin Control Center`,
-      ip,
-    });
+    await Promise.allSettled([
+      db && isDbConnected() && user._id !== "default_super_admin"
+        ? AdminUser.findByIdAndUpdate(user._id, {
+            lastLogin: new Date(),
+            loginAttempts: 0,
+            $unset: { lockUntil: 1 },
+          })
+        : Promise.resolve(),
+      logActivity({
+        user: sessionPayload,
+        action: "login",
+        entityType: "auth",
+        entityId: sessionPayload.id,
+        details: `${sessionPayload.name} signed into Admin Control Center`,
+        ip,
+      }),
+    ]);
 
     const response = NextResponse.json({
       success: true,

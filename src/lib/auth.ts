@@ -4,11 +4,26 @@ import { cookies } from "next/headers";
 import { NextRequest, NextResponse } from "next/server";
 import { connectToDatabase, isDbConnected } from "./mongodb";
 import { AdminUser } from "../models/AdminUser";
+import { Client } from "../models/Client";
+import { TeamMember } from "../models/TeamMember";
 import { AdminRoleSlug, hasPermission, Permission, ROLE_DEFAULT_PERMISSIONS } from "./permissions";
 
 const JWT_SECRET =
   process.env.AUTH_SECRET || "creative_tanks_dev_secret_jwt_3847293847289347923847928347";
 export const AUTH_COOKIE_NAME = "ct_admin_token";
+export const CLIENT_COOKIE_NAME = "ct_client_token";
+export const TEAM_COOKIE_NAME = "ct_team_token";
+
+export interface PortalSessionUser {
+  id: string;
+  email: string;
+  name: string;
+  portalType: "client" | "team";
+  company?: string;
+  designation?: string;
+  username?: string;
+  avatar?: string;
+}
 
 export interface SessionUser {
   id: string;
@@ -139,4 +154,125 @@ export function checkRolePermission(
   if (user.role === "super_admin") return true;
   if (!requiredRole) return true;
   return user.role === requiredRole;
+}
+
+export function signPortalToken(user: PortalSessionUser): string {
+  return jwt.sign(user, JWT_SECRET, { expiresIn: "7d" });
+}
+
+export function verifyPortalToken(token: string): PortalSessionUser | null {
+  try {
+    const decoded = jwt.verify(token, JWT_SECRET) as PortalSessionUser;
+    if (decoded?.portalType === "client" || decoded?.portalType === "team") {
+      return decoded;
+    }
+    return null;
+  } catch {
+    return null;
+  }
+}
+
+async function resolveClientByToken(token?: string): Promise<PortalSessionUser | null> {
+  if (!token) return null;
+  const decoded = verifyPortalToken(token);
+  if (!decoded || decoded.portalType !== "client") return null;
+  try {
+    const db = await connectToDatabase();
+    if (db && isDbConnected()) {
+      const client = await Client.findById(decoded.id)
+        .select("name email company avatar accountStatus portalEnabled")
+        .lean();
+      if (!client || client.accountStatus !== "active" || client.portalEnabled === false) {
+        return null;
+      }
+      return {
+        id: client._id.toString(),
+        email: client.email,
+        name: client.name,
+        company: client.company,
+        avatar: client.avatar,
+        portalType: "client",
+      };
+    }
+  } catch {
+    return null;
+  }
+  return decoded;
+}
+
+async function resolveTeamByToken(token?: string): Promise<PortalSessionUser | null> {
+  if (!token) return null;
+  const decoded = verifyPortalToken(token);
+  if (!decoded || decoded.portalType !== "team") return null;
+  try {
+    const db = await connectToDatabase();
+    if (db && isDbConnected()) {
+      const member = await TeamMember.findById(decoded.id)
+        .select("name email designation username avatar accountStatus")
+        .lean();
+      if (!member || member.accountStatus !== "active") {
+        return null;
+      }
+      return {
+        id: member._id.toString(),
+        email: member.email || decoded.email,
+        name: member.name,
+        designation: member.designation,
+        username: member.username,
+        avatar: member.avatar,
+        portalType: "team",
+      };
+    }
+  } catch {
+    return null;
+  }
+  return decoded;
+}
+
+export async function getClientSessionUser(): Promise<PortalSessionUser | null> {
+  try {
+    const cookieStore = await cookies();
+    return resolveClientByToken(cookieStore.get(CLIENT_COOKIE_NAME)?.value);
+  } catch {
+    return null;
+  }
+}
+
+export async function getTeamSessionUser(): Promise<PortalSessionUser | null> {
+  try {
+    const cookieStore = await cookies();
+    return resolveTeamByToken(cookieStore.get(TEAM_COOKIE_NAME)?.value);
+  } catch {
+    return null;
+  }
+}
+
+export async function requireClientApi(
+  req: NextRequest
+): Promise<{ client: PortalSessionUser } | { errorResponse: NextResponse }> {
+  const client = await resolveClientByToken(req.cookies.get(CLIENT_COOKIE_NAME)?.value);
+  if (!client) {
+    return {
+      errorResponse: NextResponse.json(
+        { success: false, error: "Client authentication required" },
+        { status: 401 }
+      ),
+    };
+  }
+  return { client };
+}
+
+export async function requireTeamApi(
+  req: NextRequest
+): Promise<{ member: PortalSessionUser } | { errorResponse: NextResponse }> {
+  const member = await resolveTeamByToken(req.cookies.get(TEAM_COOKIE_NAME)?.value);
+  if (!member) {
+    return {
+      errorResponse: NextResponse.json(
+        { success: false, error: "Team authentication required" },
+        { status: 401 }
+      ),
+    };
+  }
+  return { member };
 }

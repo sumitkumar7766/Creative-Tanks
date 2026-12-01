@@ -1,8 +1,7 @@
 import React from "react";
 import Navbar from "@/components/layout/Navbar";
 import Footer from "@/components/layout/Footer";
-import TrophyScene3D from "@/components/3d/TrophyScene3D";
-import BackgroundCanvas3D from "@/components/3d/BackgroundCanvas3D";
+import { LazyTrophyScene3D, LazyBackgroundCanvas3D } from "@/components/3d/Lazy3D";
 import WhatsAppButton from "@/components/shared/WhatsAppButton";
 import MaintenanceScreen from "@/components/shared/MaintenanceScreen";
 import AnalyticsTracker from "@/components/shared/AnalyticsTracker";
@@ -37,7 +36,7 @@ export default async function AchievementsPage() {
   return (
     <div className="relative min-h-screen bg-[#08090D] text-white selection:bg-[#FF6B35] selection:text-white">
       <AnalyticsTracker eventType="page_view" />
-      <BackgroundCanvas3D />
+      <LazyBackgroundCanvas3D />
       <Navbar />
 
       <main className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-28 sm:pt-36 pb-24">
@@ -58,7 +57,7 @@ export default async function AchievementsPage() {
 
           <div className="lg:col-span-4 flex items-center justify-center">
             <div className="relative w-full max-w-[280px]">
-              <TrophyScene3D />
+              <LazyTrophyScene3D />
             </div>
           </div>
         </div>

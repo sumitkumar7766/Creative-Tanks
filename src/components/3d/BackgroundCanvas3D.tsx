@@ -74,6 +74,7 @@ export default function BackgroundCanvas3D() {
 
     const animate = () => {
       animationId = requestAnimationFrame(animate);
+      if (document.hidden) return;
 
       const posArray = geometry.attributes.position.array as Float32Array;
       for (let i = 0; i < particleCount; i++) {
@@ -106,6 +107,8 @@ export default function BackgroundCanvas3D() {
       window.removeEventListener("scroll", handleScroll);
       window.removeEventListener("resize", handleResize);
       cancelAnimationFrame(animationId);
+      geometry.dispose();
+      material.dispose();
       renderer.dispose();
     };
   }, []);

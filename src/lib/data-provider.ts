@@ -1,3 +1,4 @@
+import { unstable_cache } from "next/cache";
 import { connectToDatabase, isDbConnected } from "./mongodb";
 import { ensureDatabaseBootstrapped } from "./db-seed";
 import { Project } from "../models/Project";
@@ -24,24 +25,28 @@ import {
 
 const memoryEnquiries: any[] = [];
 
-export async function getPublicProjects(): Promise<any[]> {
-  try {
-    await ensureDatabaseBootstrapped();
-    const db = await connectToDatabase();
-    if (db && isDbConnected()) {
-      const projects = await Project.find({
-        visibility: { $in: ["public", "partial"] },
-        publishStatus: "published",
-      })
-        .sort({ order: 1, createdAt: -1 })
-        .lean();
-      return JSON.parse(JSON.stringify(projects));
+export const getPublicProjects = unstable_cache(
+  async (): Promise<any[]> => {
+    try {
+      await ensureDatabaseBootstrapped();
+      const db = await connectToDatabase();
+      if (db && isDbConnected()) {
+        const projects = await Project.find({
+          visibility: { $in: ["public", "partial"] },
+          publishStatus: "published",
+        })
+          .sort({ order: 1, createdAt: -1 })
+          .lean();
+        return JSON.parse(JSON.stringify(projects));
+      }
+    } catch (err) {
+      console.warn("MongoDB read failed:", err);
     }
-  } catch (err) {
-    console.warn("MongoDB read failed:", err);
-  }
-  return [];
-}
+    return [];
+  },
+  ["public-projects"],
+  { revalidate: 30, tags: ["public-data"] }
+);
 
 export async function getProjectBySlug(slug: string): Promise<any | null> {
   try {
@@ -60,21 +65,25 @@ export async function getProjectBySlug(slug: string): Promise<any | null> {
   return null;
 }
 
-export async function getPublicAchievements(): Promise<any[]> {
-  try {
-    await ensureDatabaseBootstrapped();
-    const db = await connectToDatabase();
-    if (db && isDbConnected()) {
-      const items = await Achievement.find({ isPublished: true, status: { $ne: "archived" } })
-        .sort({ order: 1, year: -1 })
-        .lean();
-      return JSON.parse(JSON.stringify(items));
+export const getPublicAchievements = unstable_cache(
+  async (): Promise<any[]> => {
+    try {
+      await ensureDatabaseBootstrapped();
+      const db = await connectToDatabase();
+      if (db && isDbConnected()) {
+        const items = await Achievement.find({ isPublished: true, status: { $ne: "archived" } })
+          .sort({ order: 1, year: -1 })
+          .lean();
+        return JSON.parse(JSON.stringify(items));
+      }
+    } catch (err) {
+      console.warn("MongoDB read failed:", err);
     }
-  } catch (err) {
-    console.warn("MongoDB read failed:", err);
-  }
-  return [];
-}
+    return [];
+  },
+  ["public-achievements"],
+  { revalidate: 60, tags: ["public-data"] }
+);
 
 export async function getAchievementBySlug(slug: string): Promise<any | null> {
   try {
@@ -90,19 +99,23 @@ export async function getAchievementBySlug(slug: string): Promise<any | null> {
   return null;
 }
 
-export async function getPublicServices(): Promise<any[]> {
-  try {
-    await ensureDatabaseBootstrapped();
-    const db = await connectToDatabase();
-    if (db && isDbConnected()) {
-      const items = await Service.find({ isPublished: true }).sort({ order: 1 }).lean();
-      return JSON.parse(JSON.stringify(items));
+export const getPublicServices = unstable_cache(
+  async (): Promise<any[]> => {
+    try {
+      await ensureDatabaseBootstrapped();
+      const db = await connectToDatabase();
+      if (db && isDbConnected()) {
+        const items = await Service.find({ isPublished: true }).sort({ order: 1 }).lean();
+        return JSON.parse(JSON.stringify(items));
+      }
+    } catch (err) {
+      console.warn("MongoDB read failed:", err);
     }
-  } catch (err) {
-    console.warn("MongoDB read failed:", err);
-  }
-  return [];
-}
+    return [];
+  },
+  ["public-services"],
+  { revalidate: 60, tags: ["public-data"] }
+);
 
 export async function getServiceBySlug(slug: string): Promise<any | null> {
   try {
@@ -118,97 +131,121 @@ export async function getServiceBySlug(slug: string): Promise<any | null> {
   return null;
 }
 
-export async function getPublicPackages(): Promise<any[]> {
-  try {
-    await ensureDatabaseBootstrapped();
-    const db = await connectToDatabase();
-    if (db && isDbConnected()) {
-      const items = await Package.find({ isVisible: true, isActive: true })
-        .sort({ order: 1, price: 1 })
-        .lean();
-      return JSON.parse(JSON.stringify(items));
+export const getPublicPackages = unstable_cache(
+  async (): Promise<any[]> => {
+    try {
+      await ensureDatabaseBootstrapped();
+      const db = await connectToDatabase();
+      if (db && isDbConnected()) {
+        const items = await Package.find({ isVisible: true, isActive: true })
+          .sort({ order: 1, price: 1 })
+          .lean();
+        return JSON.parse(JSON.stringify(items));
+      }
+    } catch (err) {
+      console.warn("MongoDB read failed:", err);
     }
-  } catch (err) {
-    console.warn("MongoDB read failed:", err);
-  }
-  return [];
-}
+    return [];
+  },
+  ["public-packages"],
+  { revalidate: 60, tags: ["public-data"] }
+);
 
-export async function getPublicComparisonFeatures(): Promise<any[]> {
-  try {
-    await ensureDatabaseBootstrapped();
-    const db = await connectToDatabase();
-    if (db && isDbConnected()) {
-      const items = await ComparisonFeature.find({ isVisible: true }).sort({ order: 1 }).lean();
-      return JSON.parse(JSON.stringify(items));
+export const getPublicComparisonFeatures = unstable_cache(
+  async (): Promise<any[]> => {
+    try {
+      await ensureDatabaseBootstrapped();
+      const db = await connectToDatabase();
+      if (db && isDbConnected()) {
+        const items = await ComparisonFeature.find({ isVisible: true }).sort({ order: 1 }).lean();
+        return JSON.parse(JSON.stringify(items));
+      }
+    } catch (err) {
+      console.warn("MongoDB read failed:", err);
     }
-  } catch (err) {
-    console.warn("MongoDB read failed:", err);
-  }
-  return [];
-}
+    return [];
+  },
+  ["public-comparison-features"],
+  { revalidate: 60, tags: ["public-data"] }
+);
 
-export async function getActivePricingRules(): Promise<any[]> {
-  try {
-    await ensureDatabaseBootstrapped();
-    const db = await connectToDatabase();
-    if (db && isDbConnected()) {
-      const items = await PricingRule.find({ isActive: true }).sort({ ruleType: 1, name: 1 }).lean();
-      return JSON.parse(JSON.stringify(items));
+export const getActivePricingRules = unstable_cache(
+  async (): Promise<any[]> => {
+    try {
+      await ensureDatabaseBootstrapped();
+      const db = await connectToDatabase();
+      if (db && isDbConnected()) {
+        const items = await PricingRule.find({ isActive: true }).sort({ ruleType: 1, name: 1 }).lean();
+        return JSON.parse(JSON.stringify(items));
+      }
+    } catch (err) {
+      console.warn("MongoDB read failed:", err);
     }
-  } catch (err) {
-    console.warn("MongoDB read failed:", err);
-  }
-  return [];
-}
+    return [];
+  },
+  ["public-pricing-rules"],
+  { revalidate: 60, tags: ["public-data"] }
+);
 
-export async function getWebsiteSettings(): Promise<any> {
-  try {
-    await ensureDatabaseBootstrapped();
-    const db = await connectToDatabase();
-    if (db && isDbConnected()) {
-      const item = await WebsiteSettings.findOne().lean();
-      if (item) return JSON.parse(JSON.stringify(item));
+export const getWebsiteSettings = unstable_cache(
+  async (): Promise<any> => {
+    try {
+      await ensureDatabaseBootstrapped();
+      const db = await connectToDatabase();
+      if (db && isDbConnected()) {
+        const item = await WebsiteSettings.findOne().lean();
+        if (item) return JSON.parse(JSON.stringify(item));
+      }
+    } catch (err) {
+      console.warn("MongoDB read failed:", err);
     }
-  } catch (err) {
-    console.warn("MongoDB read failed, using fallback:", err);
-  }
-  return INITIAL_SETTINGS;
-}
+    return INITIAL_SETTINGS;
+  },
+  ["website-settings"],
+  { revalidate: 30, tags: ["public-data"] }
+);
 
-export async function getPublicTestimonials(): Promise<any[]> {
-  try {
-    await ensureDatabaseBootstrapped();
-    const db = await connectToDatabase();
-    if (db && isDbConnected()) {
-      const items = await Testimonial.find({
-        isApproved: true,
-        isPublished: true,
-        status: "approved",
-      })
-        .sort({ order: 1, createdAt: -1 })
-        .lean();
-      return JSON.parse(JSON.stringify(items));
+export const getPublicTestimonials = unstable_cache(
+  async (): Promise<any[]> => {
+    try {
+      await ensureDatabaseBootstrapped();
+      const db = await connectToDatabase();
+      if (db && isDbConnected()) {
+        const items = await Testimonial.find({
+          isApproved: true,
+          isPublished: true,
+          status: "approved",
+        })
+          .sort({ order: 1, createdAt: -1 })
+          .lean();
+        return JSON.parse(JSON.stringify(items));
+      }
+    } catch (err) {
+      console.warn("MongoDB read failed:", err);
     }
-  } catch (err) {
-    console.warn("MongoDB read failed:", err);
-  }
-  return [];
-}
+    return [];
+  },
+  ["public-testimonials"],
+  { revalidate: 60, tags: ["public-data"] }
+);
 
-export async function getPublicTeamMembers(): Promise<any[]> {
-  try {
-    await ensureDatabaseBootstrapped();
-    const db = await connectToDatabase();
-    if (db && isDbConnected()) {
-      const items = await TeamMember.find({ isVisible: true }).sort({ order: 1 }).lean();
-      return JSON.parse(JSON.stringify(items));
+export const getPublicTeamMembers = unstable_cache(
+  async (): Promise<any[]> => {
+    try {
+      await ensureDatabaseBootstrapped();
+      const db = await connectToDatabase();
+      if (db && isDbConnected()) {
+        const items = await TeamMember.find({ isVisible: true }).sort({ order: 1 }).lean();
+        return JSON.parse(JSON.stringify(items));
+      }
+    } catch (err) {
+      console.warn("MongoDB read failed:", err);
     }
-  } catch (err) {
-    console.warn("MongoDB read failed:", err);
-  }
-  return [];
-}
+    return [];
+  },
+  ["public-team-members"],
+  { revalidate: 60, tags: ["public-data"] }
+);
 
 export async function saveEnquiryRecord(data: any): Promise<any> {
   try {

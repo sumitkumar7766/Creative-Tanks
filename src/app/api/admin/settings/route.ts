@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { revalidatePath, revalidateTag } from "next/cache";
 import { requireAdminApi } from "@/lib/auth";
 import { connectToDatabase, isDbConnected } from "@/lib/mongodb";
 import { ensureDatabaseBootstrapped } from "@/lib/db-seed";
@@ -61,6 +62,8 @@ export async function PATCH(req: NextRequest) {
       ip: getClientIp(req),
     });
 
+    revalidateTag("public-data", "max");
+    revalidatePath("/", "layout");
     return NextResponse.json({ success: true, data: existing });
   } catch (err) {
     console.error("Settings PATCH error:", err);

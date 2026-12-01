@@ -4,8 +4,7 @@ import React, { useState, useEffect } from "react";
 import Link from "next/link";
 import Navbar from "@/components/layout/Navbar";
 import Footer from "@/components/layout/Footer";
-import Configurator3D from "@/components/3d/Configurator3D";
-import BackgroundCanvas3D from "@/components/3d/BackgroundCanvas3D";
+import { LazyConfigurator3D, LazyBackgroundCanvas3D } from "@/components/3d/Lazy3D";
 import AnalyticsTracker from "@/components/shared/AnalyticsTracker";
 import MaintenanceScreen from "@/components/shared/MaintenanceScreen";
 import confetti from "canvas-confetti";
@@ -261,7 +260,7 @@ export default function BuildYourProjectPage() {
   return (
     <div className="relative min-h-screen bg-[#08090D] text-white selection:bg-[#FF6B35] selection:text-white">
       <AnalyticsTracker eventType="builder_start" />
-      <BackgroundCanvas3D />
+      <LazyBackgroundCanvas3D />
       <Navbar />
 
       <main className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-28 sm:pt-32 pb-24">
@@ -826,7 +825,7 @@ export default function BuildYourProjectPage() {
                   <span className="w-2 h-2 rounded-full bg-emerald-500 animate-ping" />
                 </div>
                 <div className="h-[200px] sm:h-[260px] flex items-center justify-center">
-                  <Configurator3D
+                  <LazyConfigurator3D
                     service={service}
                     hasAuth={selectedFeatures.includes("user-auth")}
                     hasDb={selectedFeatures.includes("database-integration")}

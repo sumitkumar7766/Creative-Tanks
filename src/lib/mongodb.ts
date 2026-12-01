@@ -24,8 +24,14 @@ export async function connectToDatabase(): Promise<typeof mongoose | null> {
 
   if (!cached?.promise) {
     const opts: mongoose.ConnectOptions = {
+      dbName: process.env.MONGODB_DB || "creative_tanks",
       bufferCommands: false,
       serverSelectionTimeoutMS: 5000,
+      connectTimeoutMS: 5000,
+      socketTimeoutMS: 30000,
+      maxPoolSize: 10,
+      minPoolSize: 1,
+      maxIdleTimeMS: 60000,
     };
 
     cached!.promise = mongoose

@@ -1,12 +1,24 @@
 import mongoose, { Schema, Document, Model } from "mongoose";
 
 export interface INotification extends Document {
+  recipientType: "admin" | "client" | "team";
+  recipientId?: string;
+  channel: "portal" | "email" | "whatsapp";
   type:
     | "new_enquiry"
     | "followup_due"
     | "project_published"
     | "media_error"
     | "testimonial_pending"
+    | "project_update"
+    | "milestone_update"
+    | "approval_requested"
+    | "task_assigned"
+    | "task_updated"
+    | "feedback_received"
+    | "project_delivered"
+    | "review_requested"
+    | "hackathon_update"
     | "system"
     | "admin_activity";
   title: string;
@@ -21,6 +33,18 @@ export interface INotification extends Document {
 
 const NotificationSchema = new Schema<INotification>(
   {
+    recipientType: {
+      type: String,
+      enum: ["admin", "client", "team"],
+      default: "admin",
+      index: true,
+    },
+    recipientId: { type: String, index: true },
+    channel: {
+      type: String,
+      enum: ["portal", "email", "whatsapp"],
+      default: "portal",
+    },
     type: {
       type: String,
       enum: [
@@ -29,6 +53,15 @@ const NotificationSchema = new Schema<INotification>(
         "project_published",
         "media_error",
         "testimonial_pending",
+        "project_update",
+        "milestone_update",
+        "approval_requested",
+        "task_assigned",
+        "task_updated",
+        "feedback_received",
+        "project_delivered",
+        "review_requested",
+        "hackathon_update",
         "system",
         "admin_activity",
       ],

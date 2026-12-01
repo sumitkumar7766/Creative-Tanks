@@ -35,6 +35,9 @@ import {
   ChevronDown,
   KeyRound,
   User as UserIcon,
+  CheckSquare,
+  Calendar as CalendarIcon,
+  Star,
 } from "lucide-react";
 
 export interface AdminUserProp {
@@ -150,7 +153,7 @@ function AdminShellInner({
 
   const handleLogout = async () => {
     await fetch("/api/auth/logout", { method: "POST" });
-    router.push("/admin/login");
+    router.push("/");
     router.refresh();
   };
 
@@ -198,10 +201,14 @@ function AdminShellInner({
       group: "Portfolio",
       items: [
         { label: "Projects", href: "/admin/projects", icon: FolderGit2, section: "projects" as const },
+        { label: "Tasks & Workload", href: "/admin/tasks", icon: CheckSquare, section: "tasks" as const },
+        { label: "Hackathons", href: "/admin/hackathons", icon: Trophy, section: "hackathons" as const },
         { label: "Achievements", href: "/admin/achievements", icon: Trophy, section: "achievements" as const },
         { label: "Services", href: "/admin/services", icon: Server, section: "services" as const },
         { label: "Team", href: "/admin/team", icon: Users, section: "team" as const },
+        { label: "Client Reviews", href: "/admin/reviews", icon: Star, section: "reviews" as const },
         { label: "Testimonials", href: "/admin/testimonials", icon: Quote, section: "testimonials" as const },
+        { label: "Calendar", href: "/admin/calendar", icon: CalendarIcon, section: "calendar" as const },
       ],
     },
     {

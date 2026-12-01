@@ -192,7 +192,19 @@ export default function Footer({ settings }: { settings?: any }) {
               </div>
             </div>
 
-            <div className="pt-2">
+            <div className="pt-2 flex flex-wrap gap-4">
+              <a
+                href="/client/login"
+                className="inline-flex items-center gap-1.5 text-[11px] text-slate-400 hover:text-[#FF6B35] transition-colors"
+              >
+                <span>Client Portal</span>
+              </a>
+              <a
+                href="/team/login"
+                className="inline-flex items-center gap-1.5 text-[11px] text-slate-400 hover:text-[#FF6B35] transition-colors"
+              >
+                <span>Team Workspace</span>
+              </a>
               <a
                 href="/admin/login"
                 className="inline-flex items-center gap-1.5 text-[11px] text-slate-500 hover:text-slate-300 transition-colors"

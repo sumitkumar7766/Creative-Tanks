@@ -7,6 +7,7 @@ import BackgroundCanvas3D from "@/components/3d/BackgroundCanvas3D";
 import WhatsAppButton from "@/components/shared/WhatsAppButton";
 import MaintenanceScreen from "@/components/shared/MaintenanceScreen";
 import AnalyticsTracker from "@/components/shared/AnalyticsTracker";
+import PublicReviewsClient from "@/components/public/PublicReviewsClient";
 import { getProjectBySlug, getWebsiteSettings } from "@/lib/data-provider";
 import {
   ExternalLink,
@@ -220,6 +221,17 @@ export default async function ProjectDetailsPage({ params }: ProjectDetailsPageP
               </Link>
             </div>
           </div>
+        </div>
+
+        {/* Verified Client Reviews for this Project */}
+        <div className="space-y-6 pt-8 border-t border-white/10">
+          <div className="flex items-center justify-between">
+            <h2 className="text-xl sm:text-2xl font-black text-white">Verified Client Reviews</h2>
+            <Link href={`/reviews/${project.slug}`} className="text-xs text-[#FF6B35] font-bold hover:underline">
+              All Project Reviews →
+            </Link>
+          </div>
+          <PublicReviewsClient initialProjectSlug={project.slug} />
         </div>
       </main>
 

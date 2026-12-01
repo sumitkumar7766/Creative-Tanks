@@ -17,8 +17,10 @@ export default function AdminTeamPage() {
 
   const [form, setForm] = useState({
     name: "",
+    username: "",
+    email: "",
     designation: "",
-    avatar: "",
+    avatar: "/images/logo.png",
     bio: "",
     skillsText: "",
     linkedin: "",
@@ -48,6 +50,8 @@ export default function AdminTeamPage() {
       setEditing(member);
       setForm({
         name: member.name,
+        username: member.username || "",
+        email: member.email || "",
         designation: member.designation,
         avatar: member.avatar,
         bio: member.bio,
@@ -62,8 +66,10 @@ export default function AdminTeamPage() {
       setEditing(null);
       setForm({
         name: "",
+        username: "",
+        email: "",
         designation: "",
-        avatar: "",
+        avatar: "/images/logo.png",
         bio: "",
         skillsText: "",
         linkedin: "",
@@ -80,8 +86,10 @@ export default function AdminTeamPage() {
     e.preventDefault();
     const payload = {
       name: form.name,
+      username: form.username,
+      email: form.email,
       designation: form.designation,
-      avatar: form.avatar,
+      avatar: form.avatar || "/images/logo.png",
       bio: form.bio,
       skills: form.skillsText.split(",").map((s) => s.trim()).filter(Boolean),
       linkedin: form.linkedin,
@@ -192,7 +200,28 @@ export default function AdminTeamPage() {
                   {m.isVisible ? <Eye className="w-3.5 h-3.5" /> : <EyeOff className="w-3.5 h-3.5" />}
                   <span>{m.isVisible ? "Visible" : "Hidden"}</span>
                 </button>
-                <div className="flex gap-1.5">
+                <div className="flex gap-1.5 items-center">
+                  {m.email && (
+                    <button
+                      onClick={async () => {
+                        const res = await fetch("/api/admin/invitations", {
+                          method: "POST",
+                          headers: { "Content-Type": "application/json" },
+                          body: JSON.stringify({ userType: "team", targetId: m._id }),
+                        });
+                        const j = await res.json();
+                        if (j.success) {
+                          navigator.clipboard?.writeText(j.data.activationUrl).catch(() => {});
+                          showToast(`Invite ready & copied! (${j.data.accountStatus})`);
+                          loadTeam();
+                        } else showToast(j.error || "Invite failed", "error");
+                      }}
+                      className="px-2 py-1 rounded-lg bg-[#FF6B2C]/15 text-[#FF6B2C] text-[10px] font-bold"
+                      title="Send / Copy Workspace Invite"
+                    >
+                      {m.accountStatus === "active" ? "Active" : m.accountStatus === "invited" ? "Resend Invite" : "Invite"}
+                    </button>
+                  )}
                   <button
                     onClick={() => openModal(m)}
                     className="p-1.5 rounded-lg hover:bg-white/5 text-[#FF6B2C]"
@@ -239,6 +268,19 @@ export default function AdminTeamPage() {
                 placeholder="Role / Designation *"
                 value={form.designation}
                 onChange={(e) => setForm({ ...form, designation: e.target.value })}
+                className={inputCls}
+              />
+              <input
+                type="email"
+                placeholder="Workspace Email (for Team Login)"
+                value={form.email}
+                onChange={(e) => setForm({ ...form, email: e.target.value })}
+                className={inputCls}
+              />
+              <input
+                placeholder="Public Username (e.g. sumit)"
+                value={form.username}
+                onChange={(e) => setForm({ ...form, username: e.target.value })}
                 className={inputCls}
               />
               <div className="sm:col-span-2 flex gap-2">
