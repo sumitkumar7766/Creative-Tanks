@@ -38,9 +38,9 @@ export async function getPublicProjects(): Promise<any[]> {
       return JSON.parse(JSON.stringify(projects));
     }
   } catch (err) {
-    console.warn("MongoDB read failed, using fallback:", err);
+    console.warn("MongoDB read failed:", err);
   }
-  return INITIAL_PROJECTS;
+  return [];
 }
 
 export async function getProjectBySlug(slug: string): Promise<any | null> {
@@ -55,9 +55,9 @@ export async function getProjectBySlug(slug: string): Promise<any | null> {
       return project ? JSON.parse(JSON.stringify(project)) : null;
     }
   } catch (err) {
-    console.warn("MongoDB read failed, using fallback:", err);
+    console.warn("MongoDB read failed:", err);
   }
-  return INITIAL_PROJECTS.find((p) => p.slug === slug) || null;
+  return null;
 }
 
 export async function getPublicAchievements(): Promise<any[]> {
@@ -71,9 +71,9 @@ export async function getPublicAchievements(): Promise<any[]> {
       return JSON.parse(JSON.stringify(items));
     }
   } catch (err) {
-    console.warn("MongoDB read failed, using fallback:", err);
+    console.warn("MongoDB read failed:", err);
   }
-  return INITIAL_ACHIEVEMENTS;
+  return [];
 }
 
 export async function getAchievementBySlug(slug: string): Promise<any | null> {
@@ -85,9 +85,9 @@ export async function getAchievementBySlug(slug: string): Promise<any | null> {
       return item ? JSON.parse(JSON.stringify(item)) : null;
     }
   } catch (err) {
-    console.warn("MongoDB read failed, using fallback:", err);
+    console.warn("MongoDB read failed:", err);
   }
-  return INITIAL_ACHIEVEMENTS.find((a) => a.slug === slug) || null;
+  return null;
 }
 
 export async function getPublicServices(): Promise<any[]> {
@@ -99,9 +99,9 @@ export async function getPublicServices(): Promise<any[]> {
       return JSON.parse(JSON.stringify(items));
     }
   } catch (err) {
-    console.warn("MongoDB read failed, using fallback:", err);
+    console.warn("MongoDB read failed:", err);
   }
-  return INITIAL_SERVICES;
+  return [];
 }
 
 export async function getServiceBySlug(slug: string): Promise<any | null> {
@@ -113,9 +113,9 @@ export async function getServiceBySlug(slug: string): Promise<any | null> {
       return item ? JSON.parse(JSON.stringify(item)) : null;
     }
   } catch (err) {
-    console.warn("MongoDB read failed, using fallback:", err);
+    console.warn("MongoDB read failed:", err);
   }
-  return INITIAL_SERVICES.find((s) => s.slug === slug) || null;
+  return null;
 }
 
 export async function getPublicPackages(): Promise<any[]> {
@@ -129,9 +129,9 @@ export async function getPublicPackages(): Promise<any[]> {
       return JSON.parse(JSON.stringify(items));
     }
   } catch (err) {
-    console.warn("MongoDB read failed, using fallback:", err);
+    console.warn("MongoDB read failed:", err);
   }
-  return INITIAL_PACKAGES;
+  return [];
 }
 
 export async function getPublicComparisonFeatures(): Promise<any[]> {
@@ -143,9 +143,9 @@ export async function getPublicComparisonFeatures(): Promise<any[]> {
       return JSON.parse(JSON.stringify(items));
     }
   } catch (err) {
-    console.warn("MongoDB read failed, using fallback:", err);
+    console.warn("MongoDB read failed:", err);
   }
-  return INITIAL_COMPARISON_FEATURES;
+  return [];
 }
 
 export async function getActivePricingRules(): Promise<any[]> {
@@ -157,9 +157,9 @@ export async function getActivePricingRules(): Promise<any[]> {
       return JSON.parse(JSON.stringify(items));
     }
   } catch (err) {
-    console.warn("MongoDB read failed, using fallback:", err);
+    console.warn("MongoDB read failed:", err);
   }
-  return INITIAL_PRICING_RULES;
+  return [];
 }
 
 export async function getWebsiteSettings(): Promise<any> {
@@ -191,9 +191,9 @@ export async function getPublicTestimonials(): Promise<any[]> {
       return JSON.parse(JSON.stringify(items));
     }
   } catch (err) {
-    console.warn("MongoDB read failed, using fallback:", err);
+    console.warn("MongoDB read failed:", err);
   }
-  return INITIAL_TESTIMONIALS;
+  return [];
 }
 
 export async function getPublicTeamMembers(): Promise<any[]> {
@@ -205,9 +205,9 @@ export async function getPublicTeamMembers(): Promise<any[]> {
       return JSON.parse(JSON.stringify(items));
     }
   } catch (err) {
-    console.warn("MongoDB read failed, using fallback:", err);
+    console.warn("MongoDB read failed:", err);
   }
-  return INITIAL_TEAM_MEMBERS;
+  return [];
 }
 
 export async function saveEnquiryRecord(data: any): Promise<any> {

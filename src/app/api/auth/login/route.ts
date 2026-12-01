@@ -48,8 +48,6 @@ export async function POST(req: NextRequest) {
       }
     }
 
-    const defaultEmail = (process.env.ADMIN_DEFAULT_EMAIL || "admin@creativetanks.com").toLowerCase();
-    const defaultPass = process.env.ADMIN_DEFAULT_PASSWORD || "CreativeAdmin2026!";
     let isValid = false;
 
     if (user) {
@@ -62,15 +60,6 @@ export async function POST(req: NextRequest) {
         }
         await AdminUser.findByIdAndUpdate(user._id, update);
       }
-    } else if ((!db || !isDbConnected()) && cleanEmail === defaultEmail && password === defaultPass) {
-      isValid = true;
-      user = {
-        _id: "default_super_admin",
-        name: "Sumit Kumar (Super Admin)",
-        email: defaultEmail,
-        role: "super_admin",
-        permissions: ["all"],
-      };
     }
 
     if (!isValid || !user) {

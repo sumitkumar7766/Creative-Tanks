@@ -6,6 +6,7 @@ import { X, Upload, Search, Check, Image as ImageIcon, Loader2 } from "lucide-re
 interface MediaPickerModalProps {
   open: boolean;
   folder?: string;
+  multiple?: boolean;
   onSelect: (url: string) => void;
   onClose: () => void;
 }
@@ -13,6 +14,7 @@ interface MediaPickerModalProps {
 export default function MediaPickerModal({
   open,
   folder = "creative-tanks/projects",
+  multiple = false,
   onSelect,
   onClose,
 }: MediaPickerModalProps) {
@@ -43,10 +45,11 @@ export default function MediaPickerModal({
   if (!open) return null;
 
   const handleFileUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
-    if (!file) return;
-    if (file.size > 10 * 1024 * 1024) {
-      alert("File exceeds 10MB limit");
+    const files = Array.from(e.target.files || []);
+    if (files.length === 0) return;
+    const oversized = files.find((f) => f.size > 10 * 1024 * 1024);
+    if (oversized) {
+      alert(`File "${oversized.name}" exceeds 10MB limit`);
       return;
     }
 
@@ -60,61 +63,63 @@ export default function MediaPickerModal({
       const sigJson = await sigRes.json();
       const sig = sigJson.data;
 
-      let secureUrl = "";
-      let publicId = `${folder}/${Date.now()}-${file.name.replace(/[^a-zA-Z0-9.-]/g, "_")}`;
-      let width: number | undefined;
-      let height: number | undefined;
+      for (const file of files) {
+        let secureUrl = "";
+        let publicId = `${folder}/${Date.now()}-${file.name.replace(/[^a-zA-Z0-9.-]/g, "_")}`;
+        let width: number | undefined;
+        let height: number | undefined;
 
-      if (sig?.configured) {
-        const formData = new FormData();
-        formData.append("file", file);
-        formData.append("api_key", sig.apiKey);
-        formData.append("timestamp", String(sig.timestamp));
-        formData.append("signature", sig.signature);
-        formData.append("folder", sig.folder);
+        if (sig?.configured) {
+          const formData = new FormData();
+          formData.append("file", file);
+          formData.append("api_key", sig.apiKey);
+          formData.append("timestamp", String(sig.timestamp));
+          formData.append("signature", sig.signature);
+          formData.append("folder", sig.folder);
 
-        const cldRes = await fetch(
-          `https://api.cloudinary.com/v1_1/${sig.cloudName}/auto/upload`,
-          { method: "POST", body: formData }
-        );
-        const cldJson = await cldRes.json();
-        if (!cldRes.ok) throw new Error(cldJson.error?.message || "Cloudinary upload failed");
-        secureUrl = cldJson.secure_url;
-        publicId = cldJson.public_id;
-        width = cldJson.width;
-        height = cldJson.height;
-      } else {
-        // Fallback preview data URI if Cloudinary env keys are demo/unconfigured
-        secureUrl = await new Promise<string>((resolve) => {
-          const reader = new FileReader();
-          reader.onload = () => resolve(String(reader.result));
-          reader.readAsDataURL(file);
+          const cldRes = await fetch(
+            `https://api.cloudinary.com/v1_1/${sig.cloudName}/auto/upload`,
+            { method: "POST", body: formData }
+          );
+          const cldJson = await cldRes.json();
+          if (!cldRes.ok) throw new Error(cldJson.error?.message || "Cloudinary upload failed");
+          secureUrl = cldJson.secure_url;
+          publicId = cldJson.public_id;
+          width = cldJson.width;
+          height = cldJson.height;
+        } else {
+          // Fallback preview data URI if Cloudinary env keys are demo/unconfigured
+          secureUrl = await new Promise<string>((resolve) => {
+            const reader = new FileReader();
+            reader.onload = () => resolve(String(reader.result));
+            reader.readAsDataURL(file);
+          });
+        }
+
+        const saveRes = await fetch("/api/admin/media", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            publicId,
+            filename: file.name,
+            secureUrl,
+            resourceType: file.type.startsWith("video") ? "video" : "image",
+            format: file.name.split(".").pop() || "webp",
+            width,
+            height,
+            bytes: file.size,
+            altText: altText || file.name,
+            folder,
+          }),
         });
-      }
 
-      const saveRes = await fetch("/api/admin/media", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          publicId,
-          filename: file.name,
-          secureUrl,
-          resourceType: file.type.startsWith("video") ? "video" : "image",
-          format: file.name.split(".").pop() || "webp",
-          width,
-          height,
-          bytes: file.size,
-          altText: altText || file.name,
-          folder,
-        }),
-      });
-
-      const saved = await saveRes.json();
-      if (saved.success) {
-        setAssets((prev) => [saved.data, ...prev]);
-        onSelect(saved.data.secureUrl);
-        onClose();
+        const saved = await saveRes.json();
+        if (saved.success) {
+          setAssets((prev) => [saved.data, ...prev]);
+          onSelect(saved.data.secureUrl);
+        }
       }
+      onClose();
     } catch (err: any) {
       alert(err.message || "Upload failed");
     } finally {
@@ -176,6 +181,7 @@ export default function MediaPickerModal({
             <input
               type="file"
               accept="image/*,video/*"
+              multiple={multiple}
               className="hidden"
               onChange={handleFileUpload}
               disabled={uploading}

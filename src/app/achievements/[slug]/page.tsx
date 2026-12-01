@@ -149,25 +149,96 @@ export default async function AchievementDetailsPage({ params }: AchievementDeta
             </div>
           </div>
 
-          {/* Official Verification Link */}
-          {item.proofUrl && (
-            <div className="pt-4 border-t border-white/10 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-              <div className="flex items-center gap-2 text-xs text-emerald-400">
-                <ShieldCheck className="w-4 h-4 shrink-0" />
-                <span>Verified Competition Credential</span>
+            {/* Official Verification Link */}
+            {item.proofUrl && (
+              <div className="pt-4 border-t border-white/10 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                <div className="flex items-center gap-2 text-xs text-emerald-400">
+                  <ShieldCheck className="w-4 h-4 shrink-0" />
+                  <span>Verified Competition Credential</span>
+                </div>
+                <a
+                  href={item.proofUrl}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="inline-flex items-center gap-1.5 text-xs font-bold text-white hover:text-[#FF6B35] transition-colors"
+                >
+                  <span>Official Proof Link</span>
+                  <ExternalLink className="w-3.5 h-3.5" />
+                </a>
               </div>
-              <a
-                href={item.proofUrl}
-                target="_blank"
-                rel="noreferrer"
-                className="inline-flex items-center gap-1.5 text-xs font-bold text-white hover:text-[#FF6B35] transition-colors"
-              >
-                <span>Official Proof Link</span>
-                <ExternalLink className="w-3.5 h-3.5" />
-              </a>
-            </div>
-          )}
-        </div>
+            )}
+          </div>
+
+          {/* Certificates Section (Multiple) */}
+          {(() => {
+            const certImages = Array.from(
+              new Set(
+                [
+                  item.certificateImage,
+                  ...(Array.isArray(item.certificates) ? item.certificates : []),
+                ].filter(Boolean)
+              )
+            ) as string[];
+            if (certImages.length === 0) return null;
+            return (
+              <div className="p-6 sm:p-8 rounded-3xl bg-[#0E1015]/90 border border-white/10 space-y-4 shadow-xl">
+                <h2 className="text-lg sm:text-xl font-bold text-white flex items-center gap-2">
+                  <Award className="w-5 h-5 text-[#FF6B35]" />
+                  Certificates ({certImages.length})
+                </h2>
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+                  {certImages.map((src, idx) => (
+                    <a
+                      key={idx}
+                      href={src}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="group relative aspect-video rounded-2xl overflow-hidden bg-slate-900 border border-white/10 hover:border-[#FF6B35]/60 transition-all"
+                    >
+                      <img
+                        src={src}
+                        alt={`${item.title} - Certificate ${idx + 1}`}
+                        className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
+                      />
+                    </a>
+                  ))}
+                </div>
+              </div>
+            );
+          })()}
+
+          {/* Event Winning Images Section (Multiple) */}
+          {(() => {
+            const eventImages = Array.from(
+              new Set((Array.isArray(item.eventPhotos) ? item.eventPhotos : []).filter(Boolean))
+            ) as string[];
+            if (eventImages.length === 0) return null;
+            return (
+              <div className="p-6 sm:p-8 rounded-3xl bg-[#0E1015]/90 border border-white/10 space-y-4 shadow-xl">
+                <h2 className="text-lg sm:text-xl font-bold text-white flex items-center gap-2">
+                  <Trophy className="w-5 h-5 text-[#FF6B35]" />
+                  Event Winning Photos ({eventImages.length})
+                </h2>
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+                  {eventImages.map((src, idx) => (
+                    <a
+                      key={idx}
+                      href={src}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="group relative aspect-video rounded-2xl overflow-hidden bg-slate-900 border border-white/10 hover:border-[#FF6B35]/60 transition-all"
+                    >
+                      <img
+                        src={src}
+                        alt={`${item.title} - Event Photo ${idx + 1}`}
+                        className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
+                      />
+                    </a>
+                  ))}
+                </div>
+              </div>
+            );
+          })()}
 
         {/* CTA */}
         <div className="p-6 sm:p-10 rounded-3xl bg-gradient-to-r from-[#180C07] via-[#12151E] to-[#08090D] border border-[#FF6B35]/40 text-center space-y-4 shadow-xl">

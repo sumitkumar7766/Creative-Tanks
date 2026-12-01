@@ -2,16 +2,14 @@
 
 import React, { useState } from "react";
 import { useRouter } from "next/navigation";
-import { ShieldCheck, Lock, Mail, ArrowRight, Sparkles, Database } from "lucide-react";
+import { Lock, Mail, ArrowRight } from "lucide-react";
 
 export default function AdminLoginPage() {
   const router = useRouter();
-  const [email, setEmail] = useState("admin@creativetanks.com");
-  const [password, setPassword] = useState("CreativeAdmin2026!");
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
   const [loading, setLoading] = useState(false);
-  const [seeding, setSeeding] = useState(false);
   const [error, setError] = useState("");
-  const [seedMsg, setSeedMsg] = useState("");
 
   const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -39,20 +37,6 @@ export default function AdminLoginPage() {
     }
   };
 
-  const handleSeedDatabase = async () => {
-    setSeeding(true);
-    setSeedMsg("");
-    try {
-      const res = await fetch("/api/seed", { method: "POST" });
-      const data = await res.json();
-      setSeedMsg(data.message || "Database seeded!");
-    } catch (err: any) {
-      setSeedMsg("Seed failed: " + err.message);
-    } finally {
-      setSeeding(false);
-    }
-  };
-
   return (
     <div className="min-h-screen bg-[#08090D] flex items-center justify-center p-4 selection:bg-[#FF6B35] selection:text-white">
       {/* Background Glow */}
@@ -77,12 +61,6 @@ export default function AdminLoginPage() {
         {error && (
           <div className="p-3 rounded-xl bg-red-500/10 border border-red-500/30 text-red-400 text-xs text-center">
             {error}
-          </div>
-        )}
-
-        {seedMsg && (
-          <div className="p-3 rounded-xl bg-emerald-500/10 border border-emerald-500/30 text-emerald-400 text-xs text-center">
-            {seedMsg}
           </div>
         )}
 
@@ -125,27 +103,7 @@ export default function AdminLoginPage() {
           </button>
         </form>
 
-        {/* Development Helper Box */}
-        <div className="pt-4 border-t border-white/10 space-y-3">
-          <div className="text-[11px] text-slate-400 text-center">
-            Default credentials pre-filled:
-            <br />
-            <span className="text-[#FF6B35] font-mono">admin@creativetanks.com</span> /{" "}
-            <span className="text-[#FF6B35] font-mono">CreativeAdmin2026!</span>
-          </div>
-
-          <button
-            type="button"
-            onClick={handleSeedDatabase}
-            disabled={seeding}
-            className="w-full py-2 rounded-xl bg-white/5 hover:bg-white/10 text-slate-300 text-xs font-semibold flex items-center justify-center gap-2 border border-white/10 transition-colors"
-          >
-            <Database className="w-3.5 h-3.5 text-[#FF6B35]" />
-            <span>{seeding ? "Seeding..." : "Seed / Reset Database Data"}</span>
-          </button>
-        </div>
-
-        <div className="text-center">
+        <div className="pt-4 border-t border-white/10 text-center">
           <a href="/" className="text-xs text-slate-500 hover:text-slate-300 transition-colors">
             ← Return to Public Website
           </a>

@@ -36,41 +36,7 @@ let bootstrapPromise: Promise<void> | null = null;
  * Never overwrites existing admin edits or deletions.
  */
 export async function ensureDatabaseBootstrapped(): Promise<void> {
-  if (bootstrapPromise) return bootstrapPromise;
-
-  bootstrapPromise = (async () => {
-    try {
-      const db = await connectToDatabase();
-      if (!db || !isDbConnected()) return;
-
-      const [adminCount, settingsCount] = await Promise.all([
-        AdminUser.countDocuments(),
-        WebsiteSettings.countDocuments(),
-      ]);
-
-      if (adminCount === 0 && settingsCount === 0) {
-        await runDatabaseSeed(false);
-      } else if (adminCount === 0) {
-        // Ensure super admin exists even if settings already exist
-        const adminEmail = (process.env.ADMIN_DEFAULT_EMAIL || "admin@creativetanks.com").toLowerCase();
-        const password = process.env.ADMIN_DEFAULT_PASSWORD || "CreativeAdmin2026!";
-        const passwordHash = await hashPassword(password);
-        await AdminUser.create({
-          name: "Sumit Kumar (Super Admin)",
-          email: adminEmail,
-          passwordHash,
-          role: "super_admin",
-          permissions: ["all"],
-          isActive: true,
-        });
-      }
-    } catch (err) {
-      console.warn("Bootstrap check notice:", err);
-      bootstrapPromise = null;
-    }
-  })();
-
-  return bootstrapPromise;
+  return;
 }
 
 export async function runDatabaseSeed(forceReset: boolean = false) {

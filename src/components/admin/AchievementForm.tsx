@@ -269,7 +269,7 @@ export default function AchievementForm({
             <input {...register("proofUrl")} className={inputCls} placeholder="https://..." />
           </div>
           <div>
-            <label className="block text-xs font-semibold mb-1">Additional Certificates (one URL per line)</label>
+            <label className="block text-xs font-semibold mb-1">Additional Certificates (Multiple Images)</label>
             <textarea
               rows={3}
               value={lists.certificates}
@@ -279,13 +279,42 @@ export default function AchievementForm({
             <button
               type="button"
               onClick={() => setMediaTarget("certificates")}
-              className="mt-1 text-[11px] text-[#FF6B2C] hover:underline"
+              className="mt-1.5 px-3 py-1.5 rounded-lg bg-[#0D1016] border border-[#242C38] text-[11px] font-semibold text-[#FF6B2C] hover:border-[#FF6B2C]/60"
             >
-              + Add from Media Library
+              + Upload / Pick Multiple Certificates
             </button>
+            {lists.certificates.trim() && (
+              <div className="mt-2 flex flex-wrap gap-2">
+                {lists.certificates
+                  .split("\n")
+                  .map((u: string) => u.trim())
+                  .filter(Boolean)
+                  .map((u: string, i: number) => (
+                    <div key={i} className="relative w-16 h-12 rounded-lg overflow-hidden border border-[#242C38]">
+                      <img src={u} alt={`Cert ${i + 1}`} className="w-full h-full object-cover" />
+                      <button
+                        type="button"
+                        onClick={() =>
+                          setLists((prev) => ({
+                            ...prev,
+                            certificates: prev.certificates
+                              .split("\n")
+                              .filter((_: string, idx: number) => idx !== i)
+                              .join("\n"),
+                          }))
+                        }
+                        className="absolute top-0.5 right-0.5 w-4 h-4 rounded-full bg-black/80 text-white text-[10px] leading-none flex items-center justify-center"
+                        title="Remove"
+                      >
+                        ×
+                      </button>
+                    </div>
+                  ))}
+              </div>
+            )}
           </div>
           <div>
-            <label className="block text-xs font-semibold mb-1">Event Photos (one URL per line)</label>
+            <label className="block text-xs font-semibold mb-1">Event Winning Photos (Multiple Images)</label>
             <textarea
               rows={3}
               value={lists.eventPhotos}
@@ -295,10 +324,39 @@ export default function AchievementForm({
             <button
               type="button"
               onClick={() => setMediaTarget("eventPhotos")}
-              className="mt-1 text-[11px] text-[#FF6B2C] hover:underline"
+              className="mt-1.5 px-3 py-1.5 rounded-lg bg-[#0D1016] border border-[#242C38] text-[11px] font-semibold text-[#FF6B2C] hover:border-[#FF6B2C]/60"
             >
-              + Add from Media Library
+              + Upload / Pick Multiple Event Photos
             </button>
+            {lists.eventPhotos.trim() && (
+              <div className="mt-2 flex flex-wrap gap-2">
+                {lists.eventPhotos
+                  .split("\n")
+                  .map((u: string) => u.trim())
+                  .filter(Boolean)
+                  .map((u: string, i: number) => (
+                    <div key={i} className="relative w-16 h-12 rounded-lg overflow-hidden border border-[#242C38]">
+                      <img src={u} alt={`Event ${i + 1}`} className="w-full h-full object-cover" />
+                      <button
+                        type="button"
+                        onClick={() =>
+                          setLists((prev) => ({
+                            ...prev,
+                            eventPhotos: prev.eventPhotos
+                              .split("\n")
+                              .filter((_: string, idx: number) => idx !== i)
+                              .join("\n"),
+                          }))
+                        }
+                        className="absolute top-0.5 right-0.5 w-4 h-4 rounded-full bg-black/80 text-white text-[10px] leading-none flex items-center justify-center"
+                        title="Remove"
+                      >
+                        ×
+                      </button>
+                    </div>
+                  ))}
+              </div>
+            )}
           </div>
           <div>
             <label className="block text-xs font-semibold mb-1">Status</label>
@@ -328,6 +386,7 @@ export default function AchievementForm({
       <MediaPickerModal
         open={Boolean(mediaTarget)}
         folder="creative-tanks/achievements"
+        multiple={mediaTarget === "certificates" || mediaTarget === "eventPhotos"}
         onSelect={(url) => {
           if (mediaTarget === "certificateImage") {
             setValue("certificateImage", url);
