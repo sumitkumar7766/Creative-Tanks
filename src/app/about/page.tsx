@@ -4,6 +4,8 @@ import Navbar from "@/components/layout/Navbar";
 import Footer from "@/components/layout/Footer";
 import BackgroundCanvas3D from "@/components/3d/BackgroundCanvas3D";
 import WhatsAppButton from "@/components/shared/WhatsAppButton";
+import MaintenanceScreen from "@/components/shared/MaintenanceScreen";
+import AnalyticsTracker from "@/components/shared/AnalyticsTracker";
 import { getPublicTeamMembers, getWebsiteSettings } from "@/lib/data-provider";
 import {
   Sparkles,
@@ -17,6 +19,8 @@ import {
 } from "lucide-react";
 import { GithubIcon, LinkedinIcon } from "@/components/shared/BrandIcons";
 
+export const dynamic = "force-dynamic";
+
 export const metadata = {
   title: "About Creative Tanks | Our Story, Mission & Architects",
   description:
@@ -26,8 +30,20 @@ export const metadata = {
 export default async function AboutPage() {
   const [team, settings] = await Promise.all([getPublicTeamMembers(), getWebsiteSettings()]);
 
+  if (settings?.maintenanceMode?.enabled) {
+    return (
+      <MaintenanceScreen
+        title={settings.maintenanceMode.title}
+        message={settings.maintenanceMode.message}
+        email={settings.email}
+        whatsappNumber={settings.whatsappNumber}
+      />
+    );
+  }
+
   return (
     <div className="relative min-h-screen bg-[#08090D] text-white selection:bg-[#FF6B35] selection:text-white">
+      <AnalyticsTracker eventType="page_view" />
       <BackgroundCanvas3D />
       <Navbar />
 
@@ -38,12 +54,11 @@ export default async function AboutPage() {
             <span className="text-[#FF6B35] font-black">//</span> Who We Are
           </span>
           <h1 className="text-3xl sm:text-6xl font-black tracking-tight text-white leading-tight">
-            We Build. We Innovate. <span className="text-[#FF6B35]">We Deliver.</span>
+            {settings?.tagline || "We Build. We Innovate. We Deliver."}
           </h1>
           <p className="text-sm sm:text-base lg:text-lg text-slate-300 leading-relaxed font-normal">
-            Creative Tanks is a technology-driven innovation and software development collective.
-            Born out of national hackathon victories, we unite deep architectural discipline with
-            cinematic 3D craft to build platforms that scale.
+            {settings?.aboutContent?.intro ||
+              "Creative Tanks is a technology-driven innovation and software development collective. Born out of national hackathon victories, we unite deep architectural discipline with cinematic 3D craft to build platforms that scale."}
           </p>
         </div>
 
@@ -55,9 +70,8 @@ export default async function AboutPage() {
             </div>
             <h2 className="text-xl sm:text-2xl font-black text-white">Our Mission</h2>
             <p className="text-xs sm:text-sm text-slate-300 leading-relaxed">
-              To empower visionary startups, entrepreneurs, and institutions with mission-critical
-              software solutions that eliminate operational friction, command brand authority, and
-              deliver measurable commercial impact.
+              {settings?.aboutContent?.mission ||
+                "To empower visionary startups, entrepreneurs, and institutions with mission-critical software solutions that eliminate operational friction, command brand authority, and deliver measurable commercial impact."}
             </p>
           </div>
 
@@ -67,9 +81,8 @@ export default async function AboutPage() {
             </div>
             <h2 className="text-xl sm:text-2xl font-black text-white">Our Vision</h2>
             <p className="text-xs sm:text-sm text-slate-300 leading-relaxed">
-              To become the premier benchmark for high-speed, high-fidelity software engineering
-              where ideas never get stranded in PowerPoint decks, but are rapidly translated into
-              production-ready code.
+              {settings?.aboutContent?.vision ||
+                "To become the premier benchmark for high-speed, high-fidelity software engineering where ideas never get stranded in PowerPoint decks, but are rapidly translated into production-ready code."}
             </p>
           </div>
         </div>
@@ -220,8 +233,8 @@ export default async function AboutPage() {
         </div>
       </main>
 
-      <Footer />
-      <WhatsAppButton />
+      <Footer settings={settings} />
+      <WhatsAppButton phoneNumber={settings?.whatsappNumber} />
     </div>
   );
 }

@@ -27,7 +27,7 @@ export default function AdminLoginPage() {
 
       const data = await res.json();
       if (data.success) {
-        router.push("/admin");
+        router.push("/admin/dashboard");
         router.refresh();
       } else {
         setError(data.error || "Login failed. Check your credentials.");
@@ -61,11 +61,12 @@ export default function AdminLoginPage() {
       <div className="relative w-full max-w-md rounded-3xl bg-[#0E1015]/95 border border-white/10 p-8 sm:p-10 shadow-2xl shadow-black/80 space-y-6">
         {/* Brand Header */}
         <div className="text-center space-y-2">
-          <div className="w-12 h-12 rounded-2xl bg-gradient-to-br from-[#FF6B35] to-[#B3390B] p-[2px] mx-auto shadow-[0_0_20px_rgba(255,107,53,0.4)]">
-            <div className="w-full h-full bg-[#08090D] rounded-[14px] flex items-center justify-center font-black text-xl">
-              <span className="text-[#FF6B35]">C</span>
-              <span className="text-white">T</span>
-            </div>
+          <div className="w-12 h-12 rounded-2xl overflow-hidden bg-[#08090D] border border-[#FF6B35]/40 mx-auto shadow-[0_0_20px_rgba(255,107,53,0.4)]">
+            <img
+              src="/images/logo.png"
+              alt="Creative Tanks Logo"
+              className="w-full h-full object-contain p-1"
+            />
           </div>
           <h1 className="text-2xl font-black text-white tracking-tight">Admin Gateway</h1>
           <p className="text-xs text-slate-400">

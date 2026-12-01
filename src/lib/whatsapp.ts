@@ -10,7 +10,7 @@ export interface WhatsAppMessageParams {
 }
 
 export function generateWhatsAppLink(
-  phoneNumber: string = "919876543210",
+  phoneNumber: string = "916204414757",
   params: WhatsAppMessageParams = {}
 ): string {
   // Clean phone number (strip spaces, +, -, etc.)

@@ -155,11 +155,11 @@ export default function TrophyScene3D() {
 
     // Animation & gentle rotation
     let frameId: number;
-    let clock = new THREE.Clock();
+    const startTime = performance.now();
 
     const animate = () => {
       frameId = requestAnimationFrame(animate);
-      const t = clock.getElapsedTime();
+      const t = (performance.now() - startTime) * 0.001;
       trophyGroup.rotation.y = dragRotation + Math.sin(t * 0.6) * 0.35;
       trophyGroup.position.y = Math.sin(t * 1.2) * 0.04;
       starField.rotation.y = t * 0.2;

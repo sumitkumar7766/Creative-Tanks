@@ -8,7 +8,7 @@ interface WhatsAppButtonProps {
   phoneNumber?: string;
 }
 
-export default function WhatsAppButton({ phoneNumber = "919876543210" }: WhatsAppButtonProps) {
+export default function WhatsAppButton({ phoneNumber = "916204414757" }: WhatsAppButtonProps) {
   const link = generateWhatsAppLink(phoneNumber, {
     customMessage: "Hello Creative Tanks team, I would like to enquire about building a digital project with you!",
   });

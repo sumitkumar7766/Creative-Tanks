@@ -5,26 +5,56 @@ export interface IProject extends Document {
   slug: string;
   tagline: string;
   category: "client" | "product" | "real_world" | "innovation" | "hackathon";
+  projectType: "client_project" | "own_product" | "real_world" | "innovation" | "hackathon";
   industry: string;
   technologies: string[];
+  frontendTech: string[];
+  backendTech: string[];
+  databaseTech: string[];
+  cloudHosting: string[];
+  apis: string[];
+  tools: string[];
   status: "live" | "delivered" | "in_development" | "prototype" | "maintenance" | "archived";
+  logo?: string;
+  thumbnail?: string;
   coverImage: string;
   gallery: string[];
+  screenshots: string[];
   demoVideo?: string;
   shortOverview: string;
   detailedOverview: string;
   clientInfo?: string;
+  clientName?: string;
+  clientIndustry?: string;
+  clientLogo?: string;
+  clientTestimonial?: string;
   problemStatement?: string;
   challenges?: string;
   solution?: string;
+  developmentProcess?: string;
   features: string[];
+  results?: string;
+  lessonsLearned?: string;
   architectureDiagram?: string;
   liveUrl?: string;
   githubUrl?: string;
   demoUrl?: string;
+  proofUrl?: string;
+  relatedLinks: { label: string; url: string }[];
   metrics: { label: string; value: string }[];
+  startDate?: Date;
+  completionDate?: Date;
+  deliveryTimeline?: string;
+  seoTitle?: string;
+  metaDescription?: string;
+  ogImage?: string;
+  canonicalUrl?: string;
+  publishStatus: "draft" | "published" | "scheduled";
+  scheduledAt?: Date;
   featured: boolean;
+  showOnHomepage: boolean;
   visibility: "public" | "partial" | "private";
+  viewsCount: number;
   order: number;
   createdAt: Date;
   updatedAt: Date;
@@ -34,52 +64,89 @@ const ProjectSchema = new Schema<IProject>(
   {
     title: { type: String, required: true, trim: true },
     slug: { type: String, required: true, unique: true, lowercase: true, trim: true, index: true },
-    tagline: { type: String, required: true },
+    tagline: { type: String, default: "" },
     category: {
       type: String,
       enum: ["client", "product", "real_world", "innovation", "hackathon"],
       default: "client",
       index: true,
     },
-    industry: { type: String, required: true },
+    projectType: {
+      type: String,
+      enum: ["client_project", "own_product", "real_world", "innovation", "hackathon"],
+      default: "client_project",
+      index: true,
+    },
+    industry: { type: String, required: true, default: "Technology", index: true },
     technologies: [{ type: String, trim: true }],
+    frontendTech: [{ type: String, trim: true }],
+    backendTech: [{ type: String, trim: true }],
+    databaseTech: [{ type: String, trim: true }],
+    cloudHosting: [{ type: String, trim: true }],
+    apis: [{ type: String, trim: true }],
+    tools: [{ type: String, trim: true }],
     status: {
       type: String,
       enum: ["live", "delivered", "in_development", "prototype", "maintenance", "archived"],
       default: "delivered",
       index: true,
     },
+    logo: { type: String },
+    thumbnail: { type: String },
     coverImage: { type: String, required: true },
     gallery: [{ type: String }],
+    screenshots: [{ type: String }],
     demoVideo: { type: String },
     shortOverview: { type: String, required: true },
     detailedOverview: { type: String, required: true },
     clientInfo: { type: String },
+    clientName: { type: String },
+    clientIndustry: { type: String },
+    clientLogo: { type: String },
+    clientTestimonial: { type: String },
     problemStatement: { type: String },
     challenges: { type: String },
     solution: { type: String },
+    developmentProcess: { type: String },
     features: [{ type: String }],
+    results: { type: String },
+    lessonsLearned: { type: String },
     architectureDiagram: { type: String },
     liveUrl: { type: String },
     githubUrl: { type: String },
     demoUrl: { type: String },
-    metrics: [
-      {
-        label: { type: String },
-        value: { type: String },
-      },
-    ],
+    proofUrl: { type: String },
+    relatedLinks: [{ label: { type: String }, url: { type: String } }],
+    metrics: [{ label: { type: String }, value: { type: String } }],
+    startDate: { type: Date },
+    completionDate: { type: Date },
+    deliveryTimeline: { type: String },
+    seoTitle: { type: String },
+    metaDescription: { type: String },
+    ogImage: { type: String },
+    canonicalUrl: { type: String },
+    publishStatus: {
+      type: String,
+      enum: ["draft", "published", "scheduled"],
+      default: "published",
+      index: true,
+    },
+    scheduledAt: { type: Date },
     featured: { type: Boolean, default: false, index: true },
+    showOnHomepage: { type: Boolean, default: true, index: true },
     visibility: {
       type: String,
       enum: ["public", "partial", "private"],
       default: "public",
       index: true,
     },
+    viewsCount: { type: Number, default: 0 },
     order: { type: Number, default: 0 },
   },
   { timestamps: true }
 );
+
+ProjectSchema.index({ title: "text", shortOverview: "text", industry: "text", clientName: "text" });
 
 export const Project: Model<IProject> =
   mongoose.models.Project || mongoose.model<IProject>("Project", ProjectSchema);

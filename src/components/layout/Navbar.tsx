@@ -84,13 +84,14 @@ export default function Navbar() {
     >
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex items-center justify-between">
-          {/* Brand Logo matching Reference Image */}
+          {/* Brand Logo */}
           <Link href="/" className="flex items-center gap-3 group">
-            <div className="relative w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-gradient-to-br from-[#FF6B35] to-[#B3390B] p-[2px] transition-transform duration-300 group-hover:scale-105 shadow-[0_0_20px_rgba(255,107,53,0.4)]">
-              <div className="w-full h-full bg-[#08090D] rounded-[10px] flex items-center justify-center font-black text-base sm:text-lg tracking-tighter">
-                <span className="text-[#FF6B35]">C</span>
-                <span className="text-white">T</span>
-              </div>
+            <div className="relative w-9 h-9 sm:w-10 sm:h-10 rounded-xl overflow-hidden bg-[#08090D] border border-[#FF6B35]/40 transition-transform duration-300 group-hover:scale-105 shadow-[0_0_20px_rgba(255,107,53,0.4)]">
+              <img
+                src="/images/logo.png"
+                alt="Creative Tanks Logo"
+                className="w-full h-full object-contain p-0.5"
+              />
             </div>
             <div className="flex flex-col">
               <span className="text-base sm:text-lg font-black tracking-wider text-white leading-none group-hover:text-[#FF6B35] transition-colors">

@@ -2,6 +2,7 @@ import mongoose, { Schema, Document, Model } from "mongoose";
 
 export interface IMediaAsset extends Document {
   publicId: string;
+  filename: string;
   secureUrl: string;
   resourceType: "image" | "video" | "raw";
   format: string;
@@ -11,6 +12,7 @@ export interface IMediaAsset extends Document {
   altText?: string;
   folder: string;
   tags: string[];
+  uploadedBy?: string;
   createdAt: Date;
   updatedAt: Date;
 }
@@ -18,6 +20,7 @@ export interface IMediaAsset extends Document {
 const MediaAssetSchema = new Schema<IMediaAsset>(
   {
     publicId: { type: String, required: true, unique: true, index: true },
+    filename: { type: String, default: "asset" },
     secureUrl: { type: String, required: true },
     resourceType: { type: String, default: "image" },
     format: { type: String, default: "webp" },
@@ -27,6 +30,7 @@ const MediaAssetSchema = new Schema<IMediaAsset>(
     altText: { type: String, default: "" },
     folder: { type: String, default: "creative-tanks/general", index: true },
     tags: [{ type: String }],
+    uploadedBy: { type: String },
   },
   { timestamps: true }
 );

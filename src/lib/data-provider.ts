@@ -1,12 +1,15 @@
 import { connectToDatabase, isDbConnected } from "./mongodb";
-import { Project, IProject } from "../models/Project";
-import { Achievement, IAchievement } from "../models/Achievement";
-import { Service, IService } from "../models/Service";
-import { Package, IPackage } from "../models/Package";
-import { Enquiry, IEnquiry } from "../models/Enquiry";
-import { Testimonial, ITestimonial } from "../models/Testimonial";
-import { TeamMember, ITeamMember } from "../models/TeamMember";
-import { WebsiteSettings, IWebsiteSettings } from "../models/WebsiteSettings";
+import { ensureDatabaseBootstrapped } from "./db-seed";
+import { Project } from "../models/Project";
+import { Achievement } from "../models/Achievement";
+import { Service } from "../models/Service";
+import { Package } from "../models/Package";
+import { ComparisonFeature } from "../models/ComparisonFeature";
+import { Enquiry } from "../models/Enquiry";
+import { Testimonial } from "../models/Testimonial";
+import { TeamMember } from "../models/TeamMember";
+import { WebsiteSettings } from "../models/WebsiteSettings";
+import { PricingRule } from "../models/PricingRule";
 import {
   INITIAL_PROJECTS,
   INITIAL_ACHIEVEMENTS,
@@ -15,111 +18,153 @@ import {
   INITIAL_TESTIMONIALS,
   INITIAL_TEAM_MEMBERS,
   INITIAL_SETTINGS,
+  INITIAL_COMPARISON_FEATURES,
+  INITIAL_PRICING_RULES,
 } from "./seed-data";
 
-// In-memory fallback stores
-let memoryEnquiries: any[] = [];
-let memorySettings = { ...INITIAL_SETTINGS };
-let memoryProjects = [...INITIAL_PROJECTS];
-let memoryAchievements = [...INITIAL_ACHIEVEMENTS];
-let memoryServices = [...INITIAL_SERVICES];
-let memoryPackages = [...INITIAL_PACKAGES];
-let memoryTestimonials = [...INITIAL_TESTIMONIALS];
-let memoryTeam = [...INITIAL_TEAM_MEMBERS];
+const memoryEnquiries: any[] = [];
 
 export async function getPublicProjects(): Promise<any[]> {
   try {
+    await ensureDatabaseBootstrapped();
     const db = await connectToDatabase();
     if (db && isDbConnected()) {
-      const projects = await Project.find({ visibility: "public" }).sort({ order: 1, createdAt: -1 }).lean();
-      if (projects && projects.length > 0) return JSON.parse(JSON.stringify(projects));
+      const projects = await Project.find({
+        visibility: { $in: ["public", "partial"] },
+        publishStatus: "published",
+      })
+        .sort({ order: 1, createdAt: -1 })
+        .lean();
+      return JSON.parse(JSON.stringify(projects));
     }
   } catch (err) {
     console.warn("MongoDB read failed, using fallback:", err);
   }
-  return memoryProjects;
+  return INITIAL_PROJECTS;
 }
 
 export async function getProjectBySlug(slug: string): Promise<any | null> {
   try {
+    await ensureDatabaseBootstrapped();
     const db = await connectToDatabase();
     if (db && isDbConnected()) {
-      const project = await Project.findOne({ slug }).lean();
-      if (project) return JSON.parse(JSON.stringify(project));
+      const project = await Project.findOne({
+        slug,
+        visibility: { $in: ["public", "partial"] },
+      }).lean();
+      return project ? JSON.parse(JSON.stringify(project)) : null;
     }
   } catch (err) {
     console.warn("MongoDB read failed, using fallback:", err);
   }
-  return memoryProjects.find((p) => p.slug === slug) || null;
+  return INITIAL_PROJECTS.find((p) => p.slug === slug) || null;
 }
 
 export async function getPublicAchievements(): Promise<any[]> {
   try {
+    await ensureDatabaseBootstrapped();
     const db = await connectToDatabase();
     if (db && isDbConnected()) {
-      const items = await Achievement.find({ isPublished: true }).sort({ order: 1, year: -1 }).lean();
-      if (items && items.length > 0) return JSON.parse(JSON.stringify(items));
+      const items = await Achievement.find({ isPublished: true, status: { $ne: "archived" } })
+        .sort({ order: 1, year: -1 })
+        .lean();
+      return JSON.parse(JSON.stringify(items));
     }
   } catch (err) {
     console.warn("MongoDB read failed, using fallback:", err);
   }
-  return memoryAchievements;
+  return INITIAL_ACHIEVEMENTS;
 }
 
 export async function getAchievementBySlug(slug: string): Promise<any | null> {
   try {
+    await ensureDatabaseBootstrapped();
     const db = await connectToDatabase();
     if (db && isDbConnected()) {
-      const item = await Achievement.findOne({ slug }).lean();
-      if (item) return JSON.parse(JSON.stringify(item));
+      const item = await Achievement.findOne({ slug, isPublished: true }).lean();
+      return item ? JSON.parse(JSON.stringify(item)) : null;
     }
   } catch (err) {
     console.warn("MongoDB read failed, using fallback:", err);
   }
-  return memoryAchievements.find((a) => a.slug === slug) || null;
+  return INITIAL_ACHIEVEMENTS.find((a) => a.slug === slug) || null;
 }
 
 export async function getPublicServices(): Promise<any[]> {
   try {
+    await ensureDatabaseBootstrapped();
     const db = await connectToDatabase();
     if (db && isDbConnected()) {
       const items = await Service.find({ isPublished: true }).sort({ order: 1 }).lean();
-      if (items && items.length > 0) return JSON.parse(JSON.stringify(items));
+      return JSON.parse(JSON.stringify(items));
     }
   } catch (err) {
     console.warn("MongoDB read failed, using fallback:", err);
   }
-  return memoryServices;
+  return INITIAL_SERVICES;
 }
 
 export async function getServiceBySlug(slug: string): Promise<any | null> {
   try {
+    await ensureDatabaseBootstrapped();
     const db = await connectToDatabase();
     if (db && isDbConnected()) {
-      const item = await Service.findOne({ slug }).lean();
-      if (item) return JSON.parse(JSON.stringify(item));
+      const item = await Service.findOne({ slug, isPublished: true }).lean();
+      return item ? JSON.parse(JSON.stringify(item)) : null;
     }
   } catch (err) {
     console.warn("MongoDB read failed, using fallback:", err);
   }
-  return memoryServices.find((s) => s.slug === slug) || null;
+  return INITIAL_SERVICES.find((s) => s.slug === slug) || null;
 }
 
 export async function getPublicPackages(): Promise<any[]> {
   try {
+    await ensureDatabaseBootstrapped();
     const db = await connectToDatabase();
     if (db && isDbConnected()) {
-      const items = await Package.find({ isVisible: true }).sort({ order: 1, price: 1 }).lean();
-      if (items && items.length > 0) return JSON.parse(JSON.stringify(items));
+      const items = await Package.find({ isVisible: true, isActive: true })
+        .sort({ order: 1, price: 1 })
+        .lean();
+      return JSON.parse(JSON.stringify(items));
     }
   } catch (err) {
     console.warn("MongoDB read failed, using fallback:", err);
   }
-  return memoryPackages;
+  return INITIAL_PACKAGES;
+}
+
+export async function getPublicComparisonFeatures(): Promise<any[]> {
+  try {
+    await ensureDatabaseBootstrapped();
+    const db = await connectToDatabase();
+    if (db && isDbConnected()) {
+      const items = await ComparisonFeature.find({ isVisible: true }).sort({ order: 1 }).lean();
+      return JSON.parse(JSON.stringify(items));
+    }
+  } catch (err) {
+    console.warn("MongoDB read failed, using fallback:", err);
+  }
+  return INITIAL_COMPARISON_FEATURES;
+}
+
+export async function getActivePricingRules(): Promise<any[]> {
+  try {
+    await ensureDatabaseBootstrapped();
+    const db = await connectToDatabase();
+    if (db && isDbConnected()) {
+      const items = await PricingRule.find({ isActive: true }).sort({ ruleType: 1, name: 1 }).lean();
+      return JSON.parse(JSON.stringify(items));
+    }
+  } catch (err) {
+    console.warn("MongoDB read failed, using fallback:", err);
+  }
+  return INITIAL_PRICING_RULES;
 }
 
 export async function getWebsiteSettings(): Promise<any> {
   try {
+    await ensureDatabaseBootstrapped();
     const db = await connectToDatabase();
     if (db && isDbConnected()) {
       const item = await WebsiteSettings.findOne().lean();
@@ -128,33 +173,41 @@ export async function getWebsiteSettings(): Promise<any> {
   } catch (err) {
     console.warn("MongoDB read failed, using fallback:", err);
   }
-  return memorySettings;
+  return INITIAL_SETTINGS;
 }
 
 export async function getPublicTestimonials(): Promise<any[]> {
   try {
+    await ensureDatabaseBootstrapped();
     const db = await connectToDatabase();
     if (db && isDbConnected()) {
-      const items = await Testimonial.find({ isApproved: true }).sort({ order: 1 }).lean();
-      if (items && items.length > 0) return JSON.parse(JSON.stringify(items));
+      const items = await Testimonial.find({
+        isApproved: true,
+        isPublished: true,
+        status: "approved",
+      })
+        .sort({ order: 1, createdAt: -1 })
+        .lean();
+      return JSON.parse(JSON.stringify(items));
     }
   } catch (err) {
     console.warn("MongoDB read failed, using fallback:", err);
   }
-  return memoryTestimonials;
+  return INITIAL_TESTIMONIALS;
 }
 
 export async function getPublicTeamMembers(): Promise<any[]> {
   try {
+    await ensureDatabaseBootstrapped();
     const db = await connectToDatabase();
     if (db && isDbConnected()) {
       const items = await TeamMember.find({ isVisible: true }).sort({ order: 1 }).lean();
-      if (items && items.length > 0) return JSON.parse(JSON.stringify(items));
+      return JSON.parse(JSON.stringify(items));
     }
   } catch (err) {
     console.warn("MongoDB read failed, using fallback:", err);
   }
-  return memoryTeam;
+  return INITIAL_TEAM_MEMBERS;
 }
 
 export async function saveEnquiryRecord(data: any): Promise<any> {
@@ -174,9 +227,12 @@ export async function saveEnquiryRecord(data: any): Promise<any> {
 
 export async function getAllEnquiries(): Promise<any[]> {
   try {
+    await ensureDatabaseBootstrapped();
     const db = await connectToDatabase();
     if (db && isDbConnected()) {
-      const items = await Enquiry.find().sort({ createdAt: -1 }).lean();
+      const items = await Enquiry.find({ archived: { $ne: true } })
+        .sort({ createdAt: -1 })
+        .lean();
       return JSON.parse(JSON.stringify(items));
     }
   } catch (err) {

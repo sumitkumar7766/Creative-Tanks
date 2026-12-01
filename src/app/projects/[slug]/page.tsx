@@ -5,7 +5,9 @@ import Navbar from "@/components/layout/Navbar";
 import Footer from "@/components/layout/Footer";
 import BackgroundCanvas3D from "@/components/3d/BackgroundCanvas3D";
 import WhatsAppButton from "@/components/shared/WhatsAppButton";
-import { getProjectBySlug } from "@/lib/data-provider";
+import MaintenanceScreen from "@/components/shared/MaintenanceScreen";
+import AnalyticsTracker from "@/components/shared/AnalyticsTracker";
+import { getProjectBySlug, getWebsiteSettings } from "@/lib/data-provider";
 import {
   ExternalLink,
   CheckCircle2,
@@ -25,7 +27,18 @@ interface ProjectDetailsPageProps {
 
 export default async function ProjectDetailsPage({ params }: ProjectDetailsPageProps) {
   const { slug } = await params;
-  const project = await getProjectBySlug(slug);
+  const [project, settings] = await Promise.all([getProjectBySlug(slug), getWebsiteSettings()]);
+
+  if (settings?.maintenanceMode?.enabled) {
+    return (
+      <MaintenanceScreen
+        title={settings.maintenanceMode.title}
+        message={settings.maintenanceMode.message}
+        email={settings.email}
+        whatsappNumber={settings.whatsappNumber}
+      />
+    );
+  }
 
   if (!project) {
     notFound();
@@ -33,6 +46,7 @@ export default async function ProjectDetailsPage({ params }: ProjectDetailsPageP
 
   return (
     <div className="relative min-h-screen bg-[#08090D] text-white selection:bg-[#FF6B35] selection:text-white">
+      <AnalyticsTracker eventType="project_view" entitySlug={slug} />
       <BackgroundCanvas3D />
       <Navbar />
 
@@ -209,8 +223,8 @@ export default async function ProjectDetailsPage({ params }: ProjectDetailsPageP
         </div>
       </main>
 
-      <Footer />
-      <WhatsAppButton />
+      <Footer settings={settings} />
+      <WhatsAppButton phoneNumber={settings?.whatsappNumber} />
     </div>
   );
 }

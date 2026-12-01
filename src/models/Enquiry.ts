@@ -3,6 +3,7 @@ import mongoose, { Schema, Document, Model } from "mongoose";
 export interface IEnquiryNote {
   note: string;
   author: string;
+  followUp?: Date;
   createdAt: Date;
 }
 
@@ -17,12 +18,23 @@ export interface IEnquiry extends Document {
   serviceCategory: string;
   selectedPackage?: string;
   description: string;
+  additionalRequirements?: string;
   selectedFeatures: string[];
   integrations: string[];
   budget: string;
   timeline: string;
   estimatedPrice: number;
-  source: "builder" | "contact_modal" | "service_page" | "whatsapp_ref";
+  pricingBreakdown?: {
+    basePrice: number;
+    featuresTotal: number;
+    integrationsTotal: number;
+    timelineMultiplier: number;
+    discount: number;
+    tax?: number;
+  };
+  customQuoteRequired: boolean;
+  priority: "low" | "medium" | "high" | "urgent";
+  source: "website" | "builder" | "contact_modal" | "service_page" | "whatsapp" | "instagram" | "linkedin" | "referral" | "other";
   status:
     | "new"
     | "contacted"
@@ -33,7 +45,12 @@ export interface IEnquiry extends Document {
     | "rejected"
     | "closed";
   assignedTo?: string;
+  assignedToName?: string;
   followUpDate?: Date;
+  convertedAt?: Date;
+  convertedClientId?: string;
+  linkedProjectId?: string;
+  archived: boolean;
   internalNotes: IEnquiryNote[];
   ipAddress?: string;
   userAgent?: string;
@@ -53,15 +70,27 @@ const EnquirySchema = new Schema<IEnquiry>(
     serviceCategory: { type: String, required: true, index: true },
     selectedPackage: { type: String },
     description: { type: String, required: true },
+    additionalRequirements: { type: String },
     selectedFeatures: [{ type: String }],
     integrations: [{ type: String }],
     budget: { type: String, required: true },
     timeline: { type: String, required: true },
     estimatedPrice: { type: Number, required: true, default: 0 },
+    pricingBreakdown: {
+      basePrice: { type: Number },
+      featuresTotal: { type: Number },
+      integrationsTotal: { type: Number },
+      timelineMultiplier: { type: Number },
+      discount: { type: Number },
+      tax: { type: Number },
+    },
+    customQuoteRequired: { type: Boolean, default: false },
+    priority: { type: String, enum: ["low", "medium", "high", "urgent"], default: "medium" },
     source: {
       type: String,
-      enum: ["builder", "contact_modal", "service_page", "whatsapp_ref"],
+      enum: ["website", "builder", "contact_modal", "service_page", "whatsapp", "instagram", "linkedin", "referral", "other"],
       default: "builder",
+      index: true,
     },
     status: {
       type: String,
@@ -79,11 +108,17 @@ const EnquirySchema = new Schema<IEnquiry>(
       index: true,
     },
     assignedTo: { type: String },
+    assignedToName: { type: String },
     followUpDate: { type: Date },
+    convertedAt: { type: Date },
+    convertedClientId: { type: String },
+    linkedProjectId: { type: String },
+    archived: { type: Boolean, default: false, index: true },
     internalNotes: [
       {
         note: { type: String, required: true },
         author: { type: String, required: true },
+        followUp: { type: Date },
         createdAt: { type: Date, default: Date.now },
       },
     ],
@@ -92,6 +127,8 @@ const EnquirySchema = new Schema<IEnquiry>(
   },
   { timestamps: true }
 );
+
+EnquirySchema.index({ createdAt: -1 });
 
 export const Enquiry: Model<IEnquiry> =
   mongoose.models.Enquiry || mongoose.model<IEnquiry>("Enquiry", EnquirySchema);

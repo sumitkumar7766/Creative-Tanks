@@ -5,7 +5,9 @@ import Navbar from "@/components/layout/Navbar";
 import Footer from "@/components/layout/Footer";
 import BackgroundCanvas3D from "@/components/3d/BackgroundCanvas3D";
 import WhatsAppButton from "@/components/shared/WhatsAppButton";
-import { getAchievementBySlug } from "@/lib/data-provider";
+import MaintenanceScreen from "@/components/shared/MaintenanceScreen";
+import AnalyticsTracker from "@/components/shared/AnalyticsTracker";
+import { getAchievementBySlug, getWebsiteSettings } from "@/lib/data-provider";
 import {
   Trophy,
   Award,
@@ -25,7 +27,18 @@ interface AchievementDetailsPageProps {
 
 export default async function AchievementDetailsPage({ params }: AchievementDetailsPageProps) {
   const { slug } = await params;
-  const item = await getAchievementBySlug(slug);
+  const [item, settings] = await Promise.all([getAchievementBySlug(slug), getWebsiteSettings()]);
+
+  if (settings?.maintenanceMode?.enabled) {
+    return (
+      <MaintenanceScreen
+        title={settings.maintenanceMode.title}
+        message={settings.maintenanceMode.message}
+        email={settings.email}
+        whatsappNumber={settings.whatsappNumber}
+      />
+    );
+  }
 
   if (!item) {
     notFound();
@@ -33,6 +46,7 @@ export default async function AchievementDetailsPage({ params }: AchievementDeta
 
   return (
     <div className="relative min-h-screen bg-[#08090D] text-white selection:bg-[#FF6B35] selection:text-white">
+      <AnalyticsTracker eventType="achievement_view" entitySlug={slug} />
       <BackgroundCanvas3D />
       <Navbar />
 
@@ -171,8 +185,8 @@ export default async function AchievementDetailsPage({ params }: AchievementDeta
         </div>
       </main>
 
-      <Footer />
-      <WhatsAppButton />
+      <Footer settings={settings} />
+      <WhatsAppButton phoneNumber={settings?.whatsappNumber} />
     </div>
   );
 }

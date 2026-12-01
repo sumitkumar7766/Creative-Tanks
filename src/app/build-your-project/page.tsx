@@ -6,6 +6,8 @@ import Navbar from "@/components/layout/Navbar";
 import Footer from "@/components/layout/Footer";
 import Configurator3D from "@/components/3d/Configurator3D";
 import BackgroundCanvas3D from "@/components/3d/BackgroundCanvas3D";
+import AnalyticsTracker from "@/components/shared/AnalyticsTracker";
+import MaintenanceScreen from "@/components/shared/MaintenanceScreen";
 import confetti from "canvas-confetti";
 import {
   Laptop,
@@ -59,6 +61,29 @@ export default function BuildYourProjectPage() {
   const [submitting, setSubmitting] = useState(false);
   const [successData, setSuccessData] = useState<any>(null);
   const [copied, setCopied] = useState(false);
+  const [dbRules, setDbRules] = useState<any[]>([]);
+  const [dbPackages, setDbPackages] = useState<any[]>([]);
+  const [maintenance, setMaintenance] = useState<any>(null);
+  const [publicMeta, setPublicMeta] = useState({ whatsappNumber: "916204414757", email: "creativetanksteam@gmail.com" });
+
+  useEffect(() => {
+    fetch("/api/pricing/estimate")
+      .then((r) => r.json())
+      .then((res) => {
+        if (res.success && res.data) {
+          setDbRules(res.data.rules || []);
+          setDbPackages(res.data.packages || []);
+          if (res.data.maintenanceMode?.enabled) {
+            setMaintenance(res.data.maintenanceMode);
+          }
+          setPublicMeta({
+            whatsappNumber: res.data.whatsappNumber || "916204414757",
+            email: res.data.email || "creativetanksteam@gmail.com",
+          });
+        }
+      })
+      .catch(() => {});
+  }, []);
 
   // Recalculate price whenever relevant fields change
   useEffect(() => {
@@ -164,7 +189,7 @@ export default function BuildYourProjectPage() {
     { id: "automation", label: "Automation Solutions", icon: Bot, starting: "₹4,999" },
   ];
 
-  const featuresList = [
+  const defaultFeaturesList = [
     { id: "admin-panel", label: "Admin CMS Dashboard", cost: "₹2,499", icon: Shield },
     { id: "user-auth", label: "User Authentication & Roles", cost: "₹1,499", icon: Key },
     { id: "payment-gateway", label: "Payment Gateway (Razorpay/Stripe)", cost: "₹1,999", icon: CreditCard },
@@ -175,19 +200,38 @@ export default function BuildYourProjectPage() {
     { id: "database-integration", label: "MongoDB / PostgreSQL Database", cost: "₹1,999", icon: Database },
   ];
 
+  const ruleMap = new Map(dbRules.map((r: any) => [r.key, r]));
+  const featuresList = defaultFeaturesList.map((f) => {
+    const r = ruleMap.get(f.id);
+    return r ? { ...f, label: r.name || f.label, cost: `₹${Number(r.basePrice).toLocaleString("en-IN")}` } : f;
+  });
+
   const integrationsList = [
-    { id: "whatsapp_api", label: "WhatsApp Cloud API" },
-    { id: "razorpay", label: "Razorpay Payments" },
-    { id: "stripe", label: "Stripe International" },
-    { id: "openai", label: "OpenAI GPT-4o / Claude" },
-    { id: "cloudinary", label: "Cloudinary CDN Media" },
-    { id: "google_maps", label: "Google Maps Geocoding" },
+    { id: "whatsapp_api", label: ruleMap.get("whatsapp_api")?.name || "WhatsApp Cloud API" },
+    { id: "razorpay", label: ruleMap.get("razorpay")?.name || "Razorpay Payments" },
+    { id: "stripe", label: ruleMap.get("stripe")?.name || "Stripe International" },
+    { id: "openai", label: ruleMap.get("openai")?.name || "OpenAI GPT-4o / Claude" },
+    { id: "cloudinary", label: ruleMap.get("cloudinary")?.name || "Cloudinary CDN Media" },
+    { id: "google_maps", label: ruleMap.get("google_maps")?.name || "Google Maps Geocoding" },
   ];
 
+  const pkgMap = new Map(dbPackages.map((p: any) => [p.slug, p]));
   const packagesList = [
-    { id: "starter", name: "Starter", desc: "Essential features, fast 3-5 day delivery" },
-    { id: "professional", name: "Professional", desc: "Recommended for high conversions & CMS" },
-    { id: "business", name: "Business", desc: "Full-stack web application with DB & Auth" },
+    {
+      id: "starter",
+      name: pkgMap.get("starter")?.name || "Starter",
+      desc: pkgMap.get("starter")?.tagline || "Essential features, fast 3-5 day delivery",
+    },
+    {
+      id: "professional",
+      name: pkgMap.get("professional")?.name || "Professional",
+      desc: pkgMap.get("professional")?.tagline || "Recommended for high conversions & CMS",
+    },
+    {
+      id: "business",
+      name: pkgMap.get("business")?.name || "Business",
+      desc: pkgMap.get("business")?.tagline || "Full-stack web application with DB & Auth",
+    },
     { id: "enterprise", name: "Enterprise / Custom", desc: "Tailored enterprise scope & architecture" },
   ];
 
@@ -203,8 +247,20 @@ export default function BuildYourProjectPage() {
     "Review & Submit",
   ];
 
+  if (maintenance?.enabled) {
+    return (
+      <MaintenanceScreen
+        title={maintenance.title}
+        message={maintenance.message}
+        email={publicMeta.email}
+        whatsappNumber={publicMeta.whatsappNumber}
+      />
+    );
+  }
+
   return (
     <div className="relative min-h-screen bg-[#08090D] text-white selection:bg-[#FF6B35] selection:text-white">
+      <AnalyticsTracker eventType="builder_start" />
       <BackgroundCanvas3D />
       <Navbar />
 
@@ -274,7 +330,7 @@ export default function BuildYourProjectPage() {
             {/* Next Step Action Buttons */}
             <div className="flex flex-col sm:flex-row items-center justify-center gap-3 pt-4">
               <a
-                href={generateWhatsAppLink("919876543210", {
+                href={generateWhatsAppLink("916204414757", {
                   enquiryId: successData.enquiryId,
                   name: contact.name,
                   serviceCategory: service,
@@ -628,7 +684,7 @@ export default function BuildYourProjectPage() {
                         required
                         value={contact.phone}
                         onChange={(e) => setContact({ ...contact, phone: e.target.value })}
-                        placeholder="+91 98765 43210"
+                        placeholder="+91 62044 14757"
                         className="w-full px-4 py-3 rounded-xl bg-white/5 border border-white/10 text-white text-sm focus:border-[#FF6B35] focus:outline-none"
                       />
                     </div>

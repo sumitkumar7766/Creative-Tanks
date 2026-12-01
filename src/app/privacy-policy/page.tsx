@@ -40,8 +40,8 @@ export default function PrivacyPolicyPage() {
           <h2 className="text-lg font-bold text-white pt-4">4. Contact Us</h2>
           <p>
             If you have questions about this policy, contact us at:{" "}
-            <a href="mailto:contact@creativetanks.com" className="text-[#FF6B35]">
-              contact@creativetanks.com
+            <a href="mailto:creativetanksteam@gmail.com" className="text-[#FF6B35]">
+              creativetanksteam@gmail.com
             </a>
           </p>
         </div>

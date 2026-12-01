@@ -40,6 +40,11 @@ export const metadata: Metadata = {
     "Three.js 3D Web",
   ],
   authors: [{ name: "Creative Tanks Team" }],
+  icons: {
+    icon: "/images/logo.png",
+    shortcut: "/images/logo.png",
+    apple: "/images/logo.png",
+  },
   openGraph: {
     title: "Creative Tanks | Award-Winning Digital Agency & Innovation Team",
     description:
@@ -70,6 +75,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   return (
     <html
       lang="en"
+      suppressHydrationWarning
       className={`${geistSans.variable} ${geistMono.variable} h-full antialiased dark`}
     >
       <body className="min-h-full flex flex-col bg-[#08090D] text-white selection:bg-[#FF6B35] selection:text-white">

@@ -1,5 +1,3 @@
-"use client";
-
 import React from "react";
 import Link from "next/link";
 import Navbar from "@/components/layout/Navbar";
@@ -7,21 +5,33 @@ import Footer from "@/components/layout/Footer";
 import Card3D from "@/components/3d/Card3D";
 import BackgroundCanvas3D from "@/components/3d/BackgroundCanvas3D";
 import WhatsAppButton from "@/components/shared/WhatsAppButton";
-import { INITIAL_SERVICES } from "@/lib/seed-data";
-import {
-  Laptop,
-  Smartphone,
-  Cpu,
-  Cloud,
-  PenTool,
-  Grid,
-  ArrowRight,
-  CheckCircle2,
-  Clock,
-  Sparkles,
-} from "lucide-react";
+import MaintenanceScreen from "@/components/shared/MaintenanceScreen";
+import AnalyticsTracker from "@/components/shared/AnalyticsTracker";
+import { getPublicServices, getWebsiteSettings } from "@/lib/data-provider";
+import { Laptop, Smartphone, Cpu, Cloud, PenTool, Grid, ArrowRight, CheckCircle2 } from "lucide-react";
 
-export default function ServicesPage() {
+export const dynamic = "force-dynamic";
+
+export const metadata = {
+  title: "Services Marketplace | Creative Tanks",
+  description:
+    "Explore our complete software engineering services: custom website development starting from ₹1,399, mobile apps, AI pipelines, SaaS platforms, and UI/UX design.",
+};
+
+export default async function ServicesPage() {
+  const [services, settings] = await Promise.all([getPublicServices(), getWebsiteSettings()]);
+
+  if (settings?.maintenanceMode?.enabled) {
+    return (
+      <MaintenanceScreen
+        title={settings.maintenanceMode.title}
+        message={settings.maintenanceMode.message}
+        email={settings.email}
+        whatsappNumber={settings.whatsappNumber}
+      />
+    );
+  }
+
   const serviceIcons: Record<string, React.ReactNode> = {
     "Website Development": <Laptop className="w-7 h-7 sm:w-8 sm:h-8" />,
     "Mobile App Development": <Smartphone className="w-7 h-7 sm:w-8 sm:h-8" />,
@@ -34,11 +44,11 @@ export default function ServicesPage() {
 
   return (
     <div className="relative min-h-screen bg-[#08090D] text-white selection:bg-[#FF6B35] selection:text-white">
+      <AnalyticsTracker eventType="page_view" />
       <BackgroundCanvas3D />
       <Navbar />
 
       <main className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-28 sm:pt-36 pb-24">
-        {/* Header */}
         <div className="max-w-3xl mb-10 sm:mb-14">
           <span className="text-xs font-bold uppercase tracking-widest text-[#FF6B35] flex items-center gap-1.5 mb-2">
             <span className="text-[#FF6B35] font-black">//</span> Service Marketplace
@@ -53,9 +63,8 @@ export default function ServicesPage() {
           </p>
         </div>
 
-        {/* Services Grid */}
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-8">
-          {INITIAL_SERVICES.map((srv) => (
+          {services.map((srv) => (
             <Card3D key={srv.slug} depth={15}>
               <div className="h-full rounded-3xl bg-[#0E1015]/90 border border-white/10 hover:border-[#FF6B35]/50 p-6 sm:p-8 flex flex-col justify-between space-y-6 transition-all duration-300 group shadow-xl">
                 <div className="space-y-4">
@@ -76,7 +85,6 @@ export default function ServicesPage() {
                     {srv.shortDescription}
                   </p>
 
-                  {/* Highlights */}
                   <div className="space-y-2 pt-2">
                     {srv.keyBenefits?.slice(0, 3).map((b: string, i: number) => (
                       <div key={i} className="flex items-center gap-2 text-xs text-slate-300">
@@ -91,7 +99,8 @@ export default function ServicesPage() {
                   <div>
                     <div className="text-[10px] text-slate-400">Starting at</div>
                     <div className="text-base sm:text-lg font-black text-[#FF6B35]">
-                      ₹{srv.startingPrice?.toLocaleString("en-IN") || "1,399"}
+                      {srv.priceDisplayLabel ||
+                        `₹${srv.startingPrice?.toLocaleString("en-IN") || "1,399"}`}
                     </div>
                   </div>
 
@@ -109,8 +118,8 @@ export default function ServicesPage() {
         </div>
       </main>
 
-      <Footer />
-      <WhatsAppButton />
+      <Footer settings={settings} />
+      <WhatsAppButton phoneNumber={settings?.whatsappNumber} />
     </div>
   );
 }

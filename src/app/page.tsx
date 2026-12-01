@@ -7,6 +7,8 @@ import BackgroundCanvas3D from "@/components/3d/BackgroundCanvas3D";
 import Navbar from "@/components/layout/Navbar";
 import Footer from "@/components/layout/Footer";
 import WhatsAppButton from "@/components/shared/WhatsAppButton";
+import MaintenanceScreen from "@/components/shared/MaintenanceScreen";
+import AnalyticsTracker from "@/components/shared/AnalyticsTracker";
 import {
   getPublicProjects,
   getPublicAchievements,
@@ -37,6 +39,8 @@ import {
   Star,
 } from "lucide-react";
 
+export const dynamic = "force-dynamic";
+
 export default async function HomePage() {
   const [projects, achievements, services, packages, settings, testimonials] = await Promise.all([
     getPublicProjects(),
@@ -46,6 +50,17 @@ export default async function HomePage() {
     getWebsiteSettings(),
     getPublicTestimonials(),
   ]);
+
+  if (settings?.maintenanceMode?.enabled) {
+    return (
+      <MaintenanceScreen
+        title={settings.maintenanceMode.title}
+        message={settings.maintenanceMode.message}
+        email={settings.email}
+        whatsappNumber={settings.whatsappNumber}
+      />
+    );
+  }
 
   const stats = settings?.stats || {
     hackathonsWon: "4+",
@@ -67,6 +82,7 @@ export default async function HomePage() {
 
   return (
     <div className="relative min-h-screen bg-[#08090D] text-white selection:bg-[#FF6B35] selection:text-white overflow-x-hidden">
+      <AnalyticsTracker eventType="page_view" />
       {/* 3D Global Ember & Particle Field */}
       <BackgroundCanvas3D />
 
@@ -486,150 +502,67 @@ export default async function HomePage() {
             </p>
           </div>
 
-          {/* 4 Pricing Cards: Portfolio (₹1,399), Business (₹4,999), Web App (₹9,999), Custom */}
+          {/* Dynamic Pricing Cards from MongoDB */}
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5 sm:gap-6">
-            {/* Card 1: Portfolio Website */}
-            <Card3D depth={14}>
-              <div className="h-full rounded-3xl bg-[#0E1015]/90 border border-white/10 hover:border-[#FF6B35]/40 p-6 flex flex-col justify-between space-y-6 transition-all">
-                <div className="space-y-4">
-                  <div>
-                    <h3 className="text-lg font-bold text-white">Portfolio Website</h3>
-                    <div className="text-[11px] text-slate-400 mt-0.5">Starting at</div>
-                    <div className="text-3xl font-black text-[#FF6B35] mt-1">₹1,399</div>
-                  </div>
-
-                  <ul className="space-y-2 text-xs text-slate-300">
-                    <li className="flex items-center gap-2">
-                      <CheckCircle2 className="w-4 h-4 text-[#FF6B35] shrink-0" />
-                      <span>1-5 Pages</span>
-                    </li>
-                    <li className="flex items-center gap-2">
-                      <CheckCircle2 className="w-4 h-4 text-[#FF6B35] shrink-0" />
-                      <span>Responsive Design</span>
-                    </li>
-                    <li className="flex items-center gap-2">
-                      <CheckCircle2 className="w-4 h-4 text-[#FF6B35] shrink-0" />
-                      <span>Speed Optimized</span>
-                    </li>
-                  </ul>
-                </div>
-
-                <Link
-                  href="/build-your-project?pkg=starter"
-                  className="w-full py-2.5 rounded-xl text-center text-xs font-bold text-slate-200 bg-white/5 hover:bg-[#FF6B35] hover:text-white border border-white/10 hover:border-transparent transition-all"
+            {packages.slice(0, 4).map((pkg: any) => (
+              <Card3D key={pkg.slug} depth={14}>
+                <div
+                  className={`h-full rounded-3xl p-6 flex flex-col justify-between space-y-6 transition-all ${
+                    pkg.isFeatured
+                      ? "bg-gradient-to-b from-[#180C07] via-[#12151E] to-[#0E1015] border-2 border-[#FF6B35] shadow-[0_0_30px_rgba(255,107,53,0.25)]"
+                      : pkg.packageType === "enterprise"
+                      ? "bg-gradient-to-br from-[#FF6B35]/20 to-[#12151D] border-2 border-[#FF6B35]/60 shadow-xl"
+                      : "bg-[#0E1015]/90 border border-white/10 hover:border-[#FF6B35]/40"
+                  }`}
                 >
-                  Choose Starter
-                </Link>
-              </div>
-            </Card3D>
-
-            {/* Card 2: Business Website */}
-            <Card3D depth={14}>
-              <div className="h-full rounded-3xl bg-gradient-to-b from-[#180C07] via-[#12151E] to-[#0E1015] border-2 border-[#FF6B35] p-6 flex flex-col justify-between space-y-6 shadow-[0_0_30px_rgba(255,107,53,0.25)]">
-                <div className="space-y-4">
-                  <div className="flex items-center justify-between">
-                    <div>
-                      <h3 className="text-lg font-bold text-white">Business Website</h3>
-                      <div className="text-[11px] text-slate-400 mt-0.5">Starting at</div>
+                  <div className="space-y-4">
+                    <div className="flex items-center justify-between">
+                      <div>
+                        <h3 className="text-lg font-bold text-white">{pkg.name}</h3>
+                        <div className="text-[11px] text-slate-400 mt-0.5">
+                          {pkg.packageType === "enterprise" ? "Custom Quotation" : "Starting at"}
+                        </div>
+                      </div>
+                      {pkg.isFeatured && (
+                        <span className="px-2 py-0.5 rounded-full bg-[#FF6B35] text-white text-[10px] font-black uppercase">
+                          Popular
+                        </span>
+                      )}
                     </div>
-                    <span className="px-2 py-0.5 rounded-full bg-[#FF6B35] text-white text-[10px] font-black uppercase">
-                      Popular
+                    <div className="text-3xl font-black text-[#FF6B35] mt-1">
+                      {pkg.priceDisplay
+                        ? pkg.priceDisplay
+                        : pkg.price > 0
+                        ? `₹${pkg.price.toLocaleString("en-IN")}`
+                        : "Custom"}
+                    </div>
+
+                    <ul className="space-y-2 text-xs text-slate-300">
+                      {(pkg.features || []).slice(0, 3).map((feat: string, i: number) => (
+                        <li key={i} className="flex items-center gap-2">
+                          <CheckCircle2 className="w-4 h-4 text-[#FF6B35] shrink-0" />
+                          <span>{feat}</span>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+
+                  <Link
+                    href={`/build-your-project?pkg=${pkg.packageType || pkg.slug}`}
+                    className={`w-full py-2.5 rounded-xl text-center text-xs font-bold transition-all flex items-center justify-center gap-2 ${
+                      pkg.isFeatured || pkg.packageType === "enterprise"
+                        ? "text-white bg-gradient-to-r from-[#FF6B35] to-[#FF5514] shadow-md shadow-[#FF6B35]/40 hover:scale-105"
+                        : "text-slate-200 bg-white/5 hover:bg-[#FF6B35] hover:text-white border border-white/10 hover:border-transparent"
+                    }`}
+                  >
+                    <span>
+                      {pkg.packageType === "enterprise" ? "Get Custom Quote" : `Choose ${pkg.name}`}
                     </span>
-                  </div>
-                  <div className="text-3xl font-black text-[#FF6B35]">₹4,999</div>
-
-                  <ul className="space-y-2 text-xs text-slate-300">
-                    <li className="flex items-center gap-2">
-                      <CheckCircle2 className="w-4 h-4 text-[#FF6B35] shrink-0" />
-                      <span>Multi-Page Architecture</span>
-                    </li>
-                    <li className="flex items-center gap-2">
-                      <CheckCircle2 className="w-4 h-4 text-[#FF6B35] shrink-0" />
-                      <span>Contact & On-Page SEO</span>
-                    </li>
-                    <li className="flex items-center gap-2">
-                      <CheckCircle2 className="w-4 h-4 text-[#FF6B35] shrink-0" />
-                      <span>WhatsApp Lead Integration</span>
-                    </li>
-                  </ul>
+                    {pkg.packageType === "enterprise" && <ArrowRight className="w-3.5 h-3.5" />}
+                  </Link>
                 </div>
-
-                <Link
-                  href="/build-your-project?pkg=professional"
-                  className="w-full py-2.5 rounded-xl text-center text-xs font-bold text-white bg-[#FF6B35] hover:bg-[#ff5514] shadow-md shadow-[#FF6B35]/40 transition-all"
-                >
-                  Choose Business
-                </Link>
-              </div>
-            </Card3D>
-
-            {/* Card 3: Web Application */}
-            <Card3D depth={14}>
-              <div className="h-full rounded-3xl bg-[#0E1015]/90 border border-white/10 hover:border-[#FF6B35]/40 p-6 flex flex-col justify-between space-y-6 transition-all">
-                <div className="space-y-4">
-                  <div>
-                    <h3 className="text-lg font-bold text-white">Web Application</h3>
-                    <div className="text-[11px] text-slate-400 mt-0.5">Starting at</div>
-                    <div className="text-3xl font-black text-[#FF6B35] mt-1">₹9,999</div>
-                  </div>
-
-                  <ul className="space-y-2 text-xs text-slate-300">
-                    <li className="flex items-center gap-2">
-                      <CheckCircle2 className="w-4 h-4 text-[#FF6B35] shrink-0" />
-                      <span>Custom Dynamic Features</span>
-                    </li>
-                    <li className="flex items-center gap-2">
-                      <CheckCircle2 className="w-4 h-4 text-[#FF6B35] shrink-0" />
-                      <span>Full Admin Panel & DB</span>
-                    </li>
-                    <li className="flex items-center gap-2">
-                      <CheckCircle2 className="w-4 h-4 text-[#FF6B35] shrink-0" />
-                      <span>Auth & Payment Integration</span>
-                    </li>
-                  </ul>
-                </div>
-
-                <Link
-                  href="/build-your-project?pkg=business"
-                  className="w-full py-2.5 rounded-xl text-center text-xs font-bold text-slate-200 bg-white/5 hover:bg-[#FF6B35] hover:text-white border border-white/10 hover:border-transparent transition-all"
-                >
-                  Choose Web App
-                </Link>
-              </div>
-            </Card3D>
-
-            {/* Card 4: Custom Solution */}
-            <Card3D depth={14}>
-              <div className="h-full rounded-3xl bg-gradient-to-br from-[#FF6B35]/20 to-[#12151D] border-2 border-[#FF6B35]/60 p-6 flex flex-col justify-between space-y-6 shadow-xl">
-                <div className="space-y-4">
-                  <div>
-                    <h3 className="text-lg font-black text-white">Custom Solution</h3>
-                    <p className="text-xs text-slate-300 mt-2 leading-relaxed">
-                      Discuss Your Requirement, Get a Tailored Quote for Enterprise, AI & Cloud apps.
-                    </p>
-                  </div>
-
-                  <ul className="space-y-2 text-xs text-slate-200">
-                    <li className="flex items-center gap-2">
-                      <CheckCircle2 className="w-4 h-4 text-[#FF6B35] shrink-0" />
-                      <span>Dedicated Senior Architect</span>
-                    </li>
-                    <li className="flex items-center gap-2">
-                      <CheckCircle2 className="w-4 h-4 text-[#FF6B35] shrink-0" />
-                      <span>Custom Enterprise SLA</span>
-                    </li>
-                  </ul>
-                </div>
-
-                <Link
-                  href="/build-your-project?pkg=enterprise"
-                  className="w-full py-2.5 rounded-xl text-center text-xs font-bold text-white bg-gradient-to-r from-[#FF6B35] to-[#FF5514] shadow-md shadow-[#FF6B35]/40 hover:scale-105 active:scale-95 transition-all flex items-center justify-center gap-2"
-                >
-                  <span>Get Custom Quote</span>
-                  <ArrowRight className="w-3.5 h-3.5" />
-                </Link>
-              </div>
-            </Card3D>
+              </Card3D>
+            ))}
           </div>
         </section>
 
@@ -696,24 +629,25 @@ export default async function HomePage() {
               </span>
 
               <h2 className="text-2xl sm:text-4xl lg:text-5xl font-black text-white tracking-tight">
-                Your Next Big Idea Starts Here.
+                {settings?.finalCta?.title || "Your Next Big Idea Starts Here."}
               </h2>
 
               <p className="text-sm sm:text-base text-slate-300 leading-relaxed font-normal">
-                Whether you need a high-converting website, an AI agent system, or an award-worthy custom software architecture, Creative Tanks is ready to deliver.
+                {settings?.finalCta?.subtitle ||
+                  "Whether you need a high-converting website, an AI agent system, or an award-worthy custom software architecture, Creative Tanks is ready to deliver."}
               </p>
 
               <div className="flex flex-col sm:flex-row items-center justify-center gap-3 sm:gap-4 pt-2 sm:pt-4">
                 <Link
-                  href="/build-your-project"
+                  href={settings?.finalCta?.primaryHref || "/build-your-project"}
                   className="w-full sm:w-auto px-8 py-3.5 rounded-full bg-gradient-to-r from-[#FF6B35] to-[#FF5514] text-white font-bold text-xs sm:text-sm tracking-wide shadow-[0_0_35px_rgba(255,107,53,0.5)] hover:scale-105 active:scale-95 transition-all duration-300 flex items-center justify-center gap-2"
                 >
-                  <span>Let&apos;s Discuss Your Project</span>
+                  <span>{settings?.finalCta?.primaryLabel || "Let's Discuss Your Project"}</span>
                   <ArrowRight className="w-4 h-4" />
                 </Link>
 
                 <a
-                  href="https://wa.me/919876543210"
+                  href={`https://wa.me/${(settings?.whatsappNumber || "916204414757").replace(/[^0-9]/g, "")}`}
                   target="_blank"
                   rel="noreferrer"
                   className="w-full sm:w-auto px-7 py-3.5 rounded-full bg-[#161922] hover:bg-[#1E2330] text-white font-semibold text-xs sm:text-sm border border-white/15 hover:border-[#25D366]/60 transition-all flex items-center justify-center gap-2"
@@ -727,8 +661,8 @@ export default async function HomePage() {
         </section>
       </main>
 
-      <Footer />
-      <WhatsAppButton phoneNumber={settings?.whatsappNumber || "919876543210"} />
+      <Footer settings={settings} />
+      <WhatsAppButton phoneNumber={settings?.whatsappNumber || "916204414757"} />
     </div>
   );
 }

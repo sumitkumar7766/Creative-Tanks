@@ -16,8 +16,7 @@ export default function HeroScene3D() {
     let height = container.clientHeight || 420;
 
     const camera = new THREE.PerspectiveCamera(45, width / height, 0.1, 1000);
-    // Dynamic camera distance: pull back slightly on narrow mobile screens so the model isn't clipped
-    camera.position.set(0, 1.1, width < 640 ? 6.8 : 5.4);
+    camera.position.set(0, 1.15, width < 640 ? 6.8 : 5.3);
 
     const renderer = new THREE.WebGLRenderer({
       alpha: true,
@@ -27,70 +26,128 @@ export default function HeroScene3D() {
     renderer.setSize(width, height);
     renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
-    renderer.toneMappingExposure = 1.25;
+    renderer.toneMappingExposure = 1.45;
     container.appendChild(renderer.domElement);
 
-    // 2. Lighting (Cinematic rim & volcanic orange glow)
-    const ambientLight = new THREE.AmbientLight(0x0e1015, 2.8);
+    // 2. Enhanced 3D Studio + Volcanic Rim Lighting
+    const hemiLight = new THREE.HemisphereLight(0xffeedd, 0x1e2436, 1.8);
+    scene.add(hemiLight);
+
+    const ambientLight = new THREE.AmbientLight(0x2a3042, 2.2);
     scene.add(ambientLight);
 
-    const mainOrangeLight = new THREE.PointLight(0xff6b35, 4.5, 16);
-    mainOrangeLight.position.set(2, 3, 3);
+    const keyLight = new THREE.DirectionalLight(0xffffff, 2.4);
+    keyLight.position.set(4, 6, 5);
+    scene.add(keyLight);
+
+    const rimLight = new THREE.DirectionalLight(0x38bdf8, 1.4);
+    rimLight.position.set(-5, 3, -3);
+    scene.add(rimLight);
+
+    const mainOrangeLight = new THREE.PointLight(0xff6b35, 6, 16);
+    mainOrangeLight.position.set(2.2, 2.5, 3.2);
     scene.add(mainOrangeLight);
 
-    const secondaryGoldLight = new THREE.PointLight(0xf59e0b, 2.8, 12);
-    secondaryGoldLight.position.set(-3, -1, 2);
+    const secondaryGoldLight = new THREE.PointLight(0xf59e0b, 4, 14);
+    secondaryGoldLight.position.set(-3, -0.5, 2.5);
     scene.add(secondaryGoldLight);
 
-    const bottomGlow = new THREE.PointLight(0xff4500, 3.5, 10);
-    bottomGlow.position.set(0, -2.5, 1);
+    const bottomGlow = new THREE.PointLight(0xff5514, 5, 10);
+    bottomGlow.position.set(0, -1.8, 1.2);
     scene.add(bottomGlow);
 
-    // 3. Central Pivot for gentle floating
+    // 3. Central Pivot for floating & parallax
     const centralGroup = new THREE.Group();
     scene.add(centralGroup);
 
-    // 4. Laptop Model (Constructed with sleek metallic procedural geometry)
+    // 4. Glowing 3D Energy Pedestal beneath the laptop
+    const pedestalGroup = new THREE.Group();
+    pedestalGroup.position.set(0, -1.05, 0);
+
+    const pedMat = new THREE.MeshStandardMaterial({
+      color: 0x1c2130,
+      metalness: 0.85,
+      roughness: 0.25,
+    });
+    const pedBase = new THREE.Mesh(new THREE.CylinderGeometry(1.55, 1.85, 0.18, 48), pedMat);
+    pedestalGroup.add(pedBase);
+
+    const pedRing1 = new THREE.Mesh(
+      new THREE.TorusGeometry(1.62, 0.025, 16, 80),
+      new THREE.MeshBasicMaterial({ color: 0xff6b35 })
+    );
+    pedRing1.rotation.x = Math.PI / 2;
+    pedRing1.position.y = 0.09;
+    pedestalGroup.add(pedRing1);
+
+    const pedRing2 = new THREE.Mesh(
+      new THREE.TorusGeometry(1.2, 0.015, 16, 64),
+      new THREE.MeshBasicMaterial({ color: 0xf59e0b })
+    );
+    pedRing2.rotation.x = Math.PI / 2;
+    pedRing2.position.y = 0.1;
+    pedestalGroup.add(pedRing2);
+
+    centralGroup.add(pedestalGroup);
+
+    // 5. Laptop Model (Brushed Titanium + Glowing Backlit Keyboard & Rim)
     const laptopGroup = new THREE.Group();
 
-    // Laptop Base
-    const baseGeo = new THREE.BoxGeometry(2.4, 0.08, 1.6);
-    const darkMetalMat = new THREE.MeshStandardMaterial({
-      color: 0x12151d,
-      metalness: 0.88,
+    const titaniumMat = new THREE.MeshStandardMaterial({
+      color: 0x2e3548,
+      metalness: 0.78,
       roughness: 0.22,
     });
-    const laptopBase = new THREE.Mesh(baseGeo, darkMetalMat);
+
+    const darkDeckMat = new THREE.MeshStandardMaterial({
+      color: 0x161a24,
+      metalness: 0.6,
+      roughness: 0.4,
+    });
+
+    // Laptop Base
+    const baseGeo = new THREE.BoxGeometry(2.45, 0.09, 1.65);
+    const laptopBase = new THREE.Mesh(baseGeo, titaniumMat);
     laptopBase.position.y = -0.4;
     laptopGroup.add(laptopBase);
 
+    // Glowing orange accent strip on front edge of laptop
+    const frontStrip = new THREE.Mesh(
+      new THREE.BoxGeometry(2.46, 0.02, 0.02),
+      new THREE.MeshBasicMaterial({ color: 0xff6b35 })
+    );
+    frontStrip.position.set(0, -0.4, 0.825);
+    laptopGroup.add(frontStrip);
+
     // Keyboard bed
-    const kbBedGeo = new THREE.BoxGeometry(2.1, 0.01, 1.2);
-    const kbBedMat = new THREE.MeshStandardMaterial({
-      color: 0x08090d,
-      roughness: 0.6,
-    });
-    const kbBed = new THREE.Mesh(kbBedGeo, kbBedMat);
-    kbBed.position.set(0, -0.355, 0.05);
+    const kbBed = new THREE.Mesh(new THREE.BoxGeometry(2.12, 0.015, 1.05), darkDeckMat);
+    kbBed.position.set(0, -0.352, -0.05);
     laptopGroup.add(kbBed);
 
-    // Trackpad with subtle orange rim
-    const trackpadGeo = new THREE.BoxGeometry(0.7, 0.01, 0.45);
-    const trackpadMat = new THREE.MeshStandardMaterial({
-      color: 0x161922,
-      roughness: 0.4,
-    });
-    const trackpad = new THREE.Mesh(trackpadGeo, trackpadMat);
-    trackpad.position.set(0, -0.35, 0.45);
+    // Backlit keyboard glow grid
+    const kbGlow = new THREE.Mesh(
+      new THREE.PlaneGeometry(2.05, 0.95),
+      new THREE.MeshBasicMaterial({
+        color: 0xff6b35,
+        transparent: true,
+        opacity: 0.22,
+      })
+    );
+    kbGlow.rotation.x = -Math.PI / 2;
+    kbGlow.position.set(0, -0.343, -0.05);
+    laptopGroup.add(kbGlow);
+
+    // Trackpad with subtle illuminated border
+    const trackpad = new THREE.Mesh(new THREE.BoxGeometry(0.75, 0.012, 0.45), titaniumMat);
+    trackpad.position.set(0, -0.35, 0.52);
     laptopGroup.add(trackpad);
 
-    // Laptop Screen Lid (Angled back 110 degrees)
+    // Laptop Screen Lid
     const lidGroup = new THREE.Group();
-    lidGroup.position.set(0, -0.36, -0.78);
+    lidGroup.position.set(0, -0.36, -0.8);
 
-    const lidGeo = new THREE.BoxGeometry(2.4, 1.55, 0.06);
-    const lid = new THREE.Mesh(lidGeo, darkMetalMat);
-    lid.position.set(0, 0.77, 0);
+    const lid = new THREE.Mesh(new THREE.BoxGeometry(2.45, 1.58, 0.07), titaniumMat);
+    lid.position.set(0, 0.79, 0);
     lidGroup.add(lid);
 
     // Screen Display Canvas Texture
@@ -99,16 +156,15 @@ export default function HeroScene3D() {
     screenCanvas.height = 660;
     const ctx = screenCanvas.getContext("2d");
     if (ctx) {
-      // Background gradient
       const bgGrad = ctx.createLinearGradient(0, 0, 1024, 660);
-      bgGrad.addColorStop(0, "#08090D");
-      bgGrad.addColorStop(0.5, "#11141D");
-      bgGrad.addColorStop(1, "#180B07");
+      bgGrad.addColorStop(0, "#0A0C12");
+      bgGrad.addColorStop(0.5, "#141824");
+      bgGrad.addColorStop(1, "#220E08");
       ctx.fillStyle = bgGrad;
       ctx.fillRect(0, 0, 1024, 660);
 
       // Grid lines
-      ctx.strokeStyle = "rgba(255, 107, 53, 0.12)";
+      ctx.strokeStyle = "rgba(255, 107, 53, 0.16)";
       ctx.lineWidth = 1;
       for (let x = 0; x < 1024; x += 48) {
         ctx.beginPath();
@@ -125,98 +181,108 @@ export default function HeroScene3D() {
 
       // CT Glowing Logo & Text
       ctx.shadowColor = "#FF6B35";
-      ctx.shadowBlur = 30;
+      ctx.shadowBlur = 35;
       ctx.fillStyle = "#FF6B35";
-      ctx.font = "bold 72px sans-serif";
+      ctx.font = "bold 80px sans-serif";
       ctx.textAlign = "center";
       ctx.fillText("CT", 512, 240);
 
       ctx.fillStyle = "#FFFFFF";
-      ctx.font = "bold 44px sans-serif";
-      ctx.shadowBlur = 15;
+      ctx.font = "bold 46px sans-serif";
+      ctx.shadowBlur = 18;
       ctx.fillText("CREATIVE TANKS", 512, 310);
 
-      ctx.fillStyle = "#FF6B35";
+      ctx.fillStyle = "#FF8C5A";
       ctx.font = "24px sans-serif";
       ctx.shadowBlur = 10;
       ctx.fillText("We Build. We Innovate. We Deliver.", 512, 360);
 
       // Status pill
-      ctx.fillStyle = "rgba(255, 107, 53, 0.2)";
+      ctx.fillStyle = "rgba(255, 107, 53, 0.25)";
       ctx.beginPath();
-      ctx.roundRect(380, 410, 264, 44, 22);
+      ctx.roundRect(370, 410, 284, 46, 23);
       ctx.fill();
       ctx.strokeStyle = "#FF6B35";
-      ctx.lineWidth = 2;
+      ctx.lineWidth = 2.5;
       ctx.stroke();
 
       ctx.fillStyle = "#FFFFFF";
-      ctx.font = "18px sans-serif";
+      ctx.font = "bold 18px sans-serif";
       ctx.shadowBlur = 0;
-      ctx.fillText("⚡ NEXT-GEN DIGITAL AGENCY", 512, 438);
+      ctx.fillText("⚡ NEXT-GEN DIGITAL AGENCY", 512, 439);
     }
 
     const screenTexture = new THREE.CanvasTexture(screenCanvas);
     screenTexture.anisotropy = 8;
-    const screenGeo = new THREE.PlaneGeometry(2.28, 1.45);
-    const screenMat = new THREE.MeshBasicMaterial({ map: screenTexture });
-    const screenMesh = new THREE.Mesh(screenGeo, screenMat);
-    screenMesh.position.set(0, 0.77, 0.032);
+    const screenMesh = new THREE.Mesh(
+      new THREE.PlaneGeometry(2.32, 1.46),
+      new THREE.MeshBasicMaterial({ map: screenTexture })
+    );
+    screenMesh.position.set(0, 0.79, 0.038);
     lidGroup.add(screenMesh);
 
-    // Tilt lid back
-    lidGroup.rotation.x = THREE.MathUtils.degToRad(-22);
+    lidGroup.rotation.x = THREE.MathUtils.degToRad(-20);
     laptopGroup.add(lidGroup);
 
-    // Initial slight angle for the laptop
     laptopGroup.rotation.y = THREE.MathUtils.degToRad(18);
     laptopGroup.rotation.x = THREE.MathUtils.degToRad(8);
     centralGroup.add(laptopGroup);
 
-    // 5. Orbiting Neon Rings (Electric Orange & Amber)
-    const ringGeo1 = new THREE.TorusGeometry(2.8, 0.02, 16, 120);
-    const ringMat1 = new THREE.MeshBasicMaterial({ color: 0xff6b35 });
-    const ring1 = new THREE.Mesh(ringGeo1, ringMat1);
+    // 6. Orbiting Neon Rings
+    const ring1 = new THREE.Mesh(
+      new THREE.TorusGeometry(2.75, 0.025, 16, 120),
+      new THREE.MeshBasicMaterial({ color: 0xff6b35 })
+    );
     ring1.rotation.x = Math.PI / 2.3;
     ring1.rotation.y = Math.PI / 6;
     centralGroup.add(ring1);
 
-    const ringGeo2 = new THREE.TorusGeometry(3.2, 0.015, 16, 120);
-    const ringMat2 = new THREE.MeshBasicMaterial({ color: 0xf59e0b });
-    const ring2 = new THREE.Mesh(ringGeo2, ringMat2);
+    const ring2 = new THREE.Mesh(
+      new THREE.TorusGeometry(3.15, 0.018, 16, 120),
+      new THREE.MeshBasicMaterial({ color: 0xf59e0b })
+    );
     ring2.rotation.x = Math.PI / 1.7;
     ring2.rotation.y = -Math.PI / 4;
     centralGroup.add(ring2);
 
-    // 6. Floating 3D Tech Tokens
-    const tokenMaterials = [
-      new THREE.MeshStandardMaterial({ color: 0x61dafb, metalness: 0.8, roughness: 0.2 }),
-      new THREE.MeshStandardMaterial({ color: 0xff6b35, metalness: 0.7, roughness: 0.3 }),
-      new THREE.MeshStandardMaterial({ color: 0x47a248, metalness: 0.8, roughness: 0.2 }),
-      new THREE.MeshStandardMaterial({ color: 0xf7df1e, metalness: 0.6, roughness: 0.3 }),
-      new THREE.MeshStandardMaterial({ color: 0x8b5cf6, metalness: 0.8, roughness: 0.2 }),
-      new THREE.MeshStandardMaterial({ color: 0x38bdf8, metalness: 0.9, roughness: 0.1 }),
+    // 7. Bright, Emissive Floating 3D Tech Tokens
+    const tokenConfigs = [
+      { color: 0x61dafb, x: -2.25, y: 1.25, z: 0.6, speed: 0.9, rotSpeed: 0.022 },
+      { color: 0xff6b35, x: 2.25, y: 1.15, z: -0.3, speed: 0.7, rotSpeed: -0.018 },
+      { color: 0x4ade80, x: -1.95, y: -0.65, z: 0.85, speed: 1.1, rotSpeed: 0.025 },
+      { color: 0xfacc15, x: 2.1, y: -0.75, z: 0.5, speed: 0.8, rotSpeed: 0.02 },
+      { color: 0xa855f7, x: -1.15, y: 1.85, z: -0.6, speed: 0.95, rotSpeed: -0.022 },
+      { color: 0x38bdf8, x: 1.45, y: 1.9, z: -0.4, speed: 0.6, rotSpeed: 0.016 },
     ];
 
     const tokens: THREE.Mesh[] = [];
-    const tokenOffsets = [
-      { x: -2.3, y: 1.3, z: 0.5, speed: 0.8, rotSpeed: 0.02 },
-      { x: 2.3, y: 1.1, z: -0.4, speed: 0.6, rotSpeed: -0.015 },
-      { x: -2.0, y: -0.8, z: 0.8, speed: 1.1, rotSpeed: 0.025 },
-      { x: 2.1, y: -0.9, z: 0.4, speed: 0.7, rotSpeed: 0.018 },
-      { x: -1.1, y: 1.9, z: -0.8, speed: 0.9, rotSpeed: -0.02 },
-      { x: 1.5, y: 2.0, z: -0.5, speed: 0.5, rotSpeed: 0.015 },
-    ];
-
-    tokenOffsets.forEach((cfg, i) => {
-      const geo = i % 2 === 0 ? new THREE.OctahedronGeometry(0.22, 0) : new THREE.IcosahedronGeometry(0.2, 0);
-      const mesh = new THREE.Mesh(geo, tokenMaterials[i % tokenMaterials.length]);
+    tokenConfigs.forEach((cfg, i) => {
+      const geo =
+        i % 2 === 0
+          ? new THREE.OctahedronGeometry(0.24, 0)
+          : new THREE.IcosahedronGeometry(0.22, 0);
+      const mat = new THREE.MeshStandardMaterial({
+        color: cfg.color,
+        emissive: cfg.color,
+        emissiveIntensity: 0.35,
+        metalness: 0.6,
+        roughness: 0.2,
+      });
+      const mesh = new THREE.Mesh(geo, mat);
       mesh.position.set(cfg.x, cfg.y, cfg.z);
+
+      // Add crisp wireframe edges to each 3D token for extra depth
+      const wire = new THREE.LineSegments(
+        new THREE.EdgesGeometry(geo),
+        new THREE.LineBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.45 })
+      );
+      mesh.add(wire);
+
       centralGroup.add(mesh);
       tokens.push(mesh);
     });
 
-    // 7. Volcanic Ember Particles
+    // 8. Volcanic Ember Particles
     const particleCount = width < 640 ? 100 : 180;
     const particleGeo = new THREE.BufferGeometry();
     const positions = new Float32Array(particleCount * 3);
@@ -232,15 +298,15 @@ export default function HeroScene3D() {
     particleGeo.setAttribute("position", new THREE.BufferAttribute(positions, 3));
     const particleMat = new THREE.PointsMaterial({
       color: 0xff6b35,
-      size: 0.045,
+      size: 0.05,
       transparent: true,
-      opacity: 0.75,
+      opacity: 0.85,
       blending: THREE.AdditiveBlending,
     });
     const particleSystem = new THREE.Points(particleGeo, particleMat);
     scene.add(particleSystem);
 
-    // 8. Mouse & Touch parallax interaction
+    // 9. Mouse & Touch parallax interaction
     let mouseX = 0;
     let mouseY = 0;
     let targetX = 0;
@@ -268,35 +334,31 @@ export default function HeroScene3D() {
     window.addEventListener("mousemove", handleMouseMove, { passive: true });
     container.addEventListener("touchmove", handleTouchMove, { passive: true });
 
-    // 9. Animation Loop
+    // 10. Animation Loop
     let animationFrameId: number;
-    let clock = new THREE.Clock();
+    const startTime = performance.now();
 
     const animate = () => {
       animationFrameId = requestAnimationFrame(animate);
-      const elapsedTime = clock.getElapsedTime();
+      const elapsedTime = (performance.now() - startTime) * 0.001;
 
-      // Smooth camera / group parallax
       mouseX += (targetX - mouseX) * 0.05;
       mouseY += (targetY - mouseY) * 0.05;
 
-      centralGroup.rotation.y = 0.2 * Math.sin(elapsedTime * 0.4) + mouseX * 0.4;
+      centralGroup.rotation.y = 0.22 * Math.sin(elapsedTime * 0.45) + mouseX * 0.45;
       centralGroup.rotation.x = 0.1 * Math.cos(elapsedTime * 0.5) - mouseY * 0.3;
-      centralGroup.position.y = Math.sin(elapsedTime * 0.8) * 0.08;
+      centralGroup.position.y = Math.sin(elapsedTime * 0.85) * 0.09;
 
-      // Orbiting rings
       ring1.rotation.z = elapsedTime * 0.25;
       ring2.rotation.z = -elapsedTime * 0.2;
 
-      // Floating tech tokens
       tokens.forEach((token, idx) => {
-        const cfg = tokenOffsets[idx];
+        const cfg = tokenConfigs[idx];
         token.rotation.x += cfg.rotSpeed;
-        token.rotation.y += cfg.rotSpeed * 1.2;
-        token.position.y = cfg.y + Math.sin(elapsedTime * cfg.speed + idx) * 0.12;
+        token.rotation.y += cfg.rotSpeed * 1.25;
+        token.position.y = cfg.y + Math.sin(elapsedTime * cfg.speed + idx) * 0.14;
       });
 
-      // Embers rising
       const posAttr = particleGeo.attributes.position as THREE.BufferAttribute;
       const posArray = posAttr.array as Float32Array;
       for (let i = 0; i < particleCount; i++) {
@@ -312,13 +374,12 @@ export default function HeroScene3D() {
 
     animate();
 
-    // 10. Resize handler
     const handleResize = () => {
       if (!container) return;
       width = container.clientWidth;
       height = container.clientHeight;
       camera.aspect = width / height;
-      camera.position.z = width < 640 ? 6.8 : 5.4;
+      camera.position.z = width < 640 ? 6.8 : 5.3;
       camera.updateProjectionMatrix();
       renderer.setSize(width, height);
     };

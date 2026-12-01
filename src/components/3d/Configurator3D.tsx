@@ -130,11 +130,11 @@ export default function Configurator3D({
 
     // Animation Loop
     let frameId: number;
-    let clock = new THREE.Clock();
+    const startTime = performance.now();
 
     const animate = () => {
       frameId = requestAnimationFrame(animate);
-      const t = clock.getElapsedTime();
+      const t = (performance.now() - startTime) * 0.001;
 
       rootGroup.rotation.y = t * 0.4;
 
