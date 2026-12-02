@@ -7,7 +7,11 @@ import BackgroundCanvas3D from "@/components/3d/BackgroundCanvas3D";
 import WhatsAppButton from "@/components/shared/WhatsAppButton";
 import MaintenanceScreen from "@/components/shared/MaintenanceScreen";
 import AnalyticsTracker from "@/components/shared/AnalyticsTracker";
-import { getAchievementBySlug, getWebsiteSettings } from "@/lib/data-provider";
+import {
+  getAchievementBySlug,
+  getPublicTeamMembers,
+  getWebsiteSettings,
+} from "@/lib/data-provider";
 import {
   Trophy,
   Award,
@@ -25,9 +29,31 @@ interface AchievementDetailsPageProps {
   params: Promise<{ slug: string }>;
 }
 
-export default async function AchievementDetailsPage({ params }: AchievementDetailsPageProps) {
+export default async function AchievementDetailsPage({
+  params,
+}: AchievementDetailsPageProps) {
   const { slug } = await params;
-  const [item, settings] = await Promise.all([getAchievementBySlug(slug), getWebsiteSettings()]);
+  const [item, teamMembers, settings] = await Promise.all([
+    getAchievementBySlug(slug),
+    getPublicTeamMembers(),
+    getWebsiteSettings(),
+  ]);
+
+  const findMemberProfile = (nameOrId: string) => {
+    const norm = String(nameOrId || "")
+      .trim()
+      .toLowerCase();
+    return (teamMembers || []).find(
+      (tm: any) =>
+        tm._id === nameOrId ||
+        String(tm.name || "")
+          .trim()
+          .toLowerCase() === norm ||
+        String(tm.username || "")
+          .trim()
+          .toLowerCase() === norm,
+    );
+  };
 
   if (settings?.maintenanceMode?.enabled) {
     return (
@@ -79,7 +105,8 @@ export default async function AchievementDetailsPage({ params }: AchievementDeta
           </h1>
 
           <div className="text-sm text-slate-400">
-            Organized by: <strong className="text-white">{item.organizer}</strong>
+            Organized by:{" "}
+            <strong className="text-white">{item.organizer}</strong>
           </div>
 
           {item.prizeAmount && (
@@ -96,7 +123,9 @@ export default async function AchievementDetailsPage({ params }: AchievementDeta
               <Award className="w-5 h-5 text-[#FF6B35]" />
               Achievement Summary
             </h2>
-            <p className="text-sm text-slate-300 leading-relaxed">{item.description}</p>
+            <p className="text-sm text-slate-300 leading-relaxed">
+              {item.description}
+            </p>
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-6 pt-4 border-t border-white/10">
@@ -104,31 +133,114 @@ export default async function AchievementDetailsPage({ params }: AchievementDeta
               <h3 className="text-xs font-bold uppercase tracking-wider text-slate-400">
                 The Hackathon Problem Statement
               </h3>
-              <p className="text-xs text-slate-300 leading-relaxed">{item.problemStatement}</p>
+              <p className="text-xs text-slate-300 leading-relaxed">
+                {item.problemStatement}
+              </p>
             </div>
 
             <div className="space-y-2">
               <h3 className="text-xs font-bold uppercase tracking-wider text-[#FF6B35]">
                 Our Winning Solution
               </h3>
-              <p className="text-xs text-slate-300 leading-relaxed">{item.solutionSummary}</p>
+              <p className="text-xs text-slate-300 leading-relaxed">
+                {item.solutionSummary}
+              </p>
             </div>
           </div>
 
           {/* Team Members */}
-          <div className="pt-4 border-t border-white/10">
-            <h3 className="text-xs font-bold uppercase tracking-wider text-slate-400 mb-3">
-              Team Members
+          <div className="pt-4 border-t border-white/10 space-y-3">
+            <h3 className="text-xs font-bold uppercase tracking-wider text-slate-400">
+              Team Leader &amp; Members
             </h3>
-            <div className="flex flex-wrap gap-2">
-              {item.teamMembers?.map((m: string) => (
-                <span
-                  key={m}
-                  className="px-3 py-1.5 rounded-xl bg-white/5 border border-white/10 text-xs text-white font-medium"
-                >
-                  {m}
-                </span>
-              ))}
+            <div className="flex flex-wrap gap-2.5">
+              {(() => {
+                const rawNames: string[] = Array.from(
+                  new Set(
+                    [item.teamLeader, ...(item.teamMembers || [])].filter(
+                      Boolean,
+                    ),
+                  ),
+                );
+                const selectedIds: string[] = item.teamMemberIds || [];
+                const matchedProfiles = new Map<string, any>();
+
+                for (const id of selectedIds) {
+                  const prof = findMemberProfile(id);
+                  if (prof)
+                    matchedProfiles.set(prof._id, {
+                      ...prof,
+                      isLeader: prof.name === item.teamLeader,
+                    });
+                }
+                for (const nm of rawNames) {
+                  const prof = findMemberProfile(nm);
+                  if (prof)
+                    matchedProfiles.set(prof._id, {
+                      ...prof,
+                      isLeader:
+                        nm === item.teamLeader || prof.name === item.teamLeader,
+                    });
+                }
+
+                const matchedNamesLower = new Set(
+                  Array.from(matchedProfiles.values()).map((p) =>
+                    String(p.name || "")
+                      .trim()
+                      .toLowerCase(),
+                  ),
+                );
+                const unmatchedNames = rawNames.filter(
+                  (n) => !matchedNamesLower.has(String(n).trim().toLowerCase()),
+                );
+
+                return (
+                  <>
+                    {Array.from(matchedProfiles.values()).map((prof: any) => (
+                      <Link
+                        key={prof._id}
+                        href={`/team/${prof.username || prof._id}`}
+                        className="group inline-flex items-center gap-2.5 px-3.5 py-2 rounded-2xl bg-white/5 hover:bg-[#FF6B35]/15 border border-white/10 hover:border-[#FF6B35]/50 transition"
+                      >
+                        <img
+                          src={prof.avatar || "/images/logo.png"}
+                          alt={prof.name}
+                          className="w-7 h-7 rounded-xl object-cover border border-white/15"
+                        />
+                        <div className="text-left">
+                          <div className="text-xs font-bold text-white group-hover:text-[#FF6B35] transition flex items-center gap-1.5">
+                            <span>{prof.name}</span>
+                            {prof.isLeader && (
+                              <span className="text-[10px] px-1.5 py-0.5 rounded bg-amber-500/15 text-amber-300 border border-amber-500/30">
+                                Leader
+                              </span>
+                            )}
+                          </div>
+                          {prof.designation && (
+                            <div className="text-[10px] text-slate-400">
+                              {prof.designation}
+                            </div>
+                          )}
+                        </div>
+                        <ArrowRight className="w-3.5 h-3.5 text-slate-500 group-hover:text-[#FF6B35] transition" />
+                      </Link>
+                    ))}
+                    {unmatchedNames.map((m: string) => (
+                      <span
+                        key={m}
+                        className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-2xl bg-white/5 border border-white/10 text-xs text-white font-medium"
+                      >
+                        {m}
+                        {m === item.teamLeader && (
+                          <span className="text-[10px] px-1.5 py-0.5 rounded bg-amber-500/15 text-amber-300">
+                            Leader
+                          </span>
+                        )}
+                      </span>
+                    ))}
+                  </>
+                );
+              })()}
             </div>
           </div>
 
@@ -149,102 +261,109 @@ export default async function AchievementDetailsPage({ params }: AchievementDeta
             </div>
           </div>
 
-            {/* Official Verification Link */}
-            {item.proofUrl && (
-              <div className="pt-4 border-t border-white/10 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-                <div className="flex items-center gap-2 text-xs text-emerald-400">
-                  <ShieldCheck className="w-4 h-4 shrink-0" />
-                  <span>Verified Competition Credential</span>
-                </div>
-                <a
-                  href={item.proofUrl}
-                  target="_blank"
-                  rel="noreferrer"
-                  className="inline-flex items-center gap-1.5 text-xs font-bold text-white hover:text-[#FF6B35] transition-colors"
-                >
-                  <span>Official Proof Link</span>
-                  <ExternalLink className="w-3.5 h-3.5" />
-                </a>
+          {/* Official Verification Link */}
+          {item.proofUrl && (
+            <div className="pt-4 border-t border-white/10 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+              <div className="flex items-center gap-2 text-xs text-emerald-400">
+                <ShieldCheck className="w-4 h-4 shrink-0" />
+                <span>Verified Competition Credential</span>
               </div>
-            )}
-          </div>
+              <a
+                href={item.proofUrl}
+                target="_blank"
+                rel="noreferrer"
+                className="inline-flex items-center gap-1.5 text-xs font-bold text-white hover:text-[#FF6B35] transition-colors"
+              >
+                <span>Official Proof Link</span>
+                <ExternalLink className="w-3.5 h-3.5" />
+              </a>
+            </div>
+          )}
+        </div>
 
-          {/* Certificates Section (Multiple) */}
-          {(() => {
-            const certImages = Array.from(
-              new Set(
-                [
-                  item.certificateImage,
-                  ...(Array.isArray(item.certificates) ? item.certificates : []),
-                ].filter(Boolean)
-              )
-            ) as string[];
-            if (certImages.length === 0) return null;
-            return (
-              <div className="p-6 sm:p-8 rounded-3xl bg-[#0E1015]/90 border border-white/10 space-y-4 shadow-xl">
-                <h2 className="text-lg sm:text-xl font-bold text-white flex items-center gap-2">
-                  <Award className="w-5 h-5 text-[#FF6B35]" />
-                  Certificates ({certImages.length})
-                </h2>
-                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-                  {certImages.map((src, idx) => (
-                    <a
-                      key={idx}
-                      href={src}
-                      target="_blank"
-                      rel="noreferrer"
-                      className="group relative aspect-video rounded-2xl overflow-hidden bg-slate-900 border border-white/10 hover:border-[#FF6B35]/60 transition-all"
-                    >
-                      <img
-                        src={src}
-                        alt={`${item.title} - Certificate ${idx + 1}`}
-                        className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
-                      />
-                    </a>
-                  ))}
-                </div>
+        {/* Certificates Section (Multiple) */}
+        {(() => {
+          const certImages = Array.from(
+            new Set(
+              [
+                item.certificateImage,
+                ...(Array.isArray(item.certificates) ? item.certificates : []),
+              ].filter(Boolean),
+            ),
+          ) as string[];
+          if (certImages.length === 0) return null;
+          return (
+            <div className="p-6 sm:p-8 rounded-3xl bg-[#0E1015]/90 border border-white/10 space-y-4 shadow-xl">
+              <h2 className="text-lg sm:text-xl font-bold text-white flex items-center gap-2">
+                <Award className="w-5 h-5 text-[#FF6B35]" />
+                Certificates ({certImages.length})
+              </h2>
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+                {certImages.map((src, idx) => (
+                  <a
+                    key={idx}
+                    href={src}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="group relative aspect-video rounded-2xl overflow-hidden bg-slate-900 border border-white/10 hover:border-[#FF6B35]/60 transition-all"
+                  >
+                    <img
+                      src={src}
+                      alt={`${item.title} - Certificate ${idx + 1}`}
+                      className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
+                    />
+                  </a>
+                ))}
               </div>
-            );
-          })()}
+            </div>
+          );
+        })()}
 
-          {/* Event Winning Images Section (Multiple) */}
-          {(() => {
-            const eventImages = Array.from(
-              new Set((Array.isArray(item.eventPhotos) ? item.eventPhotos : []).filter(Boolean))
-            ) as string[];
-            if (eventImages.length === 0) return null;
-            return (
-              <div className="p-6 sm:p-8 rounded-3xl bg-[#0E1015]/90 border border-white/10 space-y-4 shadow-xl">
-                <h2 className="text-lg sm:text-xl font-bold text-white flex items-center gap-2">
-                  <Trophy className="w-5 h-5 text-[#FF6B35]" />
-                  Event Winning Photos ({eventImages.length})
-                </h2>
-                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-                  {eventImages.map((src, idx) => (
-                    <a
-                      key={idx}
-                      href={src}
-                      target="_blank"
-                      rel="noreferrer"
-                      className="group relative aspect-video rounded-2xl overflow-hidden bg-slate-900 border border-white/10 hover:border-[#FF6B35]/60 transition-all"
-                    >
-                      <img
-                        src={src}
-                        alt={`${item.title} - Event Photo ${idx + 1}`}
-                        className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
-                      />
-                    </a>
-                  ))}
-                </div>
+        {/* Event Winning Images Section (Multiple) */}
+        {(() => {
+          const eventImages = Array.from(
+            new Set(
+              (Array.isArray(item.eventPhotos) ? item.eventPhotos : []).filter(
+                Boolean,
+              ),
+            ),
+          ) as string[];
+          if (eventImages.length === 0) return null;
+          return (
+            <div className="p-6 sm:p-8 rounded-3xl bg-[#0E1015]/90 border border-white/10 space-y-4 shadow-xl">
+              <h2 className="text-lg sm:text-xl font-bold text-white flex items-center gap-2">
+                <Trophy className="w-5 h-5 text-[#FF6B35]" />
+                Event Winning Photos ({eventImages.length})
+              </h2>
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+                {eventImages.map((src, idx) => (
+                  <a
+                    key={idx}
+                    href={src}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="group relative aspect-video rounded-2xl overflow-hidden bg-slate-900 border border-white/10 hover:border-[#FF6B35]/60 transition-all"
+                  >
+                    <img
+                      src={src}
+                      alt={`${item.title} - Event Photo ${idx + 1}`}
+                      className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
+                    />
+                  </a>
+                ))}
               </div>
-            );
-          })()}
+            </div>
+          );
+        })()}
 
         {/* CTA */}
         <div className="p-6 sm:p-10 rounded-3xl bg-gradient-to-r from-[#180C07] via-[#12151E] to-[#08090D] border border-[#FF6B35]/40 text-center space-y-4 shadow-xl">
-          <h2 className="text-xl sm:text-2xl font-black text-white">Work With Award-Winning Engineers</h2>
+          <h2 className="text-xl sm:text-2xl font-black text-white">
+            Work With Award-Winning Engineers
+          </h2>
           <p className="text-xs sm:text-sm text-slate-300 max-w-md mx-auto">
-            Harness the same innovation and speed that wins national hackathons for your business.
+            Harness the same innovation and speed that wins national hackathons
+            for your business.
           </p>
           <Link
             href="/build-your-project"

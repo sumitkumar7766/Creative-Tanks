@@ -32,6 +32,7 @@ export interface IAchievement extends Document {
   technologies: string[];
   teamLeader: string;
   teamMembers: string[];
+  teamMemberIds: string[];
   memberId?: string;
   hackathonId?: string;
   certificateImage: string;
@@ -94,6 +95,7 @@ const AchievementSchema = new Schema<IAchievement>(
     technologies: [{ type: String }],
     teamLeader: { type: String, required: true },
     teamMembers: [{ type: String }],
+    teamMemberIds: [{ type: String, index: true }],
     memberId: { type: String, index: true },
     hackathonId: { type: String, index: true },
     certificateImage: { type: String, default: "" },
@@ -121,6 +123,10 @@ const AchievementSchema = new Schema<IAchievement>(
   },
   { timestamps: true }
 );
+
+if (mongoose.models.Achievement && !mongoose.models.Achievement.schema.path("teamMemberIds")) {
+  delete mongoose.models.Achievement;
+}
 
 export const Achievement: Model<IAchievement> =
   mongoose.models.Achievement || mongoose.model<IAchievement>("Achievement", AchievementSchema);

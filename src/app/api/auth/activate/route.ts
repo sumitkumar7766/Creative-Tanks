@@ -4,6 +4,7 @@ import { verifyInvitationToken } from "@/lib/invitations";
 import { hashPassword } from "@/lib/auth";
 import { Client } from "@/models/Client";
 import { TeamMember } from "@/models/TeamMember";
+import { sendPortalNotification } from "@/lib/project-progress";
 import { checkRateLimit, getClientIp } from "@/lib/rate-limit";
 
 export async function GET(req: NextRequest) {
@@ -89,6 +90,16 @@ export async function POST(req: NextRequest) {
 
     inv.usedAt = now;
     await inv.save();
+
+    await sendPortalNotification({
+      recipientType: "admin",
+      type: "system",
+      title: `${inv.userType === "client" ? "Client" : "Team Member"} Account Activated`,
+      message: `${inv.email} has activated their ${inv.userType === "client" ? "Client Portal" : "Team Workspace"} account.`,
+      link: inv.userType === "client" ? `/admin/clients/${inv.targetId}` : "/admin/team",
+      entityType: inv.userType,
+      entityId: inv.targetId,
+    });
 
     return NextResponse.json({
       success: true,

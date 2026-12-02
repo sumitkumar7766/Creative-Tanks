@@ -42,6 +42,8 @@ export default async function ProtectedTeamLayout({
         { label: "Dashboard", href: "/team/dashboard", icon: "dashboard" },
         { label: "My Tasks", href: "/team/tasks", icon: "tasks" },
         { label: "My Projects", href: "/team/projects", icon: "projects" },
+        { label: "My Events", href: "/team/events", icon: "events" },
+        { label: "Event Archive", href: "/team/events/archive", icon: "archive" },
         { label: "Hackathons", href: "/team/hackathons", icon: "hackathons" },
         { label: "Achievements & Cards", href: "/team/achievements", icon: "achievements" },
         { label: "Calendar", href: "/team/calendar", icon: "calendar" },

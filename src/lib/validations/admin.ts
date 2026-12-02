@@ -84,6 +84,7 @@ export const achievementSchema = z.object({
   technologies: z.array(z.string()).default([]),
   teamLeader: z.string().min(2, "Team leader is required"),
   teamMembers: z.array(z.string()).default([]),
+  teamMemberIds: z.array(z.string()).default([]),
   certificateImage: z.string().optional().default(""),
   certificates: z.array(z.string()).default([]),
   eventPhotos: z.array(z.string()).default([]),

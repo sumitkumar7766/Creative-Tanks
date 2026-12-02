@@ -38,6 +38,8 @@ import {
   CheckSquare,
   Calendar as CalendarIcon,
   Star,
+  CalendarRange,
+  Archive,
 } from "lucide-react";
 
 export interface AdminUserProp {
@@ -201,6 +203,8 @@ function AdminShellInner({
       group: "Portfolio",
       items: [
         { label: "Projects", href: "/admin/projects", icon: FolderGit2, section: "projects" as const },
+        { label: "Events & Competitions", href: "/admin/events", icon: CalendarRange, section: "events" as const },
+        { label: "Event Archive", href: "/admin/events/archive", icon: Archive, section: "events" as const },
         { label: "Tasks & Workload", href: "/admin/tasks", icon: CheckSquare, section: "tasks" as const },
         { label: "Hackathons", href: "/admin/hackathons", icon: Trophy, section: "hackathons" as const },
         { label: "Achievements", href: "/admin/achievements", icon: Trophy, section: "achievements" as const },
@@ -260,6 +264,7 @@ function AdminShellInner({
   }));
 
   const quickCreateLinks = [
+    { label: "New Event", href: "/admin/events?new=1", icon: CalendarRange },
     { label: "New Project", href: "/admin/projects/create", icon: FolderGit2 },
     { label: "New Achievement", href: "/admin/achievements/create", icon: Trophy },
     { label: "New Service", href: "/admin/services/create", icon: Server },

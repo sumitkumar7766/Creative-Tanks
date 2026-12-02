@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import {
@@ -17,12 +17,14 @@ import {
   Menu,
   X,
   ExternalLink,
+  CalendarRange,
+  Archive,
 } from "lucide-react";
 
 interface NavItem {
   label: string;
   href: string;
-  icon: "dashboard" | "projects" | "tasks" | "hackathons" | "achievements" | "portfolio" | "calendar" | "profile" | "notifications";
+  icon: "dashboard" | "projects" | "tasks" | "events" | "archive" | "hackathons" | "achievements" | "portfolio" | "calendar" | "profile" | "notifications";
   badge?: number;
 }
 
@@ -30,6 +32,8 @@ const ICONS = {
   dashboard: LayoutDashboard,
   projects: FolderKanban,
   tasks: CheckSquare,
+  events: CalendarRange,
+  archive: Archive,
   hackathons: Trophy,
   achievements: Award,
   portfolio: Briefcase,
@@ -58,6 +62,43 @@ export default function PortalShell({
   const pathname = usePathname();
   const router = useRouter();
   const [mobileOpen, setMobileOpen] = useState(false);
+  const [notifOpen, setNotifOpen] = useState(false);
+  const [notifList, setNotifList] = useState<any[]>([]);
+
+  const notifNav = navItems.find((n) => n.icon === "notifications");
+  const initialUnread = notifNav?.badge || 0;
+  const [unreadCount, setUnreadCount] = useState(initialUnread);
+  const notifEndpoint = logoutEndpoint.includes("/client/")
+    ? "/api/client/notifications"
+    : "/api/team/notifications";
+
+  useEffect(() => {
+    setUnreadCount(initialUnread);
+  }, [initialUnread]);
+
+  const toggleNotifBox = async () => {
+    const next = !notifOpen;
+    setNotifOpen(next);
+    if (next) {
+      try {
+        const res = await fetch(notifEndpoint);
+        const json = await res.json();
+        if (json.success) {
+          const items = json.data || [];
+          setNotifList(items);
+          setUnreadCount(items.filter((n: any) => !n.isRead).length);
+        }
+      } catch {
+        // non-fatal
+      }
+    }
+  };
+
+  const markAllRead = async () => {
+    await fetch(notifEndpoint, { method: "PATCH", body: JSON.stringify({}) });
+    setNotifList((prev) => prev.map((n) => ({ ...n, isRead: true })));
+    setUnreadCount(0);
+  };
 
   const handleLogout = async () => {
     await fetch(logoutEndpoint, { method: "POST" });
@@ -173,7 +214,68 @@ export default function PortalShell({
               Creative Tanks Agency OS
             </span>
           </div>
-          <div className="flex items-center gap-3 text-xs">
+          <div className="flex items-center gap-3 text-xs relative">
+            <button
+              type="button"
+              onClick={toggleNotifBox}
+              className="relative p-2 rounded-xl bg-[#121720] border border-[#242C38] hover:border-[#FF6B2C]/60 text-[#8B96A5] hover:text-white transition-colors"
+              aria-label="Notifications"
+            >
+              <Bell className="w-4 h-4" />
+              {unreadCount > 0 && (
+                <span className="absolute -top-1 -right-1 min-w-[16px] h-4 px-1 rounded-full bg-[#FF6B2C] text-white text-[10px] font-bold flex items-center justify-center">
+                  {unreadCount}
+                </span>
+              )}
+            </button>
+
+            {notifOpen && (
+              <div className="absolute right-0 top-12 w-80 rounded-2xl bg-[#121720] border border-[#242C38] shadow-2xl overflow-hidden z-50">
+                <div className="px-4 py-3 border-b border-[#242C38] flex items-center justify-between">
+                  <span className="text-xs font-bold text-white">Notifications</span>
+                  <button
+                    type="button"
+                    onClick={markAllRead}
+                    className="text-[11px] text-[#FF6B2C] hover:underline font-semibold"
+                  >
+                    Mark all read
+                  </button>
+                </div>
+                <div className="max-h-72 overflow-y-auto divide-y divide-[#242C38]">
+                  {notifList.length === 0 ? (
+                    <div className="p-6 text-center text-xs text-[#8B96A5]">
+                      No real notifications yet.
+                    </div>
+                  ) : (
+                    notifList.slice(0, 8).map((n) => (
+                      <Link
+                        key={n._id}
+                        href={n.link || notifNav?.href || "#"}
+                        onClick={() => setNotifOpen(false)}
+                        className={`block px-4 py-3 hover:bg-white/[0.03] ${
+                          n.isRead ? "opacity-70" : "bg-[#FF6B2C]/5"
+                        }`}
+                      >
+                        <div className="text-xs font-bold text-white">{n.title}</div>
+                        <div className="text-[11px] text-[#8B96A5] line-clamp-2 mt-0.5">
+                          {n.message}
+                        </div>
+                      </Link>
+                    ))
+                  )}
+                </div>
+                {notifNav && (
+                  <Link
+                    href={notifNav.href}
+                    onClick={() => setNotifOpen(false)}
+                    className="block px-4 py-2.5 text-center text-[11px] font-bold text-[#FF6B2C] bg-[#0D1016] border-t border-[#242C38]"
+                  >
+                    Open Notification Center →
+                  </Link>
+                )}
+              </div>
+            )}
+
             <span className="text-[#8B96A5] hidden sm:inline">{userName}</span>
             <span className="px-2.5 py-1 rounded-full bg-[#FF6B2C]/15 border border-[#FF6B2C]/30 text-[#FF6B2C] text-[10px] font-bold">
               {portalBadge}

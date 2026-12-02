@@ -4,8 +4,24 @@ import React, { useState } from "react";
 import Link from "next/link";
 import { Trophy, ArrowRight, Calendar, Users } from "lucide-react";
 
-export default function AchievementsCatalogClient({ achievements }: { achievements: any[] }) {
+export default function AchievementsCatalogClient({
+  achievements,
+  teamMembers = [],
+}: {
+  achievements: any[];
+  teamMembers?: any[];
+}) {
   const [filter, setFilter] = useState("all");
+
+  const findMemberProfile = (nameOrId: string) => {
+    const norm = String(nameOrId || "").trim().toLowerCase();
+    return teamMembers.find(
+      (tm) =>
+        tm._id === nameOrId ||
+        String(tm.name || "").trim().toLowerCase() === norm ||
+        String(tm.username || "").trim().toLowerCase() === norm
+    );
+  };
 
   const categories = [
     { id: "all", label: "All Recognitions" },
@@ -61,7 +77,8 @@ export default function AchievementsCatalogClient({ achievements }: { achievemen
                   {ach.title}
                 </h2>
                 <div className="text-xs font-semibold text-slate-400 mt-1">
-                  Organized by: <span className="text-slate-200">{ach.organizer}</span>
+                  Organized by:{" "}
+                  <span className="text-slate-200">{ach.organizer}</span>
                 </div>
               </div>
 
@@ -85,12 +102,53 @@ export default function AchievementsCatalogClient({ achievements }: { achievemen
                   </span>
                 ))}
               </div>
+              <div className="flex flex-wrap items-center gap-1.5">
+                {(ach.teamMembers || []).slice(0, 4).map((mName: string) => {
+                  const prof = findMemberProfile(mName);
+                  return prof ? (
+                    <Link
+                      key={mName}
+                      href={`/team/${prof.username || prof._id}`}
+                      className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-white/5 hover:bg-[#FF6B35]/15 border border-white/10 hover:border-[#FF6B35]/50 text-[11px] text-slate-200 hover:text-white transition"
+                    >
+                      <img
+                        src={prof.avatar || "/images/logo.png"}
+                        alt={prof.name}
+                        className="w-4 h-4 rounded-full object-cover"
+                      />
+                      <span>{prof.name}</span>
+                    </Link>
+                  ) : (
+                    <span
+                      key={mName}
+                      className="px-2.5 py-1 rounded-full bg-white/5 border border-white/10 text-[11px] text-slate-300"
+                    >
+                      {mName}
+                    </span>
+                  );
+                })}
+              </div>
             </div>
 
             <div className="pt-4 border-t border-white/10 flex items-center justify-between">
               <div className="flex items-center gap-2 text-xs text-slate-400">
                 <Users className="w-3.5 h-3.5 text-slate-500" />
-                <span>Leader: {ach.teamLeader}</span>
+                {(() => {
+                  const leaderProf = findMemberProfile(ach.teamLeader);
+                  return leaderProf ? (
+                    <span>
+                      Leader:{" "}
+                      <Link
+                        href={`/team/${leaderProf.username || leaderProf._id}`}
+                        className="text-white hover:text-[#FF6B35] underline underline-offset-2 font-semibold"
+                      >
+                        {ach.teamLeader}
+                      </Link>
+                    </span>
+                  ) : (
+                    <span>Leader: {ach.teamLeader}</span>
+                  );
+                })()}
               </div>
 
               <Link

@@ -71,6 +71,7 @@ export function canAccessSection(
     | "analytics"
     | "projects"
     | "tasks"
+    | "events"
     | "achievements"
     | "hackathons"
     | "services"
@@ -109,6 +110,7 @@ export function canAccessSection(
       return ["admin"].includes(role);
     case "projects":
     case "tasks":
+    case "events":
     case "calendar":
       return ["admin", "project_manager", "content_manager"].includes(role);
     case "reviews":

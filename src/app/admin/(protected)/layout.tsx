@@ -26,7 +26,10 @@ export default async function ProtectedAdminLayout({
     if (db && isDbConnected()) {
       [pendingEnquiriesCount, unreadNotificationsCount] = await Promise.all([
         Enquiry.countDocuments({ status: "new", archived: { $ne: true } }),
-        Notification.countDocuments({ isRead: false }),
+        Notification.countDocuments({
+          $or: [{ recipientType: "admin" }, { recipientType: { $exists: false } }],
+          isRead: false,
+        }),
       ]);
     }
   } catch {

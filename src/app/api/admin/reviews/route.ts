@@ -3,6 +3,7 @@ import { revalidatePath, revalidateTag } from "next/cache";
 import { requireAdminApi } from "@/lib/auth";
 import { connectToDatabase, isDbConnected } from "@/lib/mongodb";
 import { Testimonial } from "@/models/Testimonial";
+import { sendPortalNotification } from "@/lib/project-progress";
 import { logActivity } from "@/lib/activity";
 import { sanitizeInput, getClientIp } from "@/lib/rate-limit";
 
@@ -106,6 +107,19 @@ export async function PATCH(req: NextRequest) {
     await doc.save();
     revalidateTag("public-data", "max");
     revalidatePath("/", "layout");
+
+    if (doc.clientId && ["approve", "publish", "reject", "request_revision"].includes(action)) {
+      await sendPortalNotification({
+        recipientType: "client",
+        recipientId: doc.clientId,
+        type: "review_requested",
+        title: `Project Review ${action === "publish" ? "Published" : action}`,
+        message: `Your review for ${doc.projectReference || "your project"} has been updated (${action}).`,
+        link: doc.projectId ? `/client/projects/${doc.projectId}` : "/client/dashboard",
+        entityType: "review",
+        entityId: doc._id.toString(),
+      });
+    }
 
     await logActivity({
       user: auth.user,

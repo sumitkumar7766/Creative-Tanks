@@ -9,6 +9,7 @@ import { ComparisonFeature } from "../models/ComparisonFeature";
 import { Enquiry } from "../models/Enquiry";
 import { Testimonial } from "../models/Testimonial";
 import { TeamMember } from "../models/TeamMember";
+import { sanitizeTeamMemberForPublic } from "./team-profile";
 import { WebsiteSettings } from "../models/WebsiteSettings";
 import { PricingRule } from "../models/PricingRule";
 import {
@@ -235,8 +236,13 @@ export const getPublicTeamMembers = unstable_cache(
       await ensureDatabaseBootstrapped();
       const db = await connectToDatabase();
       if (db && isDbConnected()) {
-        const items = await TeamMember.find({ isVisible: true }).sort({ order: 1 }).lean();
-        return JSON.parse(JSON.stringify(items));
+        const items = await TeamMember.find({ isVisible: true, profileApproved: true })
+          .select("-passwordHash -email -phone")
+          .sort({ order: 1 })
+          .lean();
+        return JSON.parse(
+          JSON.stringify(items.map((m) => sanitizeTeamMemberForPublic(m)).filter(Boolean))
+        );
       }
     } catch (err) {
       console.warn("MongoDB read failed:", err);

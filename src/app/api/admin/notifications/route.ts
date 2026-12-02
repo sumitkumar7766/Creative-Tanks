@@ -16,11 +16,14 @@ export async function GET(req: NextRequest) {
 
     const { searchParams } = new URL(req.url);
     const onlyUnread = searchParams.get("unread") === "true";
-    const filter = onlyUnread ? { isRead: false } : {};
+    const adminScope = {
+      $or: [{ recipientType: "admin" as const }, { recipientType: { $exists: false } }],
+    };
+    const filter: Record<string, any> = onlyUnread ? { ...adminScope, isRead: false } : adminScope;
 
     const [items, unreadCount] = await Promise.all([
       Notification.find(filter).sort({ createdAt: -1 }).limit(50).lean(),
-      Notification.countDocuments({ isRead: false }),
+      Notification.countDocuments({ ...adminScope, isRead: false }),
     ]);
 
     return NextResponse.json({ success: true, data: items, unreadCount });
@@ -41,7 +44,10 @@ export async function PATCH(req: NextRequest) {
 
     const body = await req.json();
     if (body.markAllRead) {
-      await Notification.updateMany({ isRead: false }, { isRead: true });
+      await Notification.updateMany(
+        { $or: [{ recipientType: "admin" }, { recipientType: { $exists: false } }], isRead: false },
+        { isRead: true }
+      );
       return NextResponse.json({ success: true, message: "All notifications marked as read" });
     }
 

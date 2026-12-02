@@ -4,7 +4,7 @@ import React, { useState, useEffect, useCallback } from "react";
 import { useToast } from "@/components/admin/ToastContext";
 import ConfirmModal from "@/components/admin/ConfirmModal";
 import MediaPickerModal from "@/components/admin/MediaPickerModal";
-import { Plus, Trash2, Edit, Image as ImageIcon, X, Eye, EyeOff } from "lucide-react";
+import { Plus, Trash2, Edit, Image as ImageIcon, X, Eye, EyeOff, ShieldCheck, CheckCircle2, XCircle, Clock } from "lucide-react";
 
 export default function AdminTeamPage() {
   const { showToast } = useToast();
@@ -14,6 +14,10 @@ export default function AdminTeamPage() {
   const [editing, setEditing] = useState<any>(null);
   const [mediaOpen, setMediaOpen] = useState(false);
   const [deleteTarget, setDeleteTarget] = useState<any>(null);
+  const [reviewTarget, setReviewTarget] = useState<any>(null);
+  const [reviewNote, setReviewNote] = useState("");
+  const [reviewSubmitting, setReviewSubmitting] = useState(false);
+  const [filterTab, setFilterTab] = useState<"all" | "pending" | "approved">("all");
 
   const [form, setForm] = useState({
     name: "",
@@ -138,13 +142,24 @@ export default function AdminTeamPage() {
   const inputCls =
     "w-full px-3 py-2 rounded-xl bg-[#08090D] border border-[#242C38] text-xs text-[#F5F7FA] focus:border-[#FF6B2C] focus:outline-none";
 
+  const isPendingReview = (m: any) =>
+    m.profileReviewStatus === "pending" || (!m.profileReviewStatus && m.profileApproved === false);
+  const pendingReviews = team.filter(isPendingReview);
+  const approvedCount = team.filter((m) => m.profileReviewStatus === "approved").length;
+  const filteredTeam =
+    filterTab === "pending"
+      ? pendingReviews
+      : filterTab === "approved"
+      ? team.filter((m) => m.profileReviewStatus === "approved")
+      : team;
+
   return (
     <div className="space-y-5">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <h1 className="text-xl sm:text-2xl font-black text-[#F5F7FA]">Team Management</h1>
+          <h1 className="text-xl sm:text-2xl font-black text-[#F5F7FA]">Team Management &amp; Profile Reviews</h1>
           <p className="text-xs text-[#8B96A5]">
-            Manage team profiles displayed on the `/about` page without exposing private info.
+            Review member profile submissions and approve them for `/team` and `/team/[username]`.
           </p>
         </div>
         <button
@@ -156,13 +171,94 @@ export default function AdminTeamPage() {
         </button>
       </div>
 
+      {/* Pending Profile Review Requests Banner */}
+      {!loading && pendingReviews.length > 0 && (
+        <div className="rounded-2xl border border-amber-500/35 bg-amber-500/10 p-4 space-y-3">
+          <div className="flex items-center justify-between gap-2">
+            <div className="flex items-center gap-2 text-xs font-bold text-amber-300">
+              <Clock className="w-4 h-4" />
+              <span>
+                {pendingReviews.length} Team Profile Review{" "}
+                {pendingReviews.length === 1 ? "Request" : "Requests"} Waiting for Approval
+              </span>
+            </div>
+          </div>
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+            {pendingReviews.map((m) => (
+              <div
+                key={m._id}
+                className="flex items-center justify-between gap-3 rounded-xl bg-[#121720] border border-amber-500/25 p-3"
+              >
+                <div className="flex items-center gap-3 min-w-0">
+                  <img
+                    src={m.avatar || "/images/logo.png"}
+                    alt={m.name}
+                    className="w-10 h-10 rounded-xl object-cover border border-[#242C38] shrink-0"
+                  />
+                  <div className="min-w-0">
+                    <div className="text-xs font-bold text-[#F5F7FA] truncate">{m.name}</div>
+                    <div className="text-[11px] text-[#8B96A5] truncate">
+                      {m.designation} {m.profileCompletion ? `· ${m.profileCompletion}% complete` : ""}
+                    </div>
+                  </div>
+                </div>
+                <button
+                  onClick={() => {
+                    setReviewTarget(m);
+                    setReviewNote(m.profileReviewNote || "");
+                  }}
+                  className="shrink-0 px-3 py-1.5 rounded-lg bg-[#FF6B2C] hover:bg-[#FF9B45] text-white text-[11px] font-bold inline-flex items-center gap-1"
+                >
+                  <ShieldCheck className="w-3.5 h-3.5" />
+                  Review &amp; Approve
+                </button>
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
+
+      {/* Filter Tabs */}
+      <div className="flex flex-wrap gap-2">
+        <button
+          onClick={() => setFilterTab("all")}
+          className={`px-3 py-1.5 rounded-xl text-xs font-semibold border transition ${
+            filterTab === "all"
+              ? "bg-[#FF6B2C] text-white border-[#FF6B2C]"
+              : "bg-[#121720] text-[#8B96A5] border-[#242C38] hover:text-white"
+          }`}
+        >
+          All Members ({team.length})
+        </button>
+        <button
+          onClick={() => setFilterTab("pending")}
+          className={`px-3 py-1.5 rounded-xl text-xs font-semibold border transition ${
+            filterTab === "pending"
+              ? "bg-amber-500 text-black border-amber-500"
+              : "bg-[#121720] text-amber-300 border-amber-500/30 hover:bg-amber-500/10"
+          }`}
+        >
+          Pending Reviews ({pendingReviews.length})
+        </button>
+        <button
+          onClick={() => setFilterTab("approved")}
+          className={`px-3 py-1.5 rounded-xl text-xs font-semibold border transition ${
+            filterTab === "approved"
+              ? "bg-emerald-500 text-white border-emerald-500"
+              : "bg-[#121720] text-emerald-300 border-emerald-500/30 hover:bg-emerald-500/10"
+          }`}
+        >
+          Approved ({approvedCount})
+        </button>
+      </div>
+
       {loading ? (
         <div className="p-12 text-center text-xs text-[#8B96A5] rounded-2xl bg-[#121720] border border-[#242C38]">
           Loading team...
         </div>
       ) : (
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
-          {team.map((m) => (
+          {filteredTeam.map((m) => (
             <div
               key={m._id}
               className="p-5 rounded-2xl bg-[#121720] border border-[#242C38] space-y-4 flex flex-col justify-between"
@@ -175,9 +271,28 @@ export default function AdminTeamPage() {
                     className="w-14 h-14 rounded-2xl object-cover border border-[#242C38]"
                   />
                   <div className="min-w-0">
-                    <div className="text-sm font-bold text-[#F5F7FA] truncate">{m.name}</div>
+                    <div className="flex items-center gap-1.5 flex-wrap">
+                      <div className="text-sm font-bold text-[#F5F7FA] truncate">{m.name}</div>
+                      {m.profileReviewStatus === "approved" && (
+                        <span className="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded bg-emerald-500/15 text-emerald-300 text-[10px]">
+                          <CheckCircle2 className="w-2.5 h-2.5" /> Approved
+                        </span>
+                      )}
+                      {(m.profileReviewStatus === "pending" || (!m.profileReviewStatus && m.profileApproved === false)) && (
+                        <span className="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded bg-amber-500/15 text-amber-300 text-[10px]">
+                          <Clock className="w-2.5 h-2.5" /> Review
+                        </span>
+                      )}
+                      {m.profileReviewStatus === "rejected" && (
+                        <span className="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded bg-rose-500/15 text-rose-300 text-[10px]">
+                          <XCircle className="w-2.5 h-2.5" /> Rejected
+                        </span>
+                      )}
+                    </div>
                     <div className="text-xs text-[#FF6B2C] truncate">{m.designation}</div>
-                    <div className="text-[10px] font-mono text-[#8B96A5]">Order #{m.order}</div>
+                    <div className="text-[10px] font-mono text-[#8B96A5]">
+                      Order #{m.order} {m.profileCompletion ? `· ${m.profileCompletion}%` : ""}
+                    </div>
                   </div>
                 </div>
                 <p className="text-xs text-[#8B96A5] line-clamp-3">{m.bio}</p>
@@ -201,6 +316,17 @@ export default function AdminTeamPage() {
                   <span>{m.isVisible ? "Visible" : "Hidden"}</span>
                 </button>
                 <div className="flex gap-1.5 items-center">
+                  <button
+                    onClick={() => {
+                      setReviewTarget(m);
+                      setReviewNote(m.profileReviewNote || "");
+                    }}
+                    className="px-2 py-1 rounded-lg bg-sky-500/15 text-sky-300 hover:bg-sky-500/25 text-[10px] font-bold inline-flex items-center gap-1"
+                    title="Review & Approve Public Profile"
+                  >
+                    <ShieldCheck className="w-3 h-3" />
+                    Review Profile
+                  </button>
                   {m.email && (
                     <button
                       onClick={async () => {
@@ -369,6 +495,201 @@ export default function AdminTeamPage() {
         onConfirm={confirmDelete}
         onCancel={() => setDeleteTarget(null)}
       />
+
+      {reviewTarget && (
+        <div className="fixed inset-0 z-[96] flex items-center justify-center bg-black/80 backdrop-blur-sm p-4">
+          <div className="w-full max-w-3xl max-h-[88vh] overflow-y-auto rounded-2xl bg-[#121720] border border-[#242C38] p-6 space-y-5">
+            <div className="flex items-start justify-between gap-4 border-b border-[#242C38] pb-4">
+              <div>
+                <h2 className="text-lg font-bold text-[#F5F7FA]">
+                  Review Public Profile: {reviewTarget.name}
+                </h2>
+                <p className="text-xs text-[#8B96A5] mt-0.5">
+                  {reviewTarget.designation}
+                  {reviewTarget.username ? ` · /team/${reviewTarget.username}` : ""}
+                  {reviewTarget.location ? ` · ${reviewTarget.location}` : ""}
+                </p>
+              </div>
+              <button
+                onClick={() => setReviewTarget(null)}
+                className="p-1.5 rounded-lg hover:bg-white/5 text-[#8B96A5]"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+
+            <div className="space-y-4 text-xs text-[#E5E9F0]">
+              <div className="rounded-xl bg-[#0D1016] border border-[#242C38] p-4 space-y-2">
+                <div className="font-semibold text-[#FF6B2C] uppercase tracking-wider text-[10px]">
+                  Overview &amp; Bio
+                </div>
+                <p className="text-slate-300">{reviewTarget.bio || "No bio provided."}</p>
+                <div className="flex flex-wrap gap-3 text-[11px] text-[#8B96A5] pt-1">
+                  <span>Experience: {reviewTarget.experienceLevel || "—"}</span>
+                  <span>Availability: {reviewTarget.availabilityLabel || "—"}</span>
+                  <span>Specialization: {reviewTarget.specialization || "—"}</span>
+                </div>
+              </div>
+
+              {(reviewTarget.skillItems?.length > 0 || reviewTarget.skills?.length > 0) && (
+                <div className="rounded-xl bg-[#0D1016] border border-[#242C38] p-4 space-y-2">
+                  <div className="font-semibold text-[#FF6B2C] uppercase tracking-wider text-[10px]">
+                    Skills ({reviewTarget.skillItems?.length || reviewTarget.skills?.length || 0})
+                  </div>
+                  <div className="flex flex-wrap gap-1.5">
+                    {(reviewTarget.skillItems || []).map((s: any) => (
+                      <span
+                        key={s.id}
+                        className="px-2 py-0.5 rounded bg-white/5 border border-white/10 text-[11px]"
+                      >
+                        {s.name} ({s.proficiency}) [{s.visibility}]
+                      </span>
+                    ))}
+                  </div>
+                </div>
+              )}
+
+              {reviewTarget.education?.length > 0 && (
+                <div className="rounded-xl bg-[#0D1016] border border-[#242C38] p-4 space-y-2">
+                  <div className="font-semibold text-[#FF6B2C] uppercase tracking-wider text-[10px]">
+                    Education ({reviewTarget.education.length})
+                  </div>
+                  {reviewTarget.education.map((ed: any) => (
+                    <div key={ed.id} className="border-b border-white/5 pb-2 last:border-none last:pb-0">
+                      <div className="font-semibold text-white">
+                        {ed.degree} — {ed.institution}
+                      </div>
+                      <div className="text-[11px] text-[#8B96A5]">
+                        {ed.startYear}–{ed.graduationYear} · [{ed.visibility}]
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              )}
+
+              {reviewTarget.experience?.length > 0 && (
+                <div className="rounded-xl bg-[#0D1016] border border-[#242C38] p-4 space-y-2">
+                  <div className="font-semibold text-[#FF6B2C] uppercase tracking-wider text-[10px]">
+                    Experience ({reviewTarget.experience.length})
+                  </div>
+                  {reviewTarget.experience.map((ex: any) => (
+                    <div key={ex.id} className="border-b border-white/5 pb-2 last:border-none last:pb-0">
+                      <div className="font-semibold text-white">
+                        {ex.designation} @ {ex.company}
+                      </div>
+                      <div className="text-[11px] text-[#8B96A5]">
+                        {ex.employmentType} · {ex.duration} · [{ex.visibility}]
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              )}
+
+              {reviewTarget.profileProjects?.length > 0 && (
+                <div className="rounded-xl bg-[#0D1016] border border-[#242C38] p-4 space-y-2">
+                  <div className="font-semibold text-[#FF6B2C] uppercase tracking-wider text-[10px]">
+                    Portfolio Projects ({reviewTarget.profileProjects.length})
+                  </div>
+                  {reviewTarget.profileProjects.map((pr: any) => (
+                    <div key={pr.id} className="border-b border-white/5 pb-2 last:border-none last:pb-0">
+                      <div className="font-semibold text-white">
+                        {pr.name} {pr.assignedRole ? `(${pr.assignedRole})` : ""}
+                      </div>
+                      <div className="text-[11px] text-slate-300">{pr.description}</div>
+                      <div className="text-[10px] text-[#8B96A5] mt-0.5">Visibility: {pr.visibility}</div>
+                    </div>
+                  ))}
+                </div>
+              )}
+
+              {reviewTarget.profileAchievements?.length > 0 && (
+                <div className="rounded-xl bg-[#0D1016] border border-[#242C38] p-4 space-y-2">
+                  <div className="font-semibold text-[#FF6B2C] uppercase tracking-wider text-[10px]">
+                    Achievements ({reviewTarget.profileAchievements.length})
+                  </div>
+                  {reviewTarget.profileAchievements.map((ac: any) => (
+                    <div key={ac.id} className="border-b border-white/5 pb-2 last:border-none last:pb-0">
+                      <div className="font-semibold text-white">
+                        {ac.title} {ac.rank ? `— ${ac.rank}` : ""}
+                      </div>
+                      <div className="text-[11px] text-[#8B96A5]">
+                        {ac.eventName} · {ac.year} · [{ac.visibility}]
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              )}
+
+              <div>
+                <label className="block text-[11px] text-[#8B96A5] mb-1">
+                  Admin Review Note (sent to team member if rejected)
+                </label>
+                <input
+                  value={reviewNote}
+                  onChange={(e) => setReviewNote(e.target.value)}
+                  placeholder="Optional approval note or rejection reason..."
+                  className={inputCls}
+                />
+              </div>
+            </div>
+
+            <div className="flex flex-wrap justify-end gap-2 pt-3 border-t border-[#242C38]">
+              <button
+                type="button"
+                disabled={reviewSubmitting}
+                onClick={async () => {
+                  setReviewSubmitting(true);
+                  try {
+                    const res = await fetch(`/api/admin/team/${reviewTarget._id}/review`, {
+                      method: "POST",
+                      headers: { "Content-Type": "application/json" },
+                      body: JSON.stringify({ decision: "reject", note: reviewNote }),
+                    });
+                    const j = await res.json();
+                    if (!res.ok || !j.success) throw new Error(j.error || "Reject failed");
+                    showToast("Profile rejected and member notified.");
+                    setReviewTarget(null);
+                    loadTeam();
+                  } catch (err: any) {
+                    showToast(err.message || "Failed", "error");
+                  } finally {
+                    setReviewSubmitting(false);
+                  }
+                }}
+                className="px-4 py-2 rounded-xl bg-rose-500/15 border border-rose-500/30 text-rose-300 hover:bg-rose-500/25 text-xs font-bold disabled:opacity-50"
+              >
+                Reject with Reason
+              </button>
+              <button
+                type="button"
+                disabled={reviewSubmitting}
+                onClick={async () => {
+                  setReviewSubmitting(true);
+                  try {
+                    const res = await fetch(`/api/admin/team/${reviewTarget._id}/review`, {
+                      method: "POST",
+                      headers: { "Content-Type": "application/json" },
+                      body: JSON.stringify({ decision: "approve_all", note: reviewNote }),
+                    });
+                    const j = await res.json();
+                    if (!res.ok || !j.success) throw new Error(j.error || "Approval failed");
+                    showToast("Public profile approved & published!");
+                    setReviewTarget(null);
+                    loadTeam();
+                  } catch (err: any) {
+                    showToast(err.message || "Failed", "error");
+                  } finally {
+                    setReviewSubmitting(false);
+                  }
+                }}
+                className="px-4 py-2 rounded-xl bg-emerald-500 text-white hover:bg-emerald-600 text-xs font-bold disabled:opacity-50"
+              >
+                Approve &amp; Publish Public Profile
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

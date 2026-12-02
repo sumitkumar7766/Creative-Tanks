@@ -35,6 +35,17 @@ export async function PATCH(req: NextRequest, context: { params: Promise<{ id: s
     report.reviewedAt = new Date();
     await report.save();
 
+    await sendPortalNotification({
+      recipientType: "team",
+      recipientId: report.memberId,
+      type: "task_updated",
+      title: `Daily Report ${report.reviewStatus === "approved" ? "Approved" : "Revision Requested"}`,
+      message: report.reviewNote || `Admin updated your report on ${report.projectTitle || "project"}`,
+      link: `/team/projects/${report.projectId}`,
+      entityType: "daily_report",
+      entityId: report._id.toString(),
+    });
+
     if (report.reviewStatus === "approved" && report.clientVisible) {
       const project = await Project.findById(report.projectId).select("title clientId").lean();
       await recordProjectActivity({
