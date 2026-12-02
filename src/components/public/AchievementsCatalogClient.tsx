@@ -14,12 +14,18 @@ export default function AchievementsCatalogClient({
   const [filter, setFilter] = useState("all");
 
   const findMemberProfile = (nameOrId: string) => {
-    const norm = String(nameOrId || "").trim().toLowerCase();
+    const norm = String(nameOrId || "")
+      .trim()
+      .toLowerCase();
     return teamMembers.find(
       (tm) =>
         tm._id === nameOrId ||
-        String(tm.name || "").trim().toLowerCase() === norm ||
-        String(tm.username || "").trim().toLowerCase() === norm
+        String(tm.name || "")
+          .trim()
+          .toLowerCase() === norm ||
+        String(tm.username || "")
+          .trim()
+          .toLowerCase() === norm,
     );
   };
 
