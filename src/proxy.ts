@@ -35,6 +35,7 @@ export function proxy(request: NextRequest) {
       "/team/dashboard",
       "/team/tasks",
       "/team/projects",
+      "/team/events",
       "/team/hackathons",
       "/team/achievements",
       "/team/profile",

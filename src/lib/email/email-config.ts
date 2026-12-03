@@ -1,3 +1,5 @@
+import { getSiteUrl } from "@/lib/site-url";
+
 export interface EmailRuntimeConfig {
   provider: "resend";
   apiKeyConfigured: boolean;
@@ -17,11 +19,7 @@ export function getEmailConfig(): EmailRuntimeConfig {
   const from =
     process.env.EMAIL_FROM || "Creative Tanks <notifications@creativetanks.com>";
   const adminEmail = process.env.ADMIN_NOTIFICATION_EMAIL || "";
-  const siteUrl = (
-    process.env.NEXT_PUBLIC_SITE_URL ||
-    process.env.AUTH_URL ||
-    "http://localhost:3000"
-  ).replace(/\/+$/, "");
+  const siteUrl = getSiteUrl();
 
   const dailyLimit = Math.max(1, Number(process.env.EMAIL_DAILY_LIMIT || 90));
   const monthlyLimit = Math.max(1, Number(process.env.EMAIL_MONTHLY_LIMIT || 2800));

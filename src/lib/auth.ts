@@ -9,7 +9,18 @@ import { TeamMember } from "../models/TeamMember";
 import { AdminRoleSlug, hasPermission, Permission, ROLE_DEFAULT_PERMISSIONS } from "./permissions";
 
 const JWT_SECRET =
-  process.env.AUTH_SECRET || "creative_tanks_dev_secret_jwt_3847293847289347923847928347";
+  process.env.AUTH_SECRET ||
+  process.env.NEXTAUTH_SECRET ||
+  process.env.JWT_SECRET ||
+  "creative_tanks_dev_secret_jwt_3847293847289347923847928347";
+if (
+  process.env.NODE_ENV === "production" &&
+  !process.env.AUTH_SECRET &&
+  !process.env.NEXTAUTH_SECRET &&
+  !process.env.JWT_SECRET
+) {
+  console.warn("⚠️ AUTH_SECRET is not set in production environment.");
+}
 export const AUTH_COOKIE_NAME = "ct_admin_token";
 export const CLIENT_COOKIE_NAME = "ct_client_token";
 export const TEAM_COOKIE_NAME = "ct_team_token";

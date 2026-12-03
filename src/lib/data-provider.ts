@@ -26,28 +26,31 @@ import {
 
 const memoryEnquiries: any[] = [];
 
-export const getPublicProjects = unstable_cache(
+const _getPublicProjectsCached = unstable_cache(
   async (): Promise<any[]> => {
-    try {
-      await ensureDatabaseBootstrapped();
-      const db = await connectToDatabase();
-      if (db && isDbConnected()) {
-        const projects = await Project.find({
-          visibility: { $in: ["public", "partial"] },
-          publishStatus: "published",
-        })
-          .sort({ order: 1, createdAt: -1 })
-          .lean();
-        return JSON.parse(JSON.stringify(projects));
-      }
-    } catch (err) {
-      console.warn("MongoDB read failed:", err);
-    }
-    return [];
+    await ensureDatabaseBootstrapped();
+    const db = await connectToDatabase();
+    if (!db || !isDbConnected()) throw new Error("DB not connected");
+    const projects = await Project.find({
+      visibility: { $in: ["public", "partial"] },
+      publishStatus: "published",
+    })
+      .sort({ order: 1, createdAt: -1 })
+      .lean();
+    return JSON.parse(JSON.stringify(projects));
   },
   ["public-projects"],
   { revalidate: 30, tags: ["public-data"] }
 );
+
+export async function getPublicProjects(): Promise<any[]> {
+  try {
+    return await _getPublicProjectsCached();
+  } catch (err) {
+    console.warn("MongoDB read failed (getPublicProjects):", err);
+    return [];
+  }
+}
 
 export async function getProjectBySlug(slug: string): Promise<any | null> {
   try {
@@ -230,28 +233,31 @@ export const getPublicTestimonials = unstable_cache(
   { revalidate: 60, tags: ["public-data"] }
 );
 
-export const getPublicTeamMembers = unstable_cache(
+const _getPublicTeamMembersCached = unstable_cache(
   async (): Promise<any[]> => {
-    try {
-      await ensureDatabaseBootstrapped();
-      const db = await connectToDatabase();
-      if (db && isDbConnected()) {
-        const items = await TeamMember.find({ isVisible: true, profileApproved: { $ne: false } })
-          .select("-passwordHash -email -phone")
-          .sort({ order: 1 })
-          .lean();
-        return JSON.parse(
-          JSON.stringify(items.map((m) => sanitizeTeamMemberForPublic(m)).filter(Boolean))
-        );
-      }
-    } catch (err) {
-      console.warn("MongoDB read failed:", err);
-    }
-    return [];
+    await ensureDatabaseBootstrapped();
+    const db = await connectToDatabase();
+    if (!db || !isDbConnected()) throw new Error("DB not connected");
+    const items = await TeamMember.find({ isVisible: true, profileApproved: { $ne: false } })
+      .select("-passwordHash -email -phone")
+      .sort({ order: 1 })
+      .lean();
+    return JSON.parse(
+      JSON.stringify(items.map((m) => sanitizeTeamMemberForPublic(m)).filter(Boolean))
+    );
   },
   ["public-team-members"],
   { revalidate: 60, tags: ["public-data"] }
 );
+
+export async function getPublicTeamMembers(): Promise<any[]> {
+  try {
+    return await _getPublicTeamMembersCached();
+  } catch (err) {
+    console.warn("MongoDB read failed (getPublicTeamMembers):", err);
+    return [];
+  }
+}
 
 export async function saveEnquiryRecord(data: any): Promise<any> {
   try {

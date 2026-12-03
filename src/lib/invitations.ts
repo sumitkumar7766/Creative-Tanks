@@ -1,5 +1,6 @@
 import crypto from "node:crypto";
 import { AccountInvitation } from "../models/AccountInvitation";
+import { getSiteUrl } from "./site-url";
 
 export function hashInvitationToken(rawToken: string): string {
   return crypto.createHash("sha256").update(rawToken).digest("hex");
@@ -35,7 +36,7 @@ export async function issueAccountInvitation(params: {
     createdBy,
   });
 
-  const baseUrl = process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000";
+  const baseUrl = getSiteUrl();
   const path = userType === "client" ? "/client/activate" : "/team/activate";
   const activationUrl = `${baseUrl}${path}?token=${rawToken}`;
 

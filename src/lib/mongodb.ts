@@ -26,13 +26,16 @@ export async function connectToDatabase(): Promise<typeof mongoose | null> {
     cached.promise = null;
   }
 
-  if (!process.env.MONGODB_URI) {
+  const rawUri = (process.env.MONGODB_URI || "").trim().replace(/^["']|["']$/g, "");
+  const uri = rawUri || MONGODB_URI;
+
+  if (!rawUri) {
     console.error("❌ MONGODB_URI environment variable is not set.");
   }
 
   if (!cached?.promise) {
     const opts: mongoose.ConnectOptions = {
-      dbName: process.env.MONGODB_DB || "creative_tanks",
+      dbName: (process.env.MONGODB_DB || "creative_tanks").trim(),
       bufferCommands: false,
       serverSelectionTimeoutMS: 10000,
       connectTimeoutMS: 10000,
@@ -43,7 +46,7 @@ export async function connectToDatabase(): Promise<typeof mongoose | null> {
     };
 
     cached!.promise = mongoose
-      .connect(MONGODB_URI, opts)
+      .connect(uri, opts)
       .then((m) => {
         return m;
       })
