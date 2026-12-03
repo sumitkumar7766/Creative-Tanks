@@ -18,19 +18,27 @@ if (!cached) {
 }
 
 export async function connectToDatabase(): Promise<typeof mongoose | null> {
-  if (cached?.conn) {
+  if (cached?.conn && mongoose.connection.readyState === 1) {
     return cached.conn;
+  }
+  if (cached?.conn && mongoose.connection.readyState !== 1) {
+    cached.conn = null;
+    cached.promise = null;
+  }
+
+  if (!process.env.MONGODB_URI) {
+    console.error("❌ MONGODB_URI environment variable is not set.");
   }
 
   if (!cached?.promise) {
     const opts: mongoose.ConnectOptions = {
       dbName: process.env.MONGODB_DB || "creative_tanks",
       bufferCommands: false,
-      serverSelectionTimeoutMS: 5000,
-      connectTimeoutMS: 5000,
+      serverSelectionTimeoutMS: 10000,
+      connectTimeoutMS: 10000,
       socketTimeoutMS: 30000,
       maxPoolSize: 10,
-      minPoolSize: 1,
+      minPoolSize: 0,
       maxIdleTimeMS: 60000,
     };
 

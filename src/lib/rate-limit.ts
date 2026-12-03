@@ -9,7 +9,7 @@ const rateStore = new Map<string, RateLimitEntry>();
 
 export function checkRateLimit(
   key: string,
-  maxRequests: number = 10,
+  maxRequests: number = 100,
   windowMs: number = 15 * 60 * 1000
 ): { allowed: boolean; remaining: number; resetAt: number } {
   const now = Date.now();

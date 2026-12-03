@@ -6,14 +6,13 @@ import { checkRateLimit, getClientIp, resetRateLimit } from "@/lib/rate-limit";
 
 export async function POST(req: NextRequest) {
   const ip = getClientIp(req);
-  // Temporarily disabled for testing — re-enable before final deployment
-  // const rate = checkRateLimit(`team-login:${ip}`, 10, 15 * 60 * 1000);
-  // if (!rate.allowed) {
-  //   return NextResponse.json(
-  //     { success: false, error: "Too many login attempts. Please wait 15 minutes." },
-  //     { status: 429 }
-  //   );
-  // }
+  const rate = checkRateLimit(`team-login:${ip}`, 50, 15 * 60 * 1000);
+  if (!rate.allowed) {
+    return NextResponse.json(
+      { success: false, error: "Too many login attempts. Please wait 15 minutes." },
+      { status: 429 }
+    );
+  }
 
   try {
     const { email, password } = await req.json();

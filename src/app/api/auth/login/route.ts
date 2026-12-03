@@ -9,14 +9,13 @@ import { AdminRoleSlug, ROLE_DEFAULT_PERMISSIONS } from "@/lib/permissions";
 
 export async function POST(req: NextRequest) {
   const ip = getClientIp(req);
-  // Temporarily disabled for testing — re-enable before final deployment
-  // const rate = checkRateLimit(`login:${ip}`, 10, 15 * 60 * 1000);
-  // if (!rate.allowed) {
-  //   return NextResponse.json(
-  //     { success: false, error: "Too many login attempts. Please wait 15 minutes and try again." },
-  //     { status: 429 }
-  //   );
-  // }
+  const rate = checkRateLimit(`login:${ip}`, 50, 15 * 60 * 1000);
+  if (!rate.allowed) {
+    return NextResponse.json(
+      { success: false, error: "Too many login attempts. Please wait 15 minutes and try again." },
+      { status: 429 }
+    );
+  }
 
   try {
     const { email, password } = await req.json();
