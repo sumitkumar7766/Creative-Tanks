@@ -6,6 +6,8 @@ import { Client } from "@/models/Client";
 import { TeamMember } from "@/models/TeamMember";
 import { sendPortalNotification } from "@/lib/project-progress";
 import { checkRateLimit, getClientIp } from "@/lib/rate-limit";
+import { sendClientNotification, sendTeamNotification } from "@/lib/email/email-service";
+import { getEmailConfig } from "@/lib/email/email-config";
 
 export async function GET(req: NextRequest) {
   try {
@@ -72,24 +74,42 @@ export async function POST(req: NextRequest) {
     const passwordHash = await hashPassword(String(password));
     const now = new Date();
 
+    let accountName = inv.email.split("@")[0];
     if (inv.userType === "client") {
-      await Client.findByIdAndUpdate(inv.targetId, {
+      const cl = await Client.findByIdAndUpdate(inv.targetId, {
         passwordHash,
         accountStatus: "active",
         emailVerified: true,
         portalEnabled: true,
         activatedAt: now,
       });
+      if (cl?.name) accountName = cl.name;
     } else {
-      await TeamMember.findByIdAndUpdate(inv.targetId, {
+      const tm = await TeamMember.findByIdAndUpdate(inv.targetId, {
         passwordHash,
         accountStatus: "active",
         activatedAt: now,
       });
+      if (tm?.name) accountName = tm.name;
     }
 
     inv.usedAt = now;
     await inv.save();
+
+    const cfg = getEmailConfig();
+    if (inv.userType === "client") {
+      void sendClientNotification(inv.email, "welcome", {
+        recipientName: accountName,
+        portalName: "Creative Tanks Client Portal",
+        loginUrl: `${cfg.siteUrl}/client/login`,
+      });
+    } else {
+      void sendTeamNotification(inv.email, "welcome", {
+        recipientName: accountName,
+        portalName: "Creative Tanks Team Workspace",
+        loginUrl: `${cfg.siteUrl}/team/login`,
+      });
+    }
 
     await sendPortalNotification({
       recipientType: "admin",

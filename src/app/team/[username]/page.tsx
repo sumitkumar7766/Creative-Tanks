@@ -67,7 +67,7 @@ export default async function PublicTeamMemberProfilePage({
     Boolean(adminSession) ||
     (Boolean(teamSession) && teamSession?.id === rawMember._id.toString());
 
-  const isPublished = Boolean(rawMember.isVisible && rawMember.profileApproved);
+  const isPublished = Boolean(rawMember.isVisible && rawMember.profileApproved !== false);
 
   if (!isPublished && !isOwnerOrAdmin) {
     notFound();

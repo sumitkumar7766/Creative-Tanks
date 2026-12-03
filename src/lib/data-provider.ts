@@ -236,7 +236,7 @@ export const getPublicTeamMembers = unstable_cache(
       await ensureDatabaseBootstrapped();
       const db = await connectToDatabase();
       if (db && isDbConnected()) {
-        const items = await TeamMember.find({ isVisible: true, profileApproved: true })
+        const items = await TeamMember.find({ isVisible: true, profileApproved: { $ne: false } })
           .select("-passwordHash -email -phone")
           .sort({ order: 1 })
           .lean();

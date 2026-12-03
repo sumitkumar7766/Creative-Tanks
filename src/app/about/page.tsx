@@ -151,33 +151,41 @@ export default async function AboutPage() {
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-8">
-            {team.map((member) => (
+            {team.map((member) => {
+              const profileHref = `/team/${member.username || member._id}`;
+              const displaySkills =
+                member.skillItems?.length > 0
+                  ? member.skillItems.slice(0, 5).map((s: any) => s.name)
+                  : (member.skills || []).slice(0, 5);
+              return (
               <div
-                key={member.name}
+                key={member._id || member.name}
                 className="rounded-3xl bg-[#0E1015]/90 border border-white/10 hover:border-[#FF6B35]/50 overflow-hidden transition-all duration-300 p-6 flex flex-col justify-between space-y-4 group shadow-xl"
               >
                 <div className="space-y-4">
-                  <div className="aspect-square rounded-2xl overflow-hidden bg-slate-900 border border-white/10">
+                  <Link href={profileHref} className="block aspect-square rounded-2xl overflow-hidden bg-slate-900 border border-white/10">
                     <img
-                      src={member.avatar}
+                      src={member.avatar || "/images/logo.png"}
                       alt={member.name}
                       className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
                     />
-                  </div>
+                  </Link>
 
                   <div>
-                    <h3 className="text-lg font-bold text-white group-hover:text-[#FF6B35] transition-colors">
-                      {member.name}
-                    </h3>
+                    <Link href={profileHref} className="block">
+                      <h3 className="text-lg font-bold text-white group-hover:text-[#FF6B35] transition-colors">
+                        {member.name}
+                      </h3>
+                    </Link>
                     <div className="text-xs font-medium text-[#FF6B35] mt-0.5">
                       {member.designation}
                     </div>
                   </div>
 
-                  <p className="text-xs text-slate-300 leading-relaxed">{member.bio}</p>
+                  <p className="text-xs text-slate-300 leading-relaxed line-clamp-3">{member.bio}</p>
 
                   <div className="flex flex-wrap gap-1.5 pt-2">
-                    {member.skills?.map((skill: string) => (
+                    {displaySkills.map((skill: string) => (
                       <span
                         key={skill}
                         className="px-2 py-0.5 rounded-md bg-white/5 border border-white/10 text-[10px] font-mono text-slate-300"
@@ -188,32 +196,42 @@ export default async function AboutPage() {
                   </div>
                 </div>
 
-                <div className="pt-4 border-t border-white/10 flex items-center gap-3">
-                  {member.linkedin && (
-                    <a
-                      href={member.linkedin}
-                      target="_blank"
-                      rel="noreferrer"
-                      className="text-slate-400 hover:text-[#0A66C2] transition-colors"
-                      title="LinkedIn"
-                    >
-                      <LinkedinIcon className="w-4 h-4" />
-                    </a>
-                  )}
-                  {member.github && (
-                    <a
-                      href={member.github}
-                      target="_blank"
-                      rel="noreferrer"
-                      className="text-slate-400 hover:text-white transition-colors"
-                      title="GitHub"
-                    >
-                      <GithubIcon className="w-4 h-4" />
-                    </a>
-                  )}
+                <div className="pt-4 border-t border-white/10 flex items-center justify-between gap-3">
+                  <div className="flex items-center gap-3">
+                    {member.linkedin && (
+                      <a
+                        href={member.linkedin}
+                        target="_blank"
+                        rel="noreferrer"
+                        className="text-slate-400 hover:text-[#0A66C2] transition-colors"
+                        title="LinkedIn"
+                      >
+                        <LinkedinIcon className="w-4 h-4" />
+                      </a>
+                    )}
+                    {member.github && (
+                      <a
+                        href={member.github}
+                        target="_blank"
+                        rel="noreferrer"
+                        className="text-slate-400 hover:text-white transition-colors"
+                        title="GitHub"
+                      >
+                        <GithubIcon className="w-4 h-4" />
+                      </a>
+                    )}
+                  </div>
+                  <Link
+                    href={profileHref}
+                    className="inline-flex items-center gap-1 text-xs font-bold text-[#FF6B35] hover:text-[#ff8a5c] transition-colors"
+                  >
+                    <span>View Profile</span>
+                    <ArrowRight className="w-3.5 h-3.5" />
+                  </Link>
                 </div>
               </div>
-            ))}
+              );
+            })}
           </div>
         </div>
 

@@ -10,7 +10,7 @@ export const dynamic = "force-dynamic";
 
 export default async function PublicTeamDirectoryPage() {
   await connectToDatabase();
-  const rawMembers = await TeamMember.find({ isVisible: true, profileApproved: true })
+  const rawMembers = await TeamMember.find({ isVisible: true, profileApproved: { $ne: false } })
     .select("-passwordHash -email -phone")
     .sort({ order: 1, name: 1 })
     .lean();

@@ -22,7 +22,7 @@ const isPublicApproved = (item: { visibility?: string; approvalStatus?: string }
  * ONLY admin-approved and member-authorized public sections/items.
  */
 export function sanitizeTeamMemberForPublic(m: any) {
-  if (!m || !m.isVisible || !m.profileApproved) return null;
+  if (!m || !m.isVisible || m.profileApproved === false) return null;
 
   const sp = m.sectionPrivacy || {};
   const allowSection = (secKey: string) => {

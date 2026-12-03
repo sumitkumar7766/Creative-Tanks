@@ -5,7 +5,7 @@ import { Client } from "@/models/Client";
 import { TeamMember } from "@/models/TeamMember";
 import { AccountInvitation } from "@/models/AccountInvitation";
 import { issueAccountInvitation } from "@/lib/invitations";
-import { sendPortalEmail } from "@/lib/mailer";
+import { sendClientNotification, sendTeamNotification } from "@/lib/email/email-service";
 import { logActivity } from "@/lib/activity";
 import { getClientIp, sanitizeInput } from "@/lib/rate-limit";
 
@@ -51,15 +51,38 @@ export async function POST(req: NextRequest) {
     target.invitedAt = new Date();
     await target.save();
 
-    const portalLabel = userType === "client" ? "Creative Tanks Client Portal" : "Creative Tanks Team Workspace";
-    const emailRes = await sendPortalEmail({
-      to: target.email,
-      subject: `Activate your ${portalLabel} account`,
-      heading: `Welcome to ${portalLabel}`,
-      bodyText: `Hi ${target.name},\n\nAn administrator has invited you to activate your ${portalLabel} account. Click the secure link below to set your password and activate your access. This link expires in 48 hours and can only be used once.`,
-      ctaLabel: "Activate Account & Set Password",
-      ctaUrl: activationUrl,
-    }).catch(() => ({ sent: false }));
+    const emailRes =
+      userType === "client"
+        ? await sendClientNotification(
+            target.email,
+            "client-invitation",
+            {
+              recipientName: target.name,
+              company: target.company,
+              activationUrl,
+              expiresIn: "48 hours",
+            },
+            {
+              relatedUserId: target._id.toString(),
+              relatedEntityType: "client",
+              relatedEntityId: target._id.toString(),
+            }
+          ).catch(() => ({ sent: false }))
+        : await sendTeamNotification(
+            target.email,
+            "team-invitation",
+            {
+              recipientName: target.name,
+              designation: target.designation,
+              activationUrl,
+              expiresIn: "48 hours",
+            },
+            {
+              relatedUserId: target._id.toString(),
+              relatedEntityType: "team",
+              relatedEntityId: target._id.toString(),
+            }
+          ).catch(() => ({ sent: false }));
 
     await logActivity({
       user: auth.user,
@@ -73,8 +96,8 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({
       success: true,
       message: emailRes.sent
-        ? "Invitation email sent successfully!"
-        : "Secure activation link generated (configure SMTP_PASS to auto-email).",
+        ? "Invitation email sent via Resend!"
+        : "Secure activation link generated (configure RESEND_API_KEY to auto-email).",
       data: {
         activationUrl,
         expiresAt,

@@ -3,13 +3,15 @@
 import React, { useState, useEffect, useCallback } from "react";
 import Link from "next/link";
 import { useToast } from "@/components/admin/ToastContext";
-import { Bell, CheckCheck, Trash2, ExternalLink } from "lucide-react";
+import EmailTestingConsole from "@/components/admin/EmailTestingConsole";
+import { Bell, CheckCheck, Trash2, ExternalLink, Mail } from "lucide-react";
 
 export default function AdminNotificationsPage() {
   const { showToast } = useToast();
   const [items, setItems] = useState<any[]>([]);
   const [onlyUnread, setOnlyUnread] = useState(false);
   const [loading, setLoading] = useState(true);
+  const [tab, setTab] = useState<"portal" | "email">("portal");
 
   const load = useCallback(async () => {
     setLoading(true);
@@ -52,35 +54,62 @@ export default function AdminNotificationsPage() {
   };
 
   return (
-    <div className="space-y-5 max-w-4xl">
+    <div className="space-y-5 max-w-5xl">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <h1 className="text-xl sm:text-2xl font-black text-[#F5F7FA]">Notification Center</h1>
+          <h1 className="text-xl sm:text-2xl font-black text-[#F5F7FA]">Notification &amp; Email Center</h1>
           <p className="text-xs text-[#8B96A5]">
-            Real-time alerts for incoming enquiries, published updates, and system activity.
+            Real-time alerts, Resend email testing console, and delivery logs.
           </p>
         </div>
 
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2">
           <button
-            onClick={() => setOnlyUnread(!onlyUnread)}
-            className={`px-3.5 py-2 rounded-xl border text-xs font-semibold ${
-              onlyUnread
-                ? "bg-[#FF6B2C]/20 border-[#FF6B2C] text-[#FF6B2C]"
+            onClick={() => setTab("portal")}
+            className={`px-3.5 py-2 rounded-xl border text-xs font-bold ${
+              tab === "portal"
+                ? "bg-[#FF6B2C] border-[#FF6B2C] text-white"
                 : "bg-[#121720] border-[#242C38] text-[#8B96A5]"
             }`}
           >
-            {onlyUnread ? "Showing Unread" : "All Notifications"}
+            In-App Notifications
           </button>
           <button
-            onClick={markAllRead}
-            className="px-4 py-2 rounded-xl bg-[#FF6B2C] text-white text-xs font-bold flex items-center gap-1.5"
+            onClick={() => setTab("email")}
+            className={`px-3.5 py-2 rounded-xl border text-xs font-bold inline-flex items-center gap-1.5 ${
+              tab === "email"
+                ? "bg-[#FF6B2C] border-[#FF6B2C] text-white"
+                : "bg-[#121720] border-[#242C38] text-[#8B96A5]"
+            }`}
           >
-            <CheckCheck className="w-3.5 h-3.5" />
-            <span>Mark All Read</span>
+            <Mail className="w-3.5 h-3.5" /> Resend Email Testing &amp; Logs
           </button>
         </div>
       </div>
+
+      {tab === "email" ? (
+        <EmailTestingConsole />
+      ) : (
+        <>
+          <div className="flex items-center justify-end gap-2">
+            <button
+              onClick={() => setOnlyUnread(!onlyUnread)}
+              className={`px-3.5 py-2 rounded-xl border text-xs font-semibold ${
+                onlyUnread
+                  ? "bg-[#FF6B2C]/20 border-[#FF6B2C] text-[#FF6B2C]"
+                  : "bg-[#121720] border-[#242C38] text-[#8B96A5]"
+              }`}
+            >
+              {onlyUnread ? "Showing Unread" : "All Notifications"}
+            </button>
+            <button
+              onClick={markAllRead}
+              className="px-4 py-2 rounded-xl bg-[#FF6B2C] text-white text-xs font-bold flex items-center gap-1.5"
+            >
+              <CheckCheck className="w-3.5 h-3.5" />
+              <span>Mark All Read</span>
+            </button>
+          </div>
 
       <div className="rounded-2xl bg-[#121720] border border-[#242C38] divide-y divide-[#242C38]">
         {loading ? (
@@ -146,6 +175,8 @@ export default function AdminNotificationsPage() {
           ))
         )}
       </div>
+        </>
+      )}
     </div>
   );
 }

@@ -107,10 +107,106 @@ export async function sendPortalNotification(params: {
   link?: string;
   entityType?: string;
   entityId?: string;
+  skipEmail?: boolean;
 }) {
-  return Notification.create({
-    ...params,
+  const notif = await Notification.create({
+    recipientType: params.recipientType,
+    recipientId: params.recipientId,
+    type: params.type,
+    title: params.title,
+    message: params.message,
+    link: params.link,
+    entityType: params.entityType,
+    entityId: params.entityId,
     channel: "portal",
     isRead: false,
   }).catch(() => null);
+
+  // Fire-and-forget Resend email delivery without blocking app actions
+  if (!params.skipEmail) {
+    void (async () => {
+      try {
+        const { getEmailConfig } = await import("@/lib/email/email-config");
+        const { sendAdminNotification, sendEmail } = await import("@/lib/email/email-service");
+        const { renderBaseEmailTemplate } = await import(
+          "@/lib/email/email-templates/base-template"
+        );
+        const cfg = getEmailConfig();
+        const actionUrl = params.link
+          ? params.link.startsWith("http")
+            ? params.link
+            : `${cfg.siteUrl}${params.link}`
+          : cfg.siteUrl;
+        const dedupeKey = `${params.recipientType}:${params.recipientId || "admin"}:${
+          params.entityId || params.title
+        }`;
+
+        if (params.recipientType === "admin") {
+          await sendAdminNotification(
+            {
+              badge: params.type || "Admin Alert",
+              heading: params.title,
+              intro: params.message,
+              ctaLabel: "Open in Admin Panel",
+              ctaUrl: actionUrl,
+            },
+            {
+              emailType: String(params.type || "admin_notification"),
+              relatedEntityType: params.entityType,
+              relatedEntityId: params.entityId,
+              dedupeKey,
+            }
+          );
+          return;
+        }
+
+        if (!params.recipientId) return;
+        let toEmail = "";
+        let recipientName = "";
+
+        if (params.recipientType === "team") {
+          const { TeamMember } = await import("@/models/TeamMember");
+          const tm = await TeamMember.findById(params.recipientId)
+            .select("name email notificationPreferences")
+            .lean();
+          if (!tm?.email || tm.notificationPreferences?.email === false) return;
+          toEmail = tm.email;
+          recipientName = tm.name;
+        } else if (params.recipientType === "client") {
+          const { Client } = await import("@/models/Client");
+          const cl = await Client.findById(params.recipientId).select("name email").lean();
+          if (!cl?.email) return;
+          toEmail = cl.email;
+          recipientName = cl.name;
+        }
+
+        if (!toEmail) return;
+        const rendered = renderBaseEmailTemplate({
+          badge: String(params.type || "Update").replace(/_/g, " "),
+          heading: params.title,
+          recipientName,
+          intro: params.message,
+          ctaLabel: "Open Workspace",
+          ctaUrl: actionUrl,
+          siteUrl: cfg.siteUrl,
+        });
+
+        await sendEmail({
+          to: toEmail,
+          subject: params.title,
+          html: rendered.html,
+          text: rendered.text,
+          emailType: String(params.type || "notification"),
+          relatedUserId: params.recipientId,
+          relatedEntityType: params.entityType,
+          relatedEntityId: params.entityId,
+          dedupeKey,
+        });
+      } catch {
+        // Email failures must never break core application operations
+      }
+    })();
+  }
+
+  return notif;
 }

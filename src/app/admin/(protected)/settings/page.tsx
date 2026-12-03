@@ -291,59 +291,45 @@ export default function AdminSettingsPage() {
         )}
 
         {tab === "email" && (
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            <div>
-              <label className="block text-xs font-semibold mb-1">SMTP Host</label>
-              <input
-                value={form.emailConfig?.smtpHost || ""}
-                onChange={(e) =>
-                  setForm({
-                    ...form,
-                    emailConfig: { ...(form.emailConfig || {}), smtpHost: e.target.value },
-                  })
-                }
-                className={inputCls}
-              />
+          <div className="space-y-4">
+            <div className="rounded-xl border border-[#FF6B2C]/30 bg-[#FF6B2C]/10 p-3 text-xs text-slate-200">
+              Email delivery is powered by <strong>Resend API</strong> via server environment
+              variables (<code className="text-[#FF9B45]">RESEND_API_KEY</code>,{" "}
+              <code className="text-[#FF9B45]">EMAIL_FROM</code>,{" "}
+              <code className="text-[#FF9B45]">ADMIN_NOTIFICATION_EMAIL</code>). Open{" "}
+              <a href="/admin/notifications" className="text-[#FF6B2C] underline font-semibold">
+                Notifications → Resend Email Testing
+              </a>{" "}
+              to test templates and view delivery logs.
             </div>
-            <div>
-              <label className="block text-xs font-semibold mb-1">SMTP Port</label>
-              <input
-                type="number"
-                value={form.emailConfig?.smtpPort || 587}
-                onChange={(e) =>
-                  setForm({
-                    ...form,
-                    emailConfig: { ...(form.emailConfig || {}), smtpPort: Number(e.target.value) },
-                  })
-                }
-                className={inputCls}
-              />
-            </div>
-            <div>
-              <label className="block text-xs font-semibold mb-1">From Email</label>
-              <input
-                value={form.emailConfig?.fromEmail || ""}
-                onChange={(e) =>
-                  setForm({
-                    ...form,
-                    emailConfig: { ...(form.emailConfig || {}), fromEmail: e.target.value },
-                  })
-                }
-                className={inputCls}
-              />
-            </div>
-            <div>
-              <label className="block text-xs font-semibold mb-1">Admin Notification Email</label>
-              <input
-                value={form.emailConfig?.notificationEmail || ""}
-                onChange={(e) =>
-                  setForm({
-                    ...form,
-                    emailConfig: { ...(form.emailConfig || {}), notificationEmail: e.target.value },
-                  })
-                }
-                className={inputCls}
-              />
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div>
+                <label className="block text-xs font-semibold mb-1">From Email</label>
+                <input
+                  value={form.emailConfig?.fromEmail || ""}
+                  onChange={(e) =>
+                    setForm({
+                      ...form,
+                      emailConfig: { ...(form.emailConfig || {}), fromEmail: e.target.value },
+                    })
+                  }
+                  placeholder="Creative Tanks <notifications@creativetanks.com>"
+                  className={inputCls}
+                />
+              </div>
+              <div>
+                <label className="block text-xs font-semibold mb-1">Admin Notification Email</label>
+                <input
+                  value={form.emailConfig?.notificationEmail || ""}
+                  onChange={(e) =>
+                    setForm({
+                      ...form,
+                      emailConfig: { ...(form.emailConfig || {}), notificationEmail: e.target.value },
+                    })
+                  }
+                  className={inputCls}
+                />
+              </div>
             </div>
           </div>
         )}

@@ -5,6 +5,9 @@ import { connectToDatabase, isDbConnected } from "@/lib/mongodb";
 import { Enquiry } from "@/models/Enquiry";
 import { sanitizeInput, getClientIp } from "@/lib/rate-limit";
 import { logActivity } from "@/lib/activity";
+import { sendEmail } from "@/lib/email/email-service";
+import { renderBaseEmailTemplate } from "@/lib/email/email-templates/base-template";
+import { getEmailConfig } from "@/lib/email/email-config";
 
 export async function POST(
   req: NextRequest,
@@ -32,16 +35,37 @@ export async function POST(
     const subject = body.subject || `Creative Tanks Quotation — ${enquiry.enquiryId}`;
     const message = body.message || "";
 
-    const smtpConfigured = Boolean(
-      process.env.EMAIL_HOST &&
-        process.env.EMAIL_USER &&
-        process.env.EMAIL_PASSWORD &&
-        !String(process.env.EMAIL_PASSWORD).includes("your_email")
-    );
+    const cfg = getEmailConfig();
+    const rendered = renderBaseEmailTemplate({
+      badge: emailType.toUpperCase(),
+      heading: subject,
+      recipientName: enquiry.name,
+      intro: message || `Regarding your enquiry (${enquiry.enquiryId}) with Creative Tanks.`,
+      details: [
+        { label: "Enquiry ID", value: enquiry.enquiryId },
+        { label: "Service", value: enquiry.serviceCategory || "General" },
+        { label: "Package", value: enquiry.selectedPackage || "Custom" },
+      ],
+      siteUrl: cfg.siteUrl,
+    });
+
+    const emailRes = await sendEmail({
+      to: enquiry.email,
+      subject,
+      html: rendered.html,
+      text: rendered.text,
+      emailType: `enquiry_${emailType}`,
+      relatedEntityType: "enquiry",
+      relatedEntityId: enquiry._id.toString(),
+    });
+
+    const smtpConfigured = emailRes.sent;
 
     enquiry.internalNotes.push({
       note: `[${emailType.toUpperCase()} EMAIL LOGGED] Subject: "${subject}"${
-        smtpConfigured ? " (SMTP Dispatched)" : " (Recorded — configure SMTP env for auto-delivery)"
+        emailRes.sent
+          ? ` (Resend Dispatched: ${emailRes.resendEmailId})`
+          : ` (Recorded — ${emailRes.error || "configure RESEND_API_KEY for auto-delivery"})`
       }. ${message ? message.slice(0, 120) : ""}`,
       author: auth.user.name,
       createdAt: new Date(),
@@ -64,12 +88,13 @@ export async function POST(
     return NextResponse.json({
       success: true,
       smtpConfigured,
+      resendEmailId: emailRes.resendEmailId,
       mailtoHref: `mailto:${encodeURIComponent(enquiry.email)}?subject=${encodeURIComponent(
         subject
       )}&body=${encodeURIComponent(message)}`,
-      message: smtpConfigured
-        ? "Email logged and dispatched."
-        : "Logged in CRM timeline. Opening mail client fallback because SMTP credentials are not configured.",
+      message: emailRes.sent
+        ? "Email dispatched via Resend and logged in CRM."
+        : `Logged in CRM timeline (${emailRes.error || "mail client fallback"}).`,
     });
   } catch {
     return NextResponse.json({ success: false, error: "Email action failed" }, { status: 500 });
