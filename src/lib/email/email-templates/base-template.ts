@@ -22,7 +22,12 @@ export interface BaseTemplateOptions {
 }
 
 export function renderBaseEmailTemplate(opts: BaseTemplateOptions): { html: string; text: string } {
-  const siteUrl = opts.siteUrl || "https://creativetanks.com";
+  const siteUrl = opts.siteUrl || "https://creativetanks.online";
+  const publicOrigin =
+    siteUrl.includes("localhost") || siteUrl.includes("127.0.0.1")
+      ? "https://creativetanks.online"
+      : siteUrl.replace(/\/+$/, "");
+  const logoUrl = `${publicOrigin}/images/logo.png`;
   const greeting = opts.recipientName ? `Hi ${escapeHtml(opts.recipientName)},` : "Hello,";
 
   const detailsRows = (opts.details || [])
@@ -93,13 +98,22 @@ export function renderBaseEmailTemplate(opts: BaseTemplateOptions): { html: stri
             <td style="padding:22px 28px;background:linear-gradient(135deg,#161C28 0%,#0E121A 100%);border-bottom:1px solid #242C38;">
               <table role="presentation" width="100%" cellpadding="0" cellspacing="0">
                 <tr>
-                  <td>
-                    <span style="font-size:18px;font-weight:900;letter-spacing:0.6px;color:#FFFFFF;">CREATIVE <span style="color:#FF6B2C;">TANKS</span></span>
-                    <div style="font-size:11px;color:#8B96A5;margin-top:2px;">Agency Operating System · Innovation Collective</div>
+                  <td style="vertical-align:middle;">
+                    <table role="presentation" cellpadding="0" cellspacing="0">
+                      <tr>
+                        <td style="padding-right:12px;vertical-align:middle;">
+                          <img src="${escapeHtml(logoUrl)}" alt="Creative Tanks" width="42" height="42" style="display:block;width:42px;height:42px;border-radius:10px;border:1px solid rgba(255,107,44,0.45);object-fit:cover;background:#08090D;" />
+                        </td>
+                        <td style="vertical-align:middle;">
+                          <span style="font-size:18px;font-weight:900;letter-spacing:0.6px;color:#FFFFFF;">CREATIVE <span style="color:#FF6B2C;">TANKS</span></span>
+                          <div style="font-size:11px;color:#8B96A5;margin-top:2px;">Agency Operating System · Innovation Collective</div>
+                        </td>
+                      </tr>
+                    </table>
                   </td>
                   ${
                     opts.badge
-                      ? `<td align="right"><span style="display:inline-block;padding:4px 10px;border-radius:999px;background:rgba(255,107,44,0.15);border:1px solid rgba(255,107,44,0.35);color:#FF9B45;font-size:11px;font-weight:700;">${escapeHtml(
+                      ? `<td align="right" style="vertical-align:middle;"><span style="display:inline-block;padding:4px 10px;border-radius:999px;background:rgba(255,107,44,0.15);border:1px solid rgba(255,107,44,0.35);color:#FF9B45;font-size:11px;font-weight:700;">${escapeHtml(
                           opts.badge
                         )}</span></td>`
                       : ""
@@ -126,13 +140,22 @@ export function renderBaseEmailTemplate(opts: BaseTemplateOptions): { html: stri
             </td>
           </tr>
 
-          <!-- Footer -->
+          <!-- Footer & Leadership Signature -->
           <tr>
-            <td style="padding:18px 28px;background-color:#0B0E14;border-top:1px solid #242C38;font-size:11px;color:#64748B;line-height:1.6;">
-              <div><strong style="color:#94A3B8;">Creative Tanks</strong> · Web, Mobile, SaaS &amp; AI Engineering</div>
-              <div><a href="${escapeHtml(siteUrl)}" style="color:#FF6B2C;text-decoration:none;">${escapeHtml(
-                siteUrl
-              )}</a> · This is an automated notification from Creative Tanks Agency OS.</div>
+            <td style="padding:20px 28px;background-color:#0B0E14;border-top:1px solid #242C38;font-size:12px;color:#94A3B8;line-height:1.6;">
+              <div style="margin-bottom:10px;padding-bottom:10px;border-bottom:1px solid #1E2532;">
+                <div style="color:#FFFFFF;font-weight:700;font-size:12px;margin-bottom:4px;">Creative Tanks Leadership</div>
+                <div style="color:#CBD5E1;font-size:12px;">
+                  <strong style="color:#FF9B45;">Founder &amp; CEO:</strong> Sumit Kumar &nbsp;|&nbsp;
+                  <strong style="color:#FF9B45;">Co-Founder:</strong> Virat Choudhary
+                </div>
+              </div>
+              <div style="font-size:11px;color:#64748B;">
+                <div><strong style="color:#94A3B8;">Creative Tanks</strong> · Web, Mobile, SaaS &amp; AI Engineering</div>
+                <div><a href="${escapeHtml(publicOrigin)}" style="color:#FF6B2C;text-decoration:none;">${escapeHtml(
+                  publicOrigin
+                )}</a> · Automated notification from Creative Tanks Agency OS.</div>
+              </div>
             </td>
           </tr>
         </table>
@@ -151,7 +174,9 @@ export function renderBaseEmailTemplate(opts: BaseTemplateOptions): { html: stri
     ...(opts.bodyParagraphs || []),
     opts.ctaUrl ? `\n${opts.ctaLabel || "Open"}: ${opts.ctaUrl}` : "",
     opts.securityNotice ? `\nSecurity Notice: ${opts.securityNotice}` : "",
-    `\n— Creative Tanks (${siteUrl})`,
+    `\n— Creative Tanks Leadership`,
+    `Founder & CEO: Sumit Kumar | Co-Founder: Virat Choudhary`,
+    `${publicOrigin}`,
   ]
     .filter(Boolean)
     .join("\n");
