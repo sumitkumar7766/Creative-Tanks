@@ -3,7 +3,7 @@
 import React, { useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
-import { Mail, Lock, ArrowRight } from "lucide-react";
+import { Mail, Lock, ArrowRight, Loader2 } from "lucide-react";
 
 export default function PortalLoginView({
   title,
@@ -115,6 +115,24 @@ export default function PortalLoginView({
           </Link>
         </div>
       </div>
+
+      {loading && (
+        <div className="fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
+          <div className="w-full max-w-sm rounded-2xl bg-[#121720] border border-[#242C38] p-6 text-center space-y-4 shadow-2xl">
+            <div className="w-12 h-12 rounded-2xl bg-[#FF6B2C]/15 border border-[#FF6B2C]/30 flex items-center justify-center mx-auto relative">
+              <Lock className="w-5 h-5 text-[#FF6B2C]" />
+              <Loader2 className="w-10 h-10 text-[#FF6B2C]/60 animate-spin absolute" />
+            </div>
+            <div className="space-y-1">
+              <h3 className="text-sm font-black text-[#F5F7FA]">Signing In...</h3>
+              <p className="text-xs text-[#8B96A5]">
+                Verifying credentials for <span className="text-white font-semibold">{email}</span>
+              </p>
+            </div>
+            <p className="text-[11px] text-[#64748B]">Please wait while we open your {title}.</p>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

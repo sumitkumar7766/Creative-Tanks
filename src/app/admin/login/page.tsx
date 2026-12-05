@@ -2,7 +2,7 @@
 
 import React, { useState } from "react";
 import { useRouter } from "next/navigation";
-import { Lock, Mail, ArrowRight } from "lucide-react";
+import { Lock, Mail, ArrowRight, Loader2 } from "lucide-react";
 
 export default function AdminLoginPage() {
   const router = useRouter();
@@ -109,6 +109,24 @@ export default function AdminLoginPage() {
           </a>
         </div>
       </div>
+
+      {loading && (
+        <div className="fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
+          <div className="w-full max-w-sm rounded-2xl bg-[#121720] border border-[#242C38] p-6 text-center space-y-4 shadow-2xl">
+            <div className="w-12 h-12 rounded-2xl bg-[#FF6B35]/15 border border-[#FF6B35]/30 flex items-center justify-center mx-auto relative">
+              <Lock className="w-5 h-5 text-[#FF6B35]" />
+              <Loader2 className="w-10 h-10 text-[#FF6B35]/60 animate-spin absolute" />
+            </div>
+            <div className="space-y-1">
+              <h3 className="text-sm font-black text-white">Signing In...</h3>
+              <p className="text-xs text-slate-400">
+                Verifying credentials for <span className="text-white font-semibold">{email}</span>
+              </p>
+            </div>
+            <p className="text-[11px] text-slate-500">Please wait while we open your dashboard.</p>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

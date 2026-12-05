@@ -4,7 +4,7 @@ import React, { useState, useEffect, useCallback } from "react";
 import { useToast } from "@/components/admin/ToastContext";
 import ConfirmModal from "@/components/admin/ConfirmModal";
 import MediaPickerModal from "@/components/admin/MediaPickerModal";
-import { Plus, Trash2, Edit, Image as ImageIcon, X, Eye, EyeOff, ShieldCheck, CheckCircle2, XCircle, Clock } from "lucide-react";
+import { Plus, Trash2, Edit, Image as ImageIcon, X, Eye, EyeOff, ShieldCheck, CheckCircle2, XCircle, Clock, Loader2, Mail } from "lucide-react";
 
 export default function AdminTeamPage() {
   const { showToast } = useToast();
@@ -17,6 +17,7 @@ export default function AdminTeamPage() {
   const [reviewTarget, setReviewTarget] = useState<any>(null);
   const [reviewNote, setReviewNote] = useState("");
   const [reviewSubmitting, setReviewSubmitting] = useState(false);
+  const [invitingMember, setInvitingMember] = useState<{ name: string; email: string } | null>(null);
   const [filterTab, setFilterTab] = useState<"all" | "pending" | "approved">("all");
 
   const [form, setForm] = useState({
@@ -329,24 +330,32 @@ export default function AdminTeamPage() {
                   </button>
                   {m.email && (
                     <button
+                      disabled={Boolean(invitingMember)}
                       onClick={async () => {
-                        const res = await fetch("/api/admin/invitations", {
-                          method: "POST",
-                          headers: { "Content-Type": "application/json" },
-                          body: JSON.stringify({ userType: "team", targetId: m._id }),
-                        });
-                        const j = await res.json();
-                        if (j.success) {
-                          navigator.clipboard?.writeText(j.data.activationUrl).catch(() => {});
-                          showToast(
-                            j.data.emailSent
-                              ? `Invite emailed & URL copied! (${j.data.activationUrl})`
-                              : `URL copied! ${j.message || ""}`
-                          );
-                          loadTeam();
-                        } else showToast(j.error || "Invite failed", "error");
+                        setInvitingMember({ name: m.name, email: m.email });
+                        try {
+                          const res = await fetch("/api/admin/invitations", {
+                            method: "POST",
+                            headers: { "Content-Type": "application/json" },
+                            body: JSON.stringify({ userType: "team", targetId: m._id }),
+                          });
+                          const j = await res.json();
+                          if (j.success) {
+                            navigator.clipboard?.writeText(j.data.activationUrl).catch(() => {});
+                            showToast(
+                              j.data.emailSent
+                                ? `Invite emailed & URL copied! (${j.data.activationUrl})`
+                                : `URL copied! ${j.message || ""}`
+                            );
+                            loadTeam();
+                          } else showToast(j.error || "Invite failed", "error");
+                        } catch {
+                          showToast("Network error while sending invite", "error");
+                        } finally {
+                          setInvitingMember(null);
+                        }
                       }}
-                      className="px-2 py-1 rounded-lg bg-[#FF6B2C]/15 text-[#FF6B2C] text-[10px] font-bold"
+                      className="px-2 py-1 rounded-lg bg-[#FF6B2C]/15 text-[#FF6B2C] text-[10px] font-bold disabled:opacity-50"
                       title="Send / Copy Workspace Invite"
                     >
                       {m.accountStatus === "active" ? "Active" : m.accountStatus === "invited" ? "Resend Invite" : "Invite"}
@@ -691,6 +700,30 @@ export default function AdminTeamPage() {
                 Approve &amp; Publish Public Profile
               </button>
             </div>
+          </div>
+        </div>
+      )}
+
+      {invitingMember && (
+        <div className="fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
+          <div className="w-full max-w-sm rounded-2xl bg-[#121720] border border-[#242C38] p-6 text-center space-y-4 shadow-2xl">
+            <div className="w-12 h-12 rounded-2xl bg-[#FF6B2C]/15 border border-[#FF6B2C]/30 flex items-center justify-center mx-auto relative">
+              <Mail className="w-5 h-5 text-[#FF6B2C]" />
+              <Loader2 className="w-10 h-10 text-[#FF6B2C]/60 animate-spin absolute" />
+            </div>
+            <div className="space-y-1">
+              <h3 className="text-sm font-black text-[#F5F7FA]">
+                Sending Invitation Email...
+              </h3>
+              <p className="text-xs text-[#8B96A5]">
+                Delivering workspace invite to{" "}
+                <span className="text-white font-semibold">{invitingMember.name}</span> (
+                {invitingMember.email})
+              </p>
+            </div>
+            <p className="text-[11px] text-[#64748B]">
+              Please wait while the email is being sent.
+            </p>
           </div>
         </div>
       )}
