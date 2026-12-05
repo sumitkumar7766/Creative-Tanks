@@ -19,7 +19,11 @@ export function getEmailConfig(): EmailRuntimeConfig {
   const from =
     process.env.EMAIL_FROM || "Creative Tanks <notifications@creativetanks.online>";
   const adminEmail = process.env.ADMIN_NOTIFICATION_EMAIL || "";
-  const siteUrl = getSiteUrl();
+  const resolvedSiteUrl = getSiteUrl();
+  const siteUrl =
+    resolvedSiteUrl.includes("localhost") || resolvedSiteUrl.includes("127.0.0.1")
+      ? "https://www.creativetanks.online"
+      : resolvedSiteUrl;
 
   const dailyLimit = Math.max(1, Number(process.env.EMAIL_DAILY_LIMIT || 90));
   const monthlyLimit = Math.max(1, Number(process.env.EMAIL_MONTHLY_LIMIT || 2800));
