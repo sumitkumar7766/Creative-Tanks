@@ -52,6 +52,8 @@ export function EventTasksTab({
 
   const [commentText, setCommentText] = useState<Record<string, string>>({});
   const [hoursInput, setHoursInput] = useState<Record<string, string>>({});
+  const [progressDraft, setProgressDraft] = useState<Record<string, number>>({});
+  const [blockerDraft, setBlockerDraft] = useState<Record<string, string>>({});
   const [statusFilter, setStatusFilter] = useState("all");
 
   const activeMembers = memberships.filter((m) =>
@@ -380,18 +382,71 @@ export function EventTasksTab({
                 {/* Progress bar + Hours log */}
                 <div className="flex flex-wrap items-center gap-4 text-xs">
                   <div className="flex-1 min-w-[180px] flex items-center gap-2">
-                    <span className="text-[11px] text-slate-400 w-16">Progress: {t.progress}%</span>
+                    <span className="text-[11px] text-slate-400 w-20">
+                      Progress: {progressDraft[t._id] ?? t.progress}%
+                    </span>
                     <input
                       type="range"
                       min={0}
                       max={100}
                       step={5}
                       disabled={!canEditThis}
-                      value={t.progress}
-                      onChange={(e) => patchTask(t._id, { progress: Number(e.target.value) })}
+                      value={progressDraft[t._id] ?? t.progress}
+                      onChange={(e) =>
+                        setProgressDraft((prev) => ({
+                          ...prev,
+                          [t._id]: Number(e.target.value),
+                        }))
+                      }
+                      onMouseUp={() => {
+                        const val = progressDraft[t._id];
+                        if (typeof val === "number" && val !== t.progress) {
+                          patchTask(t._id, { progress: val });
+                        }
+                      }}
+                      onTouchEnd={() => {
+                        const val = progressDraft[t._id];
+                        if (typeof val === "number" && val !== t.progress) {
+                          patchTask(t._id, { progress: val });
+                        }
+                      }}
+                      onKeyUp={() => {
+                        const val = progressDraft[t._id];
+                        if (typeof val === "number" && val !== t.progress) {
+                          patchTask(t._id, { progress: val });
+                        }
+                      }}
                       className="flex-1 accent-[#FF6B2C]"
                     />
                   </div>
+                  {canEditThis && (
+                    <div className="flex flex-wrap items-center gap-2">
+                      <input
+                        placeholder="Blocker / help note..."
+                        value={blockerDraft[t._id] ?? t.blockerReason ?? ""}
+                        onChange={(e) =>
+                          setBlockerDraft((prev) => ({ ...prev, [t._id]: e.target.value }))
+                        }
+                        className="w-40 rounded-lg bg-[#08090D] border border-white/10 px-2 py-1 text-[11px] text-white"
+                      />
+                      <button
+                        type="button"
+                        onClick={() =>
+                          patchTask(t._id, {
+                            helpRequested: !t.helpRequested,
+                            blockerReason: blockerDraft[t._id] ?? t.blockerReason ?? "",
+                          })
+                        }
+                        className={`px-2.5 py-1 rounded-lg text-[11px] font-semibold border ${
+                          t.helpRequested
+                            ? "bg-amber-500/20 border-amber-500/40 text-amber-300"
+                            : "bg-white/5 border-white/10 text-slate-300 hover:text-white"
+                        }`}
+                      >
+                        {t.helpRequested ? "Help Flagged" : "Need Help"}
+                      </button>
+                    </div>
+                  )}
                   {canEditThis && mode === "team" && (
                     <div className="flex items-center gap-1.5">
                       <input

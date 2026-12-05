@@ -12,7 +12,11 @@ export async function GET(req: NextRequest) {
 
   await connectToDatabase();
   const items = await Achievement.find({
-    $or: [{ memberId: auth.member.id }, { teamMembers: auth.member.name }],
+    $or: [
+      { memberId: auth.member.id },
+      { teamMemberIds: auth.member.id },
+      { teamMembers: auth.member.name },
+    ],
   })
     .sort({ year: -1, createdAt: -1 })
     .lean();

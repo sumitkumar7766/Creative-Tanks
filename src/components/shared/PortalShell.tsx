@@ -110,7 +110,15 @@ export default function PortalShell({
     <div className="space-y-1">
       {navItems.map((item) => {
         const Icon = ICONS[item.icon];
-        const active = pathname === item.href || pathname.startsWith(item.href + "/");
+        const hasMoreSpecificMatch = navItems.some(
+          (other) =>
+            other.href !== item.href &&
+            other.href.length > item.href.length &&
+            (pathname === other.href || pathname.startsWith(other.href + "/"))
+        );
+        const active =
+          pathname === item.href ||
+          (!hasMoreSpecificMatch && pathname.startsWith(item.href + "/"));
         return (
           <Link
             key={item.href}

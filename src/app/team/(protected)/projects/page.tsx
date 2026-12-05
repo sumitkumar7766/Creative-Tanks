@@ -2,23 +2,56 @@
 
 import React, { useEffect, useState } from "react";
 import Link from "next/link";
-import { ArrowRight } from "lucide-react";
+import { FolderKanban, ArrowRight, AlertCircle } from "lucide-react";
 
 export default function TeamProjectsPage() {
   const [projects, setProjects] = useState<any[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
 
   useEffect(() => {
-    fetch("/api/team/projects")
+    setLoading(true);
+    fetch("/api/team/projects", { cache: "no-store" })
       .then((r) => r.json())
-      .then((j) => j.success && setProjects(j.data || []));
+      .then((d) => {
+        if (d.success) setProjects(d.data || []);
+        else setError(d.error || "Failed to load projects.");
+      })
+      .catch(() => setError("Network error while loading projects."))
+      .finally(() => setLoading(false));
   }, []);
 
   return (
-    <div className="space-y-4">
-      <h1 className="text-xl font-black">Assigned Projects</h1>
-      {projects.length === 0 ? (
-        <div className="p-8 rounded-2xl bg-[#121720] border border-[#242C38] text-xs text-[#8B96A5] text-center">
-          You are not assigned to any projects yet.
+    <div className="space-y-6">
+      <div>
+        <h1 className="text-2xl font-black flex items-center gap-2">
+          <FolderKanban className="w-6 h-6 text-[#FF6B2C]" /> My Projects
+        </h1>
+        <p className="text-xs text-[#8B96A5] mt-1">
+          Submit daily progress logs, upload internal deliverables, and track project milestones.
+        </p>
+      </div>
+
+      {error && (
+        <div className="p-4 rounded-xl bg-red-500/10 border border-red-500/30 text-xs text-red-300 flex items-center gap-2">
+          <AlertCircle className="w-4 h-4" />
+          <span>{error}</span>
+        </div>
+      )}
+
+      {loading ? (
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+          {[1, 2].map((i) => (
+            <div key={i} className="h-36 rounded-2xl bg-[#121720] border border-[#242C38] animate-pulse" />
+          ))}
+        </div>
+      ) : projects.length === 0 ? (
+        <div className="p-10 rounded-2xl bg-[#121720] border border-dashed border-[#242C38] text-center space-y-2">
+          <FolderKanban className="w-8 h-8 text-[#FF6B2C] mx-auto" />
+          <div className="font-bold text-sm text-white">No projects assigned yet</div>
+          <p className="text-xs text-[#8B96A5]">
+            Once an Admin assigns you to a client or internal product project, it will appear here.
+          </p>
         </div>
       ) : (
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -26,18 +59,23 @@ export default function TeamProjectsPage() {
             <Link
               key={p._id}
               href={`/team/projects/${p._id}`}
-              className="p-5 rounded-2xl bg-[#121720] border border-[#242C38] hover:border-[#FF6B2C] space-y-3"
+              className="p-5 rounded-2xl bg-[#121720] border border-[#242C38] hover:border-[#FF6B2C]/50 space-y-3 transition-colors"
             >
-              <div className="flex justify-between">
+              <div className="flex justify-between items-start gap-2">
                 <div>
-                  <span className="text-[10px] font-mono text-[#FF6B2C]">{p.agencyStatus}</span>
-                  <h2 className="text-base font-bold text-white">{p.title}</h2>
+                  <h2 className="font-bold text-base text-white">{p.title}</h2>
+                  <p className="text-xs text-[#8B96A5]">{p.status}</p>
                 </div>
-                <span className="font-black text-[#FF6B2C]">{p.calculatedProgress ?? 0}%</span>
+                <ArrowRight className="w-4 h-4 text-[#FF6B2C] shrink-0" />
               </div>
-              <p className="text-xs text-[#8B96A5] line-clamp-2">{p.shortOverview}</p>
-              <div className="text-xs font-bold text-[#FF6B2C] flex items-center gap-1">
-                Submit Daily Report & Open <ArrowRight className="w-3.5 h-3.5" />
+              <div className="w-full h-2 rounded-full bg-[#1C2330] overflow-hidden">
+                <div className="h-full bg-[#FF6B2C]" style={{ width: `${p.calculatedProgress ?? 0}%` }} />
+              </div>
+              <div className="text-xs text-[#8B96A5] flex justify-between">
+                <span>Progress: {p.calculatedProgress ?? 0}%</span>
+                <span>
+                  {p.targetDeliveryDate ? `Target ${new Date(p.targetDeliveryDate).toLocaleDateString()}` : "Active"}
+                </span>
               </div>
             </Link>
           ))}
