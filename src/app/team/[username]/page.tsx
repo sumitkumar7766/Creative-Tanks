@@ -1,4 +1,5 @@
 import Link from "next/link";
+import ProfileAvatarLightbox from "@/components/team/ProfileAvatarLightbox";
 import { notFound } from "next/navigation";
 import mongoose from "mongoose";
 import Navbar from "@/components/layout/Navbar";
@@ -158,10 +159,9 @@ export default async function PublicTeamMemberProfilePage({
             <div className="relative flex flex-col md:flex-row md:items-center justify-between gap-6">
               <div className="flex flex-col sm:flex-row sm:items-center gap-6">
                 <div className="relative shrink-0">
-                  <img
+                  <ProfileAvatarLightbox
                     src={member.avatar || "/images/logo.png"}
                     alt={member.name}
-                    className="h-28 w-28 rounded-3xl object-cover border-2 border-[#FF6B2C]/40 bg-slate-800 shadow-lg shadow-[#FF6B2C]/10"
                   />
                   {member.availabilityLabel === "Available" ||
                   member.availabilityLabel === "Open to Collaboration" ? (
