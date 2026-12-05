@@ -180,7 +180,11 @@ export function SocialAchievementCardModal({
   const [sharingNative, setSharingNative] = useState(false);
 
   const origin =
-    typeof window !== "undefined" ? window.location.origin : "https://www.creativetanks.online";
+    typeof window !== "undefined" &&
+    !window.location.origin.includes("localhost") &&
+    !window.location.origin.includes("127.0.0.1")
+      ? window.location.origin
+      : "https://www.creativetanks.online";
 
   const canonicalShareUrl = useMemo(() => {
     const raw = achievement.shareUrl || "/achievements";

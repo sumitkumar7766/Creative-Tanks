@@ -193,7 +193,13 @@ export default function AchievementCardStudio({
       });
       const json = await res.json();
       if (json.success && json.data?.shareSlug) {
-        const link = `${window.location.origin}/achievements/cards/${json.data.shareSlug}`;
+        const origin =
+          typeof window !== "undefined" &&
+          !window.location.origin.includes("localhost") &&
+          !window.location.origin.includes("127.0.0.1")
+            ? window.location.origin
+            : "https://www.creativetanks.online";
+        const link = `${origin}/achievements/cards/${json.data.shareSlug}`;
         setShareUrl(link);
       } else {
         alert(json.error || "Could not generate share link");
