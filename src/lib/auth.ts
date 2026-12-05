@@ -1,3 +1,4 @@
+import { cache } from "react";
 import jwt from "jsonwebtoken";
 import bcrypt from "bcryptjs";
 import { cookies } from "next/headers";
@@ -7,6 +8,36 @@ import { AdminUser } from "../models/AdminUser";
 import { Client } from "../models/Client";
 import { TeamMember } from "../models/TeamMember";
 import { AdminRoleSlug, hasPermission, Permission, ROLE_DEFAULT_PERMISSIONS } from "./permissions";
+
+// Short-TTL per-lambda active-user verification cache (eliminates redundant DB round-trips
+// during parallel dashboard fetches while staying fresh within 10s).
+const AUTH_CACHE_TTL_MS = 10_000;
+const sessionVerifyCache = new Map<string, { value: any; expiresAt: number }>();
+
+export function invalidateAuthCache(prefix?: string) {
+  if (!prefix) {
+    sessionVerifyCache.clear();
+    return;
+  }
+  for (const key of sessionVerifyCache.keys()) {
+    if (key.includes(prefix)) sessionVerifyCache.delete(key);
+  }
+}
+
+function getCachedSessionLookup<T>(key: string): T | undefined {
+  const hit = sessionVerifyCache.get(key);
+  if (!hit) return undefined;
+  if (Date.now() > hit.expiresAt) {
+    sessionVerifyCache.delete(key);
+    return undefined;
+  }
+  return hit.value as T;
+}
+
+function setCachedSessionLookup(key: string, value: any) {
+  if (sessionVerifyCache.size > 500) sessionVerifyCache.clear();
+  sessionVerifyCache.set(key, { value, expiresAt: Date.now() + AUTH_CACHE_TTL_MS });
+}
 
 const JWT_SECRET =
   process.env.AUTH_SECRET ||
@@ -67,68 +98,61 @@ export function verifyToken(token: string): SessionUser | null {
   }
 }
 
-export async function getSessionUser(): Promise<SessionUser | null> {
+async function resolveAdminByDecoded(decoded: SessionUser): Promise<SessionUser | null> {
+  if (decoded.id === "default_super_admin") return decoded;
+  const cacheKey = `admin:${decoded.id}`;
+  const cached = getCachedSessionLookup<SessionUser | null>(cacheKey);
+  if (cached !== undefined) return cached;
+
+  try {
+    const db = await connectToDatabase();
+    if (db && isDbConnected()) {
+      const dbUser = await AdminUser.findById(decoded.id)
+        .select("name email role permissions avatar isActive")
+        .lean();
+      if (!dbUser || !dbUser.isActive) {
+        setCachedSessionLookup(cacheKey, null);
+        return null;
+      }
+      const userObj: SessionUser = {
+        id: dbUser._id.toString(),
+        email: dbUser.email,
+        name: dbUser.name,
+        role: dbUser.role as AdminRoleSlug,
+        permissions:
+          dbUser.permissions && dbUser.permissions.length > 0
+            ? dbUser.permissions
+            : ROLE_DEFAULT_PERMISSIONS[dbUser.role as AdminRoleSlug] || [],
+        avatar: dbUser.avatar,
+      };
+      setCachedSessionLookup(cacheKey, userObj);
+      return userObj;
+    }
+  } catch {
+    // transient DB issue: keep JWT validity
+  }
+  return decoded;
+}
+
+export const getSessionUser = cache(async (): Promise<SessionUser | null> => {
   try {
     const cookieStore = await cookies();
     const token = cookieStore.get(AUTH_COOKIE_NAME)?.value;
     if (!token) return null;
     const decoded = verifyToken(token);
     if (!decoded) return null;
-
-    // Verify user is still active in MongoDB when connected
-    const db = await connectToDatabase();
-    if (db && isDbConnected() && decoded.id !== "default_super_admin") {
-      const dbUser = await AdminUser.findById(decoded.id).select("name email role permissions avatar isActive").lean();
-      if (!dbUser || !dbUser.isActive) return null;
-      return {
-        id: dbUser._id.toString(),
-        email: dbUser.email,
-        name: dbUser.name,
-        role: dbUser.role as AdminRoleSlug,
-        permissions:
-          dbUser.permissions && dbUser.permissions.length > 0
-            ? dbUser.permissions
-            : ROLE_DEFAULT_PERMISSIONS[dbUser.role as AdminRoleSlug] || [],
-        avatar: dbUser.avatar,
-      };
-    }
-
-    return decoded;
+    return resolveAdminByDecoded(decoded);
   } catch {
     return null;
   }
-}
+});
 
 export async function getSessionFromRequest(req: NextRequest): Promise<SessionUser | null> {
   const token = req.cookies.get(AUTH_COOKIE_NAME)?.value;
   if (!token) return null;
   const decoded = verifyToken(token);
   if (!decoded) return null;
-
-  try {
-    const db = await connectToDatabase();
-    if (db && isDbConnected() && decoded.id !== "default_super_admin") {
-      const dbUser = await AdminUser.findById(decoded.id)
-        .select("name email role permissions avatar isActive")
-        .lean();
-      if (!dbUser || !dbUser.isActive) return null;
-      return {
-        id: dbUser._id.toString(),
-        email: dbUser.email,
-        name: dbUser.name,
-        role: dbUser.role as AdminRoleSlug,
-        permissions:
-          dbUser.permissions && dbUser.permissions.length > 0
-            ? dbUser.permissions
-            : ROLE_DEFAULT_PERMISSIONS[dbUser.role as AdminRoleSlug] || [],
-        avatar: dbUser.avatar,
-      };
-    }
-  } catch {
-    // fallback to verified JWT if DB check encounters transient issue
-  }
-
-  return decoded;
+  return resolveAdminByDecoded(decoded);
 }
 
 export async function requireAdminApi(
@@ -187,6 +211,11 @@ async function resolveClientByToken(token?: string): Promise<PortalSessionUser |
   if (!token) return null;
   const decoded = verifyPortalToken(token);
   if (!decoded || decoded.portalType !== "client") return null;
+
+  const cacheKey = `client:${decoded.id}`;
+  const cached = getCachedSessionLookup<PortalSessionUser | null>(cacheKey);
+  if (cached !== undefined) return cached;
+
   try {
     const db = await connectToDatabase();
     if (db && isDbConnected()) {
@@ -194,9 +223,10 @@ async function resolveClientByToken(token?: string): Promise<PortalSessionUser |
         .select("name email company avatar accountStatus portalEnabled")
         .lean();
       if (!client || client.accountStatus !== "active" || client.portalEnabled === false) {
+        setCachedSessionLookup(cacheKey, null);
         return null;
       }
-      return {
+      const res: PortalSessionUser = {
         id: client._id.toString(),
         email: client.email,
         name: client.name,
@@ -204,6 +234,8 @@ async function resolveClientByToken(token?: string): Promise<PortalSessionUser |
         avatar: client.avatar,
         portalType: "client",
       };
+      setCachedSessionLookup(cacheKey, res);
+      return res;
     }
   } catch {
     return null;
@@ -215,6 +247,11 @@ async function resolveTeamByToken(token?: string): Promise<PortalSessionUser | n
   if (!token) return null;
   const decoded = verifyPortalToken(token);
   if (!decoded || decoded.portalType !== "team") return null;
+
+  const cacheKey = `team:${decoded.id}`;
+  const cached = getCachedSessionLookup<PortalSessionUser | null>(cacheKey);
+  if (cached !== undefined) return cached;
+
   try {
     const db = await connectToDatabase();
     if (db && isDbConnected()) {
@@ -222,9 +259,10 @@ async function resolveTeamByToken(token?: string): Promise<PortalSessionUser | n
         .select("name email designation username avatar accountStatus")
         .lean();
       if (!member || member.accountStatus !== "active") {
+        setCachedSessionLookup(cacheKey, null);
         return null;
       }
-      return {
+      const res: PortalSessionUser = {
         id: member._id.toString(),
         email: member.email || decoded.email,
         name: member.name,
@@ -233,6 +271,8 @@ async function resolveTeamByToken(token?: string): Promise<PortalSessionUser | n
         avatar: member.avatar,
         portalType: "team",
       };
+      setCachedSessionLookup(cacheKey, res);
+      return res;
     }
   } catch {
     return null;
@@ -240,23 +280,23 @@ async function resolveTeamByToken(token?: string): Promise<PortalSessionUser | n
   return decoded;
 }
 
-export async function getClientSessionUser(): Promise<PortalSessionUser | null> {
+export const getClientSessionUser = cache(async (): Promise<PortalSessionUser | null> => {
   try {
     const cookieStore = await cookies();
     return resolveClientByToken(cookieStore.get(CLIENT_COOKIE_NAME)?.value);
   } catch {
     return null;
   }
-}
+});
 
-export async function getTeamSessionUser(): Promise<PortalSessionUser | null> {
+export const getTeamSessionUser = cache(async (): Promise<PortalSessionUser | null> => {
   try {
     const cookieStore = await cookies();
     return resolveTeamByToken(cookieStore.get(TEAM_COOKIE_NAME)?.value);
   } catch {
     return null;
   }
-}
+});
 
 export async function requireClientApi(
   req: NextRequest

@@ -9,8 +9,14 @@ export default function BackgroundCanvas3D() {
   useEffect(() => {
     const canvas = canvasRef.current;
     if (!canvas) return;
+    if (window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) return;
 
-    const isMobile = window.innerWidth < 768;
+    let cancelled = false;
+    let cleanupFn: (() => void) | undefined;
+
+    const init = () => {
+      if (cancelled) return;
+      const isMobile = window.innerWidth < 768;
     const particleCount = isMobile ? 80 : 180;
 
     const scene = new THREE.Scene();
@@ -101,15 +107,31 @@ export default function BackgroundCanvas3D() {
       renderer.setSize(window.innerWidth, window.innerHeight);
     };
 
-    window.addEventListener("resize", handleResize);
+      window.addEventListener("resize", handleResize);
+
+      cleanupFn = () => {
+        window.removeEventListener("scroll", handleScroll);
+        window.removeEventListener("resize", handleResize);
+        cancelAnimationFrame(animationId);
+        geometry.dispose();
+        material.dispose();
+        renderer.dispose();
+      };
+    };
+
+    const win = window as Window & {
+      requestIdleCallback?: (cb: () => void, opts?: { timeout: number }) => number;
+      cancelIdleCallback?: (id: number) => void;
+    };
+    const idleId = win.requestIdleCallback
+      ? win.requestIdleCallback(init, { timeout: 300 })
+      : window.setTimeout(init, 100);
 
     return () => {
-      window.removeEventListener("scroll", handleScroll);
-      window.removeEventListener("resize", handleResize);
-      cancelAnimationFrame(animationId);
-      geometry.dispose();
-      material.dispose();
-      renderer.dispose();
+      cancelled = true;
+      if (win.cancelIdleCallback) win.cancelIdleCallback(idleId);
+      else clearTimeout(idleId);
+      cleanupFn?.();
     };
   }, []);
 

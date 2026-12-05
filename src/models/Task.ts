@@ -108,4 +108,7 @@ const TaskSchema = new Schema<ITask>(
   { timestamps: true }
 );
 
+TaskSchema.index({ assignedTo: 1, status: 1, dueDate: 1 });
+TaskSchema.index({ projectId: 1, status: 1 });
+
 export const Task: Model<ITask> = mongoose.models.Task || mongoose.model<ITask>("Task", TaskSchema);

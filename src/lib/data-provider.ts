@@ -69,25 +69,28 @@ export async function getProjectBySlug(slug: string): Promise<any | null> {
   return null;
 }
 
-export const getPublicAchievements = unstable_cache(
+const _getPublicAchievementsCached = unstable_cache(
   async (): Promise<any[]> => {
-    try {
-      await ensureDatabaseBootstrapped();
-      const db = await connectToDatabase();
-      if (db && isDbConnected()) {
-        const items = await Achievement.find({ isPublished: true, status: { $ne: "archived" } })
-          .sort({ order: 1, year: -1 })
-          .lean();
-        return JSON.parse(JSON.stringify(items));
-      }
-    } catch (err) {
-      console.warn("MongoDB read failed:", err);
-    }
-    return [];
+    await ensureDatabaseBootstrapped();
+    const db = await connectToDatabase();
+    if (!db || !isDbConnected()) throw new Error("DB not connected");
+    const items = await Achievement.find({ isPublished: true, status: { $ne: "archived" } })
+      .sort({ order: 1, year: -1 })
+      .lean();
+    return JSON.parse(JSON.stringify(items));
   },
   ["public-achievements"],
   { revalidate: 60, tags: ["public-data"] }
 );
+
+export async function getPublicAchievements(): Promise<any[]> {
+  try {
+    return await _getPublicAchievementsCached();
+  } catch (err) {
+    console.warn("MongoDB read failed (getPublicAchievements):", err);
+    return [];
+  }
+}
 
 export async function getAchievementBySlug(slug: string): Promise<any | null> {
   try {
@@ -191,23 +194,27 @@ export const getActivePricingRules = unstable_cache(
   { revalidate: 60, tags: ["public-data"] }
 );
 
-export const getWebsiteSettings = unstable_cache(
+const _getWebsiteSettingsCached = unstable_cache(
   async (): Promise<any> => {
-    try {
-      await ensureDatabaseBootstrapped();
-      const db = await connectToDatabase();
-      if (db && isDbConnected()) {
-        const item = await WebsiteSettings.findOne().lean();
-        if (item) return JSON.parse(JSON.stringify(item));
-      }
-    } catch (err) {
-      console.warn("MongoDB read failed:", err);
-    }
+    await ensureDatabaseBootstrapped();
+    const db = await connectToDatabase();
+    if (!db || !isDbConnected()) throw new Error("DB not connected");
+    const item = await WebsiteSettings.findOne().lean();
+    if (item) return JSON.parse(JSON.stringify(item));
     return INITIAL_SETTINGS;
   },
   ["website-settings"],
   { revalidate: 30, tags: ["public-data"] }
 );
+
+export async function getWebsiteSettings(): Promise<any> {
+  try {
+    return await _getWebsiteSettingsCached();
+  } catch (err) {
+    console.warn("MongoDB read failed (getWebsiteSettings):", err);
+    return INITIAL_SETTINGS;
+  }
+}
 
 export const getPublicTestimonials = unstable_cache(
   async (): Promise<any[]> => {

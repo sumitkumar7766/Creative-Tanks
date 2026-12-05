@@ -252,6 +252,8 @@ const ProjectSchema = new Schema<IProject>(
 );
 
 ProjectSchema.index({ title: "text", shortOverview: "text", industry: "text", clientName: "text" });
+ProjectSchema.index({ visibility: 1, publishStatus: 1, order: 1, createdAt: -1 });
+ProjectSchema.index({ clientId: 1, updatedAt: -1 });
 
 export const Project: Model<IProject> =
   mongoose.models.Project || mongoose.model<IProject>("Project", ProjectSchema);

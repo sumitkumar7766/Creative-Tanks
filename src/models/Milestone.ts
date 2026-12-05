@@ -63,5 +63,7 @@ const MilestoneSchema = new Schema<IMilestone>(
   { timestamps: true }
 );
 
+MilestoneSchema.index({ projectId: 1, clientVisible: 1, sequence: 1 });
+
 export const Milestone: Model<IMilestone> =
   mongoose.models.Milestone || mongoose.model<IMilestone>("Milestone", MilestoneSchema);

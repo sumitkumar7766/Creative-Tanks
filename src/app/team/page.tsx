@@ -1,23 +1,14 @@
 import Link from "next/link";
 import Navbar from "@/components/layout/Navbar";
 import Footer from "@/components/layout/Footer";
-import { connectToDatabase } from "@/lib/mongodb";
-import { TeamMember } from "@/models/TeamMember";
-import { sanitizeTeamMemberForPublic } from "@/lib/team-profile";
+import { getPublicTeamMembers } from "@/lib/data-provider";
+import { optimizeCloudinaryUrl } from "@/lib/cloudinary-url";
 import { MapPin, Sparkles, ArrowUpRight, Trophy, FolderGit2, CheckCircle2 } from "lucide-react";
 
 export const dynamic = "force-dynamic";
 
 export default async function PublicTeamDirectoryPage() {
-  await connectToDatabase();
-  const rawMembers = await TeamMember.find({ isVisible: true, profileApproved: { $ne: false } })
-    .select("-passwordHash -email -phone")
-    .sort({ order: 1, name: 1 })
-    .lean();
-
-  const members = rawMembers
-    .map((m) => sanitizeTeamMemberForPublic(m))
-    .filter((m): m is NonNullable<typeof m> => Boolean(m));
+  const members = await getPublicTeamMembers();
 
   return (
     <div className="min-h-screen flex flex-col bg-[#08090D] text-[#F5F7FA]">
@@ -68,8 +59,9 @@ export default async function PublicTeamDirectoryPage() {
                       <div className="flex items-start justify-between gap-3">
                         <div className="flex items-center gap-3.5">
                           <img
-                            src={m.avatar || "/images/logo.png"}
+                            src={optimizeCloudinaryUrl(m.avatar, 240) || "/images/logo.png"}
                             alt={m.name}
+                            loading="lazy"
                             className="h-16 w-16 rounded-2xl object-cover border border-white/15 bg-slate-800"
                           />
                           <div>

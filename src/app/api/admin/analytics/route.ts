@@ -30,82 +30,102 @@ export async function GET(req: NextRequest) {
     const since = new Date(now.getTime() - days * 24 * 60 * 60 * 1000);
 
     const [
-      totalProjects,
-      liveProjects,
+      projectFacet,
       publishedAchievements,
-      totalEnquiries,
-      newEnquiries,
+      enquiryFacet,
       convertedClients,
-      enquiriesByStatus,
-      enquiriesBySource,
-      projectsByCategory,
-      enquiriesTimeline,
-      eventCounts,
-      topViewedProjects,
-      recentEnquiries,
-      recentProjects,
+      analyticsFacet,
       recentActivity,
-      pipelineAgg,
     ] = await Promise.all([
-      Project.countDocuments(),
-      Project.countDocuments({ status: "live" }),
-      Achievement.countDocuments({ isPublished: true }),
-      Enquiry.countDocuments({ archived: { $ne: true } }),
-      Enquiry.countDocuments({ status: "new", archived: { $ne: true } }),
-      Client.countDocuments({ status: { $ne: "archived" } }),
-      Enquiry.aggregate([
-        { $match: { archived: { $ne: true } } },
-        { $group: { _id: "$status", count: { $sum: 1 } } },
-      ]),
-      Enquiry.aggregate([
-        { $match: { archived: { $ne: true } } },
-        { $group: { _id: "$source", count: { $sum: 1 } } },
-      ]),
-      Project.aggregate([{ $group: { _id: "$category", count: { $sum: 1 } } }]),
-      Enquiry.aggregate([
-        { $match: { createdAt: { $gte: since }, archived: { $ne: true } } },
+      Project.aggregate([
         {
-          $group: {
-            _id: { $dateToString: { format: days > 90 ? "%Y-%m" : "%Y-%m-%d", date: "$createdAt" } },
-            count: { $sum: 1 },
-            value: { $sum: "$estimatedPrice" },
+          $facet: {
+            total: [{ $count: "c" }],
+            live: [{ $match: { status: "live" } }, { $count: "c" }],
+            byCategory: [{ $group: { _id: "$category", count: { $sum: 1 } } }],
+            recent: [
+              { $sort: { updatedAt: -1 } },
+              { $limit: 5 },
+              { $project: { title: 1, slug: 1, coverImage: 1, projectType: 1, status: 1, updatedAt: 1 } },
+            ],
           },
         },
-        { $sort: { _id: 1 } },
       ]),
-      AnalyticsEvent.aggregate([
-        { $match: { createdAt: { $gte: since } } },
-        { $group: { _id: "$eventType", count: { $sum: 1 } } },
-      ]),
-      AnalyticsEvent.aggregate([
-        { $match: { eventType: "project_view", entitySlug: { $exists: true, $ne: null } } },
-        { $group: { _id: "$entitySlug", views: { $sum: 1 } } },
-        { $sort: { views: -1 } },
-        { $limit: 5 },
-      ]),
-      Enquiry.find({ archived: { $ne: true } })
-        .sort({ createdAt: -1 })
-        .limit(6)
-        .select("enquiryId name serviceCategory budget estimatedPrice status createdAt")
-        .lean(),
-      Project.find()
-        .sort({ updatedAt: -1 })
-        .limit(5)
-        .select("title slug coverImage projectType status updatedAt")
-        .lean(),
-      ActivityLog.find().sort({ createdAt: -1 }).limit(8).lean(),
+      Achievement.countDocuments({ isPublished: true }),
       Enquiry.aggregate([
-        { $match: { archived: { $ne: true }, estimatedPrice: { $gt: 0 } } },
-        { $group: { _id: null, totalValue: { $sum: "$estimatedPrice" } } },
+        { $match: { archived: { $ne: true } } },
+        {
+          $facet: {
+            total: [{ $count: "c" }],
+            newCount: [{ $match: { status: "new" } }, { $count: "c" }],
+            byStatus: [{ $group: { _id: "$status", count: { $sum: 1 } } }],
+            bySource: [{ $group: { _id: "$source", count: { $sum: 1 } } }],
+            timeline: [
+              { $match: { createdAt: { $gte: since } } },
+              {
+                $group: {
+                  _id: { $dateToString: { format: days > 90 ? "%Y-%m" : "%Y-%m-%d", date: "$createdAt" } },
+                  count: { $sum: 1 },
+                  value: { $sum: "$estimatedPrice" },
+                },
+              },
+              { $sort: { _id: 1 } },
+            ],
+            pipelineValue: [
+              { $match: { estimatedPrice: { $gt: 0 } } },
+              { $group: { _id: null, totalValue: { $sum: "$estimatedPrice" } } },
+            ],
+            recent: [
+              { $sort: { createdAt: -1 } },
+              { $limit: 6 },
+              { $project: { enquiryId: 1, name: 1, serviceCategory: 1, budget: 1, estimatedPrice: 1, status: 1, createdAt: 1 } },
+            ],
+          },
+        },
       ]),
+      Client.countDocuments({ status: { $ne: "archived" } }),
+      AnalyticsEvent.aggregate([
+        {
+          $facet: {
+            eventCounts: [
+              { $match: { createdAt: { $gte: since } } },
+              { $group: { _id: "$eventType", count: { $sum: 1 } } },
+            ],
+            topViewed: [
+              { $match: { eventType: "project_view", entitySlug: { $exists: true, $ne: null } } },
+              { $group: { _id: "$entitySlug", views: { $sum: 1 } } },
+              { $sort: { views: -1 } },
+              { $limit: 5 },
+            ],
+          },
+        },
+      ]),
+      ActivityLog.find().sort({ createdAt: -1 }).limit(8).lean(),
     ]);
+
+    const pf = projectFacet[0] || {};
+    const totalProjects = pf.total?.[0]?.c || 0;
+    const liveProjects = pf.live?.[0]?.c || 0;
+    const projectsByCategory = pf.byCategory || [];
+    const recentProjects = pf.recent || [];
+
+    const ef = enquiryFacet[0] || {};
+    const totalEnquiries = ef.total?.[0]?.c || 0;
+    const newEnquiries = ef.newCount?.[0]?.c || 0;
+    const enquiriesByStatus = ef.byStatus || [];
+    const enquiriesBySource = ef.bySource || [];
+    const enquiriesTimeline = ef.timeline || [];
+    const totalPipelineValue = ef.pipelineValue?.[0]?.totalValue || 0;
+    const recentEnquiries = ef.recent || [];
+
+    const af = analyticsFacet[0] || {};
+    const eventCounts = af.eventCounts || [];
+    const topViewedProjects = af.topViewed || [];
 
     const eventsMap: Record<string, number> = {};
     for (const ev of eventCounts) {
       eventsMap[ev._id] = ev.count;
     }
-
-    const totalPipelineValue = pipelineAgg[0]?.totalValue || 0;
 
     return NextResponse.json({
       success: true,

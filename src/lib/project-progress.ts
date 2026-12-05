@@ -1,3 +1,4 @@
+import { after } from "next/server";
 import { revalidatePath, revalidateTag } from "next/cache";
 import { Project } from "../models/Project";
 import { Milestone } from "../models/Milestone";
@@ -122,9 +123,10 @@ export async function sendPortalNotification(params: {
     isRead: false,
   }).catch(() => null);
 
-  // Fire-and-forget Resend email delivery without blocking app actions
+  // Run Resend email delivery using Next.js after() so Vercel serverless functions
+  // complete post-response email work cleanly without delaying the HTTP response.
   if (!params.skipEmail) {
-    void (async () => {
+    const dispatchEmail = async () => {
       try {
         const { getEmailConfig } = await import("@/lib/email/email-config");
         const { sendAdminNotification, sendEmail } = await import("@/lib/email/email-service");
@@ -205,7 +207,13 @@ export async function sendPortalNotification(params: {
       } catch {
         // Email failures must never break core application operations
       }
-    })();
+    };
+
+    try {
+      after(dispatchEmail);
+    } catch {
+      void dispatchEmail();
+    }
   }
 
   return notif;

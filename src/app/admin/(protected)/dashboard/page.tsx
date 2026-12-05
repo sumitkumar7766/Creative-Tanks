@@ -2,6 +2,7 @@
 
 import React, { useState, useEffect } from "react";
 import Link from "next/link";
+import dynamic from "next/dynamic";
 import {
   FolderGit2,
   Globe,
@@ -17,11 +18,19 @@ import {
   CheckCircle2,
   AlertTriangle,
 } from "lucide-react";
-import {
-  EnquiriesLineChart,
-  DonutDistributionChart,
-  HorizontalBarChart,
-} from "@/components/admin/DashboardCharts";
+
+const EnquiriesLineChart = dynamic(
+  () => import("@/components/admin/DashboardCharts").then((m) => m.EnquiriesLineChart),
+  { ssr: false, loading: () => <div className="h-56 rounded-xl bg-[#0D1016] animate-pulse" /> }
+);
+const DonutDistributionChart = dynamic(
+  () => import("@/components/admin/DashboardCharts").then((m) => m.DonutDistributionChart),
+  { ssr: false, loading: () => <div className="h-56 rounded-xl bg-[#0D1016] animate-pulse" /> }
+);
+const HorizontalBarChart = dynamic(
+  () => import("@/components/admin/DashboardCharts").then((m) => m.HorizontalBarChart),
+  { ssr: false, loading: () => <div className="h-56 rounded-xl bg-[#0D1016] animate-pulse" /> }
+);
 
 export default function AdminDashboardPage() {
   const [range, setRange] = useState("30d");
