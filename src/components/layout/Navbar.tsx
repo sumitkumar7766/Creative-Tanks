@@ -82,7 +82,7 @@ export default function Navbar() {
           : "bg-transparent py-4 sm:py-5"
       }`}
     >
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div className="w-full max-w-[1680px] mx-auto px-4 sm:px-8 lg:px-12">
         <div className="flex items-center justify-between">
           {/* Brand Logo */}
           <Link href="/" className="flex items-center gap-3 group">
@@ -192,13 +192,18 @@ export default function Navbar() {
           </nav>
 
           {/* Right Action Buttons */}
-          <div className="hidden sm:flex items-center gap-3">
+          <div className="hidden sm:flex items-center gap-2">
             <Link
-              href="/build-your-project"
-              className="text-xs uppercase tracking-wider font-semibold text-slate-300 hover:text-white px-3 py-2 transition-colors flex items-center gap-1.5"
+              href="/client/login"
+              className="text-xs font-semibold text-slate-300 hover:text-white px-3 py-2 rounded-full border border-white/10 bg-white/5 hover:border-[#FF6B35]/40 transition-colors"
             >
-              <Sparkles className="w-3.5 h-3.5 text-[#FF6B35]" />
-              <span>3D Builder</span>
+              Client Portal
+            </Link>
+            <Link
+              href="/team/login"
+              className="text-xs font-semibold text-slate-300 hover:text-white px-3 py-2 rounded-full border border-white/10 bg-white/5 hover:border-[#FF6B35]/40 transition-colors"
+            >
+              Team Workspace
             </Link>
             <Link
               href="/build-your-project"
@@ -301,6 +306,22 @@ export default function Navbar() {
                 <Sparkles className="w-4 h-4" />
                 <span>Build Your Project (3D)</span>
               </Link>
+              <div className="grid grid-cols-2 gap-3">
+                <Link
+                  href="/client/login"
+                  onClick={() => setMobileMenuOpen(false)}
+                  className="text-center py-2.5 rounded-xl font-semibold text-xs text-slate-200 border border-white/10 bg-white/5"
+                >
+                  Client Portal
+                </Link>
+                <Link
+                  href="/team/login"
+                  onClick={() => setMobileMenuOpen(false)}
+                  className="text-center py-2.5 rounded-xl font-semibold text-xs text-slate-200 border border-white/10 bg-white/5"
+                >
+                  Team Workspace
+                </Link>
+              </div>
               <div className="flex items-center justify-between gap-3">
                 <Link
                   href="/contact"

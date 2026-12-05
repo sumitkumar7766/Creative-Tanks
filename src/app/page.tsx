@@ -96,7 +96,7 @@ export default async function HomePage() {
         {/* ============================================================ */}
         {/* HERO SECTION - Faithfully Matching Reference Image           */}
         {/* ============================================================ */}
-        <section className="relative px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto pt-4 sm:pt-8 pb-12 sm:pb-20">
+        <section className="relative px-4 sm:px-8 lg:px-12 max-w-[1680px] mx-auto pt-4 sm:pt-8 pb-12 sm:pb-20">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-4 items-center">
             {/* Left Column: Headlines & CTA */}
             <div className="lg:col-span-6 space-y-5 sm:space-y-6 text-left">
@@ -239,7 +239,7 @@ export default async function HomePage() {
         {/* ============================================================ */}
         {/* SERVICES SECTION - Matching Reference Image                  */}
         {/* ============================================================ */}
-        <section className="relative px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto py-12 sm:py-16">
+        <section className="relative px-4 sm:px-8 lg:px-12 max-w-[1680px] mx-auto py-12 sm:py-16">
           <div className="flex flex-col sm:flex-row items-start sm:items-end justify-between gap-4 mb-8 sm:mb-10">
             <div>
               <span className="text-xs font-bold uppercase tracking-widest text-[#FF6B35] flex items-center gap-1.5">
@@ -317,7 +317,7 @@ export default async function HomePage() {
         {/* ============================================================ */}
         {/* ACHIEVEMENTS SECTION - Matching Reference Image              */}
         {/* ============================================================ */}
-        <section className="relative px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto py-12 sm:py-16">
+        <section className="relative px-4 sm:px-8 lg:px-12 max-w-[1680px] mx-auto py-12 sm:py-16">
           <div className="flex flex-col sm:flex-row items-start sm:items-end justify-between gap-4 mb-8 sm:mb-10">
             <div>
               <span className="text-xs font-bold uppercase tracking-widest text-[#FF6B35] flex items-center gap-1.5">
@@ -407,7 +407,7 @@ export default async function HomePage() {
         {/* ============================================================ */}
         {/* FEATURED PROJECTS - Matching Reference Image                 */}
         {/* ============================================================ */}
-        <section className="relative px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto py-12 sm:py-16">
+        <section className="relative px-4 sm:px-8 lg:px-12 max-w-[1680px] mx-auto py-12 sm:py-16">
           <div className="flex flex-col sm:flex-row items-start sm:items-end justify-between gap-4 mb-8 sm:mb-10">
             <div>
               <span className="text-xs font-bold uppercase tracking-widest text-[#FF6B35] flex items-center gap-1.5">
@@ -522,7 +522,7 @@ export default async function HomePage() {
         {/* ============================================================ */}
         {/* FLEXIBLE PRICING SECTION - Matching Reference Image          */}
         {/* ============================================================ */}
-        <section className="relative px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto py-12 sm:py-16">
+        <section className="relative px-4 sm:px-8 lg:px-12 max-w-[1680px] mx-auto py-12 sm:py-16">
           <div className="mb-8 sm:mb-10 text-left">
             <h2 className="text-2xl sm:text-4xl font-extrabold tracking-tight text-white">
               Flexible Pricing for Every Idea.
@@ -611,7 +611,7 @@ export default async function HomePage() {
         {/* TESTIMONIALS SECTION                                         */}
         {/* ============================================================ */}
         {testimonials && testimonials.length > 0 && (
-          <section className="relative px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto py-12 sm:py-16">
+          <section className="relative px-4 sm:px-8 lg:px-12 max-w-[1680px] mx-auto py-12 sm:py-16">
             <div className="text-center max-w-2xl mx-auto mb-8 sm:mb-12">
               <span className="text-xs font-bold uppercase tracking-widest text-[#FF6B35]">
                 Verified Client Reviews
@@ -661,7 +661,7 @@ export default async function HomePage() {
         {/* ============================================================ */}
         {/* FINAL CINEMATIC CALL TO ACTION                               */}
         {/* ============================================================ */}
-        <section className="relative px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto py-16 sm:py-20">
+        <section className="relative px-4 sm:px-8 lg:px-12 max-w-[1680px] mx-auto py-16 sm:py-20">
           <div className="relative rounded-3xl bg-gradient-to-r from-[#180C07] via-[#12151E] to-[#08090D] border border-[#FF6B35]/40 p-6 sm:p-12 lg:p-16 text-center overflow-hidden shadow-2xl shadow-[#FF6B35]/15">
             <div className="absolute top-0 right-0 w-80 h-80 bg-[#FF6B35]/20 blur-3xl pointer-events-none" />
 
