@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useState } from "react";
-import { UserPlus, Crown, Shield, Trash2, CheckCircle2, Clock } from "lucide-react";
+import { UserPlus, Crown, Shield, Trash2, CheckCircle2, Clock, Pencil, X } from "lucide-react";
 import { WorkspaceMode } from "./event-types";
 
 export function EventTeamTab({
@@ -28,6 +28,15 @@ export function EventTeamTab({
   const [canAssignTasks, setCanAssignTasks] = useState(false);
   const [showHistorical, setShowHistorical] = useState(false);
   const [submitting, setSubmitting] = useState(false);
+  const [editingId, setEditingId] = useState<string | null>(null);
+  const [editForm, setEditForm] = useState({
+    role: "",
+    responsibilities: "",
+    status: "Active",
+    isTeamLeader: false,
+    isCoordinator: false,
+    canAssignTasks: false,
+  });
 
   const visibleMembers = memberships.filter((m) =>
     showHistorical ? true : m.status !== "Removed"
@@ -255,15 +264,37 @@ export function EventTeamTab({
             )}
 
             {mode === "admin" && m.status !== "Removed" && (
-              <div className="pt-2 border-t border-white/10 flex flex-wrap items-center justify-between gap-2 text-[11px]">
-                <div className="flex items-center gap-3 text-slate-300">
-                  <button
-                    type="button"
-                    onClick={() => updateMember(m._id, { isTeamLeader: !m.isTeamLeader })}
-                    className="hover:text-amber-300"
-                  >
-                    {m.isTeamLeader ? "Unset Leader" : "Make Leader"}
-                  </button>
+              <div className="pt-2 border-t border-white/10 space-y-3">
+                <div className="flex flex-wrap items-center justify-between gap-2 text-[11px]">
+                  <div className="flex flex-wrap items-center gap-3 text-slate-300">
+                    <button
+                      type="button"
+                      onClick={() => {
+                        if (editingId === m._id) {
+                          setEditingId(null);
+                        } else {
+                          setEditingId(m._id);
+                          setEditForm({
+                            role: m.role || "Full Stack Developer",
+                            responsibilities: m.responsibilities || "",
+                            status: m.status || "Active",
+                            isTeamLeader: Boolean(m.isTeamLeader),
+                            isCoordinator: Boolean(m.isCoordinator),
+                            canAssignTasks: Boolean(m.permissions?.canAssignTasks),
+                          });
+                        }
+                      }}
+                      className="inline-flex items-center gap-1 text-[#FF6B2C] hover:text-white font-semibold"
+                    >
+                      <Pencil className="w-3 h-3" /> {editingId === m._id ? "Close Edit" : "Edit"}
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => updateMember(m._id, { isTeamLeader: !m.isTeamLeader })}
+                      className="hover:text-amber-300"
+                    >
+                      {m.isTeamLeader ? "Unset Leader" : "Make Leader"}
+                    </button>
                   <button
                     type="button"
                     onClick={() =>
@@ -286,6 +317,94 @@ export function EventTeamTab({
                 >
                   <Trash2 className="w-3 h-3" /> Remove
                 </button>
+                </div>
+
+                {editingId === m._id && (
+                  <div className="p-3 rounded-xl bg-[#08090D] border border-[#FF6B2C]/35 space-y-2.5 text-xs">
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                      <input
+                        value={editForm.role}
+                        onChange={(e) => setEditForm({ ...editForm, role: e.target.value })}
+                        placeholder="Role (e.g. Full Stack Developer)"
+                        className="rounded-lg bg-[#121720] border border-white/10 px-2.5 py-1.5 text-xs text-white"
+                      />
+                      <select
+                        value={editForm.status}
+                        onChange={(e) => setEditForm({ ...editForm, status: e.target.value })}
+                        className="rounded-lg bg-[#121720] border border-white/10 px-2.5 py-1.5 text-xs text-white"
+                      >
+                        <option value="Invited">Invited</option>
+                        <option value="Active">Active</option>
+                        <option value="Completed">Completed</option>
+                        <option value="Declined">Declined</option>
+                      </select>
+                    </div>
+                    <input
+                      value={editForm.responsibilities}
+                      onChange={(e) => setEditForm({ ...editForm, responsibilities: e.target.value })}
+                      placeholder="Key responsibilities..."
+                      className="w-full rounded-lg bg-[#121720] border border-white/10 px-2.5 py-1.5 text-xs text-white"
+                    />
+                    <div className="flex flex-wrap gap-4 text-[11px] text-slate-300">
+                      <label className="inline-flex items-center gap-1.5 cursor-pointer">
+                        <input
+                          type="checkbox"
+                          checked={editForm.isTeamLeader}
+                          onChange={(e) => setEditForm({ ...editForm, isTeamLeader: e.target.checked })}
+                          className="accent-[#FF6B2C]"
+                        />
+                        Team Leader
+                      </label>
+                      <label className="inline-flex items-center gap-1.5 cursor-pointer">
+                        <input
+                          type="checkbox"
+                          checked={editForm.isCoordinator}
+                          onChange={(e) => setEditForm({ ...editForm, isCoordinator: e.target.checked })}
+                          className="accent-[#FF6B2C]"
+                        />
+                        Coordinator
+                      </label>
+                      <label className="inline-flex items-center gap-1.5 cursor-pointer">
+                        <input
+                          type="checkbox"
+                          checked={editForm.canAssignTasks}
+                          onChange={(e) => setEditForm({ ...editForm, canAssignTasks: e.target.checked })}
+                          className="accent-[#FF6B2C]"
+                        />
+                        Peer Task Assign
+                      </label>
+                    </div>
+                    <div className="flex justify-end gap-2 pt-1">
+                      <button
+                        type="button"
+                        onClick={() => setEditingId(null)}
+                        className="px-3 py-1.5 rounded-lg bg-white/5 text-slate-300 hover:text-white text-[11px] font-semibold inline-flex items-center gap-1"
+                      >
+                        <X className="w-3 h-3" /> Cancel
+                      </button>
+                      <button
+                        type="button"
+                        onClick={async () => {
+                          await updateMember(m._id, {
+                            role: editForm.role,
+                            responsibilities: editForm.responsibilities,
+                            status: editForm.status,
+                            isTeamLeader: editForm.isTeamLeader,
+                            isCoordinator: editForm.isCoordinator,
+                            permissions: {
+                              ...(m.permissions || {}),
+                              canAssignTasks: editForm.canAssignTasks,
+                            },
+                          });
+                          setEditingId(null);
+                        }}
+                        className="px-3 py-1.5 rounded-lg bg-[#FF6B2C] hover:bg-[#ff7f47] text-white text-[11px] font-bold"
+                      >
+                        Save Changes
+                      </button>
+                    </div>
+                  </div>
+                )}
               </div>
             )}
           </div>
