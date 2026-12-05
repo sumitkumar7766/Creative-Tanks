@@ -17,7 +17,7 @@ export interface EmailRuntimeConfig {
 export function getEmailConfig(): EmailRuntimeConfig {
   const apiKey = process.env.RESEND_API_KEY || "";
   const from =
-    process.env.EMAIL_FROM || "Creative Tanks <notifications@creativetanks.com>";
+    process.env.EMAIL_FROM || "Creative Tanks <notifications@creativetanks.online>";
   const adminEmail = process.env.ADMIN_NOTIFICATION_EMAIL || "";
   const siteUrl = getSiteUrl();
 
