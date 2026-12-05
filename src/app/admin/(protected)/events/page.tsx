@@ -15,6 +15,7 @@ import {
   ArrowUpRight,
   X,
   Upload,
+  Trash2,
 } from "lucide-react";
 import { EVENT_CATEGORIES, fmtDate, uploadEventAsset } from "@/components/events/event-types";
 
@@ -30,6 +31,22 @@ export default function AdminEventsPage() {
   const [search, setSearch] = useState("");
   const [viewMode, setViewMode] = useState<"card" | "table">("card");
   const [createOpen, setCreateOpen] = useState(false);
+
+  async function handleDeleteEvent(ev: any) {
+    if (!window.confirm(`Delete "${ev.name}" permanently? This cannot be undone.`)) return;
+    try {
+      const res = await fetch(`/api/admin/events/${ev._id}`, { method: "DELETE" });
+      const json = await res.json();
+      if (!res.ok || !json.success) {
+        showToast(json.error || "Failed to delete event", "error");
+        return;
+      }
+      showToast("Event deleted");
+      setEvents((prev) => prev.filter((item) => item._id !== ev._id));
+    } catch {
+      showToast("Network error while deleting event", "error");
+    }
+  }
 
   const [form, setForm] = useState({
     name: "",
@@ -354,7 +371,22 @@ export default function AdminEventsPage() {
                   <Users className="w-3.5 h-3.5 text-[#FF6B2C]" />
                   {ev.teamCount} ({ev.teamLeaderName})
                 </span>
-                <span>{ev.pendingTasks} pending tasks</span>
+                <div className="flex items-center gap-3">
+                  <span>{ev.pendingTasks} pending tasks</span>
+                  <button
+                    type="button"
+                    onClick={(e) => {
+                      e.preventDefault();
+                      e.stopPropagation();
+                      handleDeleteEvent(ev);
+                    }}
+                    title="Delete Event"
+                    className="inline-flex items-center gap-1 text-rose-400 hover:text-rose-300 font-semibold"
+                  >
+                    <Trash2 className="w-3.5 h-3.5" />
+                    Delete
+                  </button>
+                </div>
               </div>
             </Link>
           ))}
@@ -386,12 +418,22 @@ export default function AdminEventsPage() {
                   <td className="p-3.5 font-bold text-[#FF6B2C]">{ev.calculatedProgress || 0}%</td>
                   <td className="p-3.5 uppercase text-[11px] text-slate-300">{ev.status}</td>
                   <td className="p-3.5 text-right">
-                    <Link
-                      href={`/admin/events/${ev._id}`}
-                      className="px-3 py-1 rounded-lg bg-[#FF6B2C]/15 text-[#FF6B2C] font-bold"
-                    >
-                      Open
-                    </Link>
+                    <div className="inline-flex items-center gap-2">
+                      <Link
+                        href={`/admin/events/${ev._id}`}
+                        className="px-3 py-1 rounded-lg bg-[#FF6B2C]/15 text-[#FF6B2C] font-bold"
+                      >
+                        Open
+                      </Link>
+                      <button
+                        type="button"
+                        onClick={() => handleDeleteEvent(ev)}
+                        title="Delete Event"
+                        className="px-2.5 py-1 rounded-lg bg-rose-500/15 text-rose-400 hover:text-rose-300 font-bold inline-flex items-center gap-1"
+                      >
+                        <Trash2 className="w-3 h-3" /> Delete
+                      </button>
+                    </div>
                   </td>
                 </tr>
               ))}
