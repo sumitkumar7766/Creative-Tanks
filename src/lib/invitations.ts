@@ -36,7 +36,11 @@ export async function issueAccountInvitation(params: {
     createdBy,
   });
 
-  const baseUrl = getSiteUrl();
+  const resolvedSiteUrl = getSiteUrl();
+  const baseUrl =
+    resolvedSiteUrl.includes("localhost") || resolvedSiteUrl.includes("127.0.0.1")
+      ? (process.env.PRODUCTION_SITE_URL || "https://creativetanks.online").replace(/\/+$/, "")
+      : resolvedSiteUrl;
   const path = userType === "client" ? "/client/activate" : "/team/activate";
   const activationUrl = `${baseUrl}${path}?token=${rawToken}`;
 

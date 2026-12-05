@@ -338,7 +338,11 @@ export default function AdminTeamPage() {
                         const j = await res.json();
                         if (j.success) {
                           navigator.clipboard?.writeText(j.data.activationUrl).catch(() => {});
-                          showToast(`Invite ready & copied! (${j.data.accountStatus})`);
+                          showToast(
+                            j.data.emailSent
+                              ? `Invite emailed & URL copied! (${j.data.activationUrl})`
+                              : `URL copied! ${j.message || ""}`
+                          );
                           loadTeam();
                         } else showToast(j.error || "Invite failed", "error");
                       }}

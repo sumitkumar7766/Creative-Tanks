@@ -66,8 +66,9 @@ export async function POST(req: NextRequest) {
               relatedUserId: target._id.toString(),
               relatedEntityType: "client",
               relatedEntityId: target._id.toString(),
+              skipDevGuard: true,
             }
-          ).catch(() => ({ sent: false }))
+          ).catch((err) => ({ sent: false, error: err?.message }))
         : await sendTeamNotification(
             target.email,
             "team-invitation",
@@ -81,8 +82,9 @@ export async function POST(req: NextRequest) {
               relatedUserId: target._id.toString(),
               relatedEntityType: "team",
               relatedEntityId: target._id.toString(),
+              skipDevGuard: true,
             }
-          ).catch(() => ({ sent: false }));
+          ).catch((err) => ({ sent: false, error: err?.message }));
 
     await logActivity({
       user: auth.user,
@@ -96,8 +98,8 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({
       success: true,
       message: emailRes.sent
-        ? "Invitation email sent via Resend!"
-        : "Secure activation link generated (configure RESEND_API_KEY to auto-email).",
+        ? `Invitation email sent to ${target.email} via Resend!`
+        : `Activation link generated (${(emailRes as any).error || "configure RESEND_API_KEY to auto-email"}).`,
       data: {
         activationUrl,
         expiresAt,

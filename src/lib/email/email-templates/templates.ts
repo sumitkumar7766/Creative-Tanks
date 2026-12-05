@@ -115,44 +115,52 @@ export function buildEmailFromTemplate<T extends EmailTemplateName>(
 
     case "team-invitation": {
       const d = data as TemplatePayloadMap["team-invitation"];
+      const portalBase = d.activationUrl.startsWith("http")
+        ? new URL(d.activationUrl).origin
+        : siteUrl;
       const rendered = renderBaseEmailTemplate({
         badge: "Team Invite",
-        heading: "Activate Your Creative Tanks Team Workspace",
+        heading: "You're Invited to Creative Tanks Team Workspace",
         recipientName: d.recipientName,
         intro:
-          "An administrator has invited you to join the Creative Tanks Team Workspace. Use the secure activation link below to set your password and access your tasks, events, and profile.",
+          "Welcome to Creative Tanks! An administrator has created your Team Workspace account. Click the button below to set your personal password, activate your account, and sign in to access your assigned projects, tasks, and events.",
         details: [
           { label: "Role / Designation", value: d.designation || "Team Member" },
+          { label: "Workspace Login URL", value: `${portalBase}/team/login` },
           { label: "Link Validity", value: d.expiresIn || "48 hours (single use)" },
         ],
-        ctaLabel: "Activate Team Account",
+        ctaLabel: "Set Password & Activate Account",
         ctaUrl: d.activationUrl,
         securityNotice:
           "For your security, this activation link can only be used once and expires automatically. Never share it with anyone.",
-        siteUrl,
+        siteUrl: portalBase,
       });
-      return { subject: "Activate your Creative Tanks Team Workspace account", ...rendered };
+      return { subject: "Set your password & activate your Creative Tanks Team account", ...rendered };
     }
 
     case "client-invitation": {
       const d = data as TemplatePayloadMap["client-invitation"];
+      const portalBase = d.activationUrl.startsWith("http")
+        ? new URL(d.activationUrl).origin
+        : siteUrl;
       const rendered = renderBaseEmailTemplate({
         badge: "Client Portal",
         heading: "Welcome to the Creative Tanks Client Portal",
         recipientName: d.recipientName,
         intro:
-          "Your dedicated Creative Tanks Client Portal account is ready. Activate your account to track project milestones, deliverables, updates, and files in real time.",
+          "Your dedicated Creative Tanks Client Portal account is ready. Click the button below to set your password and activate your account to track project milestones, deliverables, updates, and files in real time.",
         details: [
           ...(d.company ? [{ label: "Organization", value: d.company }] : []),
+          { label: "Client Login URL", value: `${portalBase}/client/login` },
           { label: "Invitation Expires", value: d.expiresIn || "48 hours (single use)" },
         ],
-        ctaLabel: "Activate Client Portal",
+        ctaLabel: "Set Password & Activate Portal",
         ctaUrl: d.activationUrl,
         securityNotice:
           "Creative Tanks never sends plaintext passwords over email. Use the secure one-time link above to create your own password.",
-        siteUrl,
+        siteUrl: portalBase,
       });
-      return { subject: "Activate your Creative Tanks Client Portal account", ...rendered };
+      return { subject: "Set your password & activate your Creative Tanks Client Portal", ...rendered };
     }
 
     case "task-assigned": {
