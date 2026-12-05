@@ -13,12 +13,17 @@ import MaintenanceScreen from "@/components/shared/MaintenanceScreen";
 import AnalyticsTracker from "@/components/shared/AnalyticsTracker";
 import TrustRatingsModal from "@/components/public/TrustRatingsModal";
 import {
+  CreateShareCardButton,
+  ShareCardMemberInfo,
+} from "@/components/shared/SocialAchievementCardModal";
+import {
   getPublicProjects,
   getPublicAchievements,
   getPublicServices,
   getPublicPackages,
   getWebsiteSettings,
   getPublicTestimonials,
+  getPublicTeamMembers,
 } from "@/lib/data-provider";
 import {
   Trophy,
@@ -45,7 +50,7 @@ import {
 export const dynamic = "force-dynamic";
 
 export default async function HomePage() {
-  const [projects, achievements, services, packages, settings, testimonials] =
+  const [projects, achievements, services, packages, settings, testimonials, teamMembers] =
     await Promise.all([
       getPublicProjects(),
       getPublicAchievements(),
@@ -53,6 +58,7 @@ export default async function HomePage() {
       getPublicPackages(),
       getWebsiteSettings(),
       getPublicTestimonials(),
+      getPublicTeamMembers(),
     ]);
 
   if (settings?.maintenanceMode?.enabled) {
@@ -359,26 +365,99 @@ export default async function HomePage() {
 
               {/* Center: Laurels & Award Cards */}
               <div className="lg:col-span-5 grid grid-cols-2 gap-3 sm:gap-4">
-                {achievements.slice(0, 4).map((ach) => (
-                  <Link
-                    key={ach.slug}
-                    href={`/achievements/${ach.slug}`}
-                    className="p-3.5 sm:p-4 rounded-2xl bg-[#0E1015]/85 hover:bg-[#141722] border border-white/10 hover:border-[#FF6B35]/50 transition-all text-center flex flex-col items-center justify-center space-y-1.5 group"
-                  >
-                    <div className="text-amber-400 text-lg sm:text-xl font-serif">
-                      🪶
+                {achievements.slice(0, 4).map((ach: any) => {
+                  const rawNames = Array.from(
+                    new Set([ach.teamLeader, ...(ach.teamMembers || [])].filter(Boolean))
+                  );
+                  const byId = new Map<string, ShareCardMemberInfo>();
+                  const findProf = (val: string) => {
+                    const norm = String(val || "").trim().toLowerCase();
+                    return (teamMembers || []).find(
+                      (tm: any) =>
+                        tm._id === val ||
+                        String(tm.name || "").trim().toLowerCase() === norm ||
+                        String(tm.username || "").trim().toLowerCase() === norm
+                    );
+                  };
+                  for (const id of ach.teamMemberIds || []) {
+                    const prof = findProf(id);
+                    if (prof) {
+                      byId.set(prof._id, {
+                        id: prof._id,
+                        name: prof.name,
+                        username: prof.username,
+                        designation: prof.designation,
+                        avatar: prof.avatar,
+                        profileUrl: `/team/${prof.username || prof._id}`,
+                        isLeader: prof.name === ach.teamLeader,
+                      });
+                    }
+                  }
+                  for (const nm of rawNames) {
+                    const prof = findProf(nm);
+                    if (prof) {
+                      byId.set(prof._id, {
+                        id: prof._id,
+                        name: prof.name,
+                        username: prof.username,
+                        designation: prof.designation,
+                        avatar: prof.avatar,
+                        profileUrl: `/team/${prof.username || prof._id}`,
+                        isLeader: nm === ach.teamLeader || prof.name === ach.teamLeader,
+                      });
+                    }
+                  }
+                  const matchedLower = new Set(
+                    Array.from(byId.values()).map((m) => m.name.trim().toLowerCase())
+                  );
+                  const unmatched: ShareCardMemberInfo[] = rawNames
+                    .filter((n) => !matchedLower.has(String(n).trim().toLowerCase()))
+                    .map((name) => ({ name: String(name), isLeader: name === ach.teamLeader }));
+                  const resolvedMembers = [...Array.from(byId.values()), ...unmatched];
+
+                  return (
+                    <div
+                      key={ach.slug}
+                      className="p-3.5 sm:p-4 rounded-2xl bg-[#0E1015]/85 hover:bg-[#141722] border border-white/10 hover:border-[#FF6B35]/50 transition-all text-center flex flex-col items-center justify-between space-y-2 group"
+                    >
+                      <Link
+                        href={`/achievements/${ach.slug}`}
+                        className="flex flex-col items-center space-y-1.5"
+                      >
+                        <div className="text-amber-400 text-lg sm:text-xl font-serif">
+                          🪶
+                        </div>
+                        <div className="text-xs font-bold text-white group-hover:text-[#FF6B35] transition-colors leading-tight line-clamp-2">
+                          {ach.title}
+                        </div>
+                        <div className="text-[11px] font-semibold text-amber-400">
+                          {ach.position}
+                        </div>
+                        <div className="text-[10px] text-slate-500 font-mono">
+                          {ach.year}
+                        </div>
+                      </Link>
+                      <CreateShareCardButton
+                        label="Create Card"
+                        className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-[#FF6B2C]/15 hover:bg-[#FF6B2C] border border-[#FF6B2C]/35 text-[#FF6B2C] hover:text-white text-[10px] font-bold transition-colors"
+                        achievement={{
+                          id: String(ach._id || ""),
+                          title: ach.title,
+                          eventName: ach.eventName,
+                          organizer: ach.organizer,
+                          position: ach.position,
+                          prizeAmount: ach.prizeAmount,
+                          year: ach.year,
+                          category: ach.category,
+                          description: ach.description,
+                          technologies: ach.technologies,
+                          shareUrl: `/achievements/${ach.slug}`,
+                          members: resolvedMembers,
+                        }}
+                      />
                     </div>
-                    <div className="text-xs font-bold text-white group-hover:text-[#FF6B35] transition-colors leading-tight line-clamp-2">
-                      {ach.title}
-                    </div>
-                    <div className="text-[11px] font-semibold text-amber-400">
-                      {ach.position}
-                    </div>
-                    <div className="text-[10px] text-slate-500 font-mono">
-                      {ach.year}
-                    </div>
-                  </Link>
-                ))}
+                  );
+                })}
               </div>
 
               {/* Right: 3D Layered Certificates Display */}

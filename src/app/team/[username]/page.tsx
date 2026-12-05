@@ -1,5 +1,10 @@
 import Link from "next/link";
 import ProfileAvatarLightbox from "@/components/team/ProfileAvatarLightbox";
+import {
+  CreateShareCardButton,
+  ShareCardMemberInfo,
+} from "@/components/shared/SocialAchievementCardModal";
+import { getPublicTeamMembers } from "@/lib/data-provider";
 import { notFound } from "next/navigation";
 import mongoose from "mongoose";
 import Navbar from "@/components/layout/Navbar";
@@ -82,19 +87,91 @@ export default async function PublicTeamMemberProfilePage({
     notFound();
   }
 
-  const [agencyProjects, agencyAchievements] = await Promise.all([
+  const [agencyProjects, agencyAchievements, allPublicMembers] = await Promise.all([
     Project.find({ assignedTeamIds: rawMember._id, isVisible: true })
       .select(
         "title slug summary category thumbnailUrl liveUrl githubUrl techStack",
       )
       .lean(),
     Achievement.find({
-      teamMemberIds: rawMember._id.toString(),
-      verificationStatus: "verified",
+      $or: [
+        { teamMemberIds: rawMember._id.toString() },
+        { memberId: rawMember._id.toString() },
+      ],
+      verificationStatus: { $in: ["verified", "public"] },
     })
-      .select("title eventName position year certificateUrl description")
+      .select(
+        "title slug eventName organizer position prizeAmount year certificateUrl description teamLeader teamMembers teamMemberIds technologies",
+      )
       .lean(),
+    getPublicTeamMembers(),
   ]);
+
+  const ownerMemberCardInfo: ShareCardMemberInfo = {
+    id: rawMember._id.toString(),
+    name: member.name,
+    username: member.username,
+    designation: member.designation,
+    avatar: member.avatar,
+    profileUrl: `/team/${member.username || rawMember._id.toString()}`,
+  };
+
+  const resolveAgencyMembers = (aa: any): ShareCardMemberInfo[] => {
+    const rawNames = Array.from(
+      new Set([aa.teamLeader, ...(aa.teamMembers || [])].filter(Boolean))
+    );
+    const byId = new Map<string, ShareCardMemberInfo>();
+    const findProf = (val: string) => {
+      const norm = String(val || "").trim().toLowerCase();
+      return (allPublicMembers || []).find(
+        (tm: any) =>
+          tm._id === val ||
+          String(tm.name || "").trim().toLowerCase() === norm ||
+          String(tm.username || "").trim().toLowerCase() === norm
+      );
+    };
+    for (const id of aa.teamMemberIds || []) {
+      const prof = findProf(id);
+      if (prof) {
+        byId.set(prof._id, {
+          id: prof._id,
+          name: prof.name,
+          username: prof.username,
+          designation: prof.designation,
+          avatar: prof.avatar,
+          profileUrl: `/team/${prof.username || prof._id}`,
+          isLeader: prof.name === aa.teamLeader,
+        });
+      }
+    }
+    for (const nm of rawNames) {
+      const prof = findProf(nm);
+      if (prof) {
+        byId.set(prof._id, {
+          id: prof._id,
+          name: prof.name,
+          username: prof.username,
+          designation: prof.designation,
+          avatar: prof.avatar,
+          profileUrl: `/team/${prof.username || prof._id}`,
+          isLeader: nm === aa.teamLeader || prof.name === aa.teamLeader,
+        });
+      }
+    }
+    if (!byId.has(ownerMemberCardInfo.id || "")) {
+      byId.set(ownerMemberCardInfo.id || ownerMemberCardInfo.name, {
+        ...ownerMemberCardInfo,
+        isLeader: ownerMemberCardInfo.name === aa.teamLeader,
+      });
+    }
+    const matchedLower = new Set(
+      Array.from(byId.values()).map((m) => m.name.trim().toLowerCase())
+    );
+    const unmatched: ShareCardMemberInfo[] = rawNames
+      .filter((n) => !matchedLower.has(String(n).trim().toLowerCase()))
+      .map((name) => ({ name: String(name), isLeader: name === aa.teamLeader }));
+    return [...Array.from(byId.values()), ...unmatched];
+  };
 
   const allSkillTags = Array.from(
     new Set([
@@ -610,7 +687,7 @@ export default async function PublicTeamMemberProfilePage({
                       </p>
                     )}
                     {(ac.certificateUrl || ac.proofUrl) && (
-                      <div className="flex items-center gap-4 pt-2 border-t border-white/5 text-xs font-medium">
+                      <div className="flex flex-wrap items-center gap-4 pt-2 border-t border-white/5 text-xs font-medium">
                         {ac.certificateUrl && (
                           <a
                             href={ac.certificateUrl}
@@ -634,6 +711,24 @@ export default async function PublicTeamMemberProfilePage({
                         )}
                       </div>
                     )}
+                    <div className="pt-2 border-t border-white/5 flex justify-end">
+                      <CreateShareCardButton
+                        label="Create Share Card"
+                        achievement={{
+                          id: ac.id,
+                          title: ac.title,
+                          eventName: ac.eventName || ac.organizer,
+                          organizer: ac.organizer,
+                          position: ac.rank || ac.award,
+                          prizeAmount: ac.award,
+                          year: ac.year || ac.date,
+                          category: ac.category,
+                          description: ac.description,
+                          shareUrl: `/team/${member.username || rawMember._id.toString()}`,
+                          members: [ownerMemberCardInfo],
+                        }}
+                      />
+                    </div>
                   </div>
                 ))}
 
@@ -660,6 +755,36 @@ export default async function PublicTeamMemberProfilePage({
                         {aa.description}
                       </p>
                     )}
+                    <div className="pt-2 border-t border-white/5 flex items-center justify-between gap-2">
+                      {aa.slug ? (
+                        <Link
+                          href={`/achievements/${aa.slug}`}
+                          className="text-xs font-semibold text-[#FF6B2C] hover:underline"
+                        >
+                          View Details →
+                        </Link>
+                      ) : (
+                        <span />
+                      )}
+                      <CreateShareCardButton
+                        label="Create Share Card"
+                        achievement={{
+                          id: aa._id.toString(),
+                          title: aa.title,
+                          eventName: aa.eventName,
+                          organizer: aa.organizer,
+                          position: aa.position,
+                          prizeAmount: aa.prizeAmount,
+                          year: aa.year,
+                          description: aa.description,
+                          technologies: aa.technologies,
+                          shareUrl: aa.slug
+                            ? `/achievements/${aa.slug}`
+                            : `/team/${member.username || rawMember._id.toString()}`,
+                          members: resolveAgencyMembers(aa),
+                        }}
+                      />
+                    </div>
                   </div>
                 ))}
               </div>

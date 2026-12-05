@@ -13,6 +13,7 @@ import {
 import AchievementCardStudio, {
   CardSourceOption,
 } from "@/components/shared/AchievementCardStudio";
+import { CreateShareCardButton } from "@/components/shared/SocialAchievementCardModal";
 import { uploadEventAsset } from "@/components/events/event-types";
 
 const CATEGORIES = [
@@ -46,6 +47,7 @@ const INITIAL_FORM = {
 
 export default function TeamAchievementsPage() {
   const [items, setItems] = useState<any[]>([]);
+  const [profile, setProfile] = useState<any>(null);
   const [memberName, setMemberName] = useState("Team Member");
   const [loading, setLoading] = useState(true);
   const [submitting, setSubmitting] = useState(false);
@@ -69,8 +71,9 @@ export default function TeamAchievementsPage() {
       } else {
         setFeedback({ type: "error", text: achData.error || "Failed to load achievements." });
       }
-      if (profRes.ok && profData.success && profData.data?.name) {
-        setMemberName(profData.data.name);
+      if (profRes.ok && profData.success && profData.data) {
+        setProfile(profData.data);
+        if (profData.data.name) setMemberName(profData.data.name);
       }
     } catch {
       setFeedback({ type: "error", text: "Network error while loading achievements." });
@@ -416,17 +419,58 @@ export default function TeamAchievementsPage() {
                       </div>
                     )}
                   </div>
-                  <span
-                    className={`text-[10px] px-2.5 py-1 rounded-lg font-bold capitalize ${
-                      a.verificationStatus === "verified" || a.verificationStatus === "public"
-                        ? "bg-emerald-500/15 text-emerald-400"
-                        : a.verificationStatus === "rejected"
-                        ? "bg-red-500/15 text-red-400"
-                        : "bg-amber-500/15 text-amber-300"
-                    }`}
-                  >
-                    {a.verificationStatus}
-                  </span>
+                  <div className="flex flex-col items-end gap-2 shrink-0">
+                    <span
+                      className={`text-[10px] px-2.5 py-1 rounded-lg font-bold capitalize ${
+                        a.verificationStatus === "verified" || a.verificationStatus === "public"
+                          ? "bg-emerald-500/15 text-emerald-400"
+                          : a.verificationStatus === "rejected"
+                          ? "bg-red-500/15 text-red-400"
+                          : "bg-amber-500/15 text-amber-300"
+                      }`}
+                    >
+                      {a.verificationStatus}
+                    </span>
+                    <CreateShareCardButton
+                      label="Create Share Card"
+                      achievement={{
+                        id: a._id,
+                        title: a.title,
+                        eventName: a.eventName,
+                        organizer: a.organizer,
+                        position: a.position,
+                        prizeAmount: a.prizeAmount,
+                        year: a.year,
+                        category: a.category,
+                        description: a.description,
+                        technologies: a.technologies,
+                        shareUrl: a.slug
+                          ? `/achievements/${a.slug}`
+                          : profile?.username
+                          ? `/team/${profile.username}`
+                          : "/achievements",
+                        members: (() => {
+                          const raw = Array.from(
+                            new Set([a.teamLeader, ...(a.teamMembers || []), memberName].filter(Boolean))
+                          );
+                          return raw.map((name: string) => {
+                            const isMe =
+                              profile &&
+                              name.trim().toLowerCase() === String(profile.name || "").trim().toLowerCase();
+                            return {
+                              name,
+                              id: isMe ? profile._id : undefined,
+                              username: isMe ? profile.username : undefined,
+                              designation: isMe ? profile.designation : undefined,
+                              avatar: isMe ? profile.avatar : undefined,
+                              profileUrl: isMe && profile.username ? `/team/${profile.username}` : undefined,
+                              isLeader: name === a.teamLeader,
+                            };
+                          });
+                        })(),
+                      }}
+                    />
+                  </div>
                 </div>
               ))}
             </div>

@@ -3,6 +3,7 @@
 import React, { useEffect, useState } from "react";
 import Link from "next/link";
 import { Globe, ExternalLink, Award, FolderKanban, Edit3 } from "lucide-react";
+import { CreateShareCardButton } from "@/components/shared/SocialAchievementCardModal";
 
 export default function TeamPortfolioPage() {
   const [profile, setProfile] = useState<any>(null);
@@ -169,35 +170,99 @@ export default function TeamPortfolioPage() {
               {achievements.map((a) => (
                 <div
                   key={a._id}
-                  className="p-3 rounded-xl bg-[#0D1016] border border-[#242C38] flex justify-between items-center text-xs"
+                  className="p-3 rounded-xl bg-[#0D1016] border border-[#242C38] flex flex-wrap justify-between items-center gap-2 text-xs"
                 >
-                  <span className="font-bold text-white">{a.title}</span>
-                  <span
-                    className={`capitalize font-semibold ${
-                      a.verificationStatus === "verified" || a.verificationStatus === "public"
-                        ? "text-emerald-400"
-                        : "text-amber-300"
-                    }`}
-                  >
-                    {a.verificationStatus}
-                  </span>
+                  <div className="min-w-0">
+                    <div className="font-bold text-white truncate">{a.title}</div>
+                    <div className="text-[11px] text-[#8B96A5]">
+                      {a.position} •{" "}
+                      <span
+                        className={`capitalize font-semibold ${
+                          a.verificationStatus === "verified" || a.verificationStatus === "public"
+                            ? "text-emerald-400"
+                            : "text-amber-300"
+                        }`}
+                      >
+                        {a.verificationStatus}
+                      </span>
+                    </div>
+                  </div>
+                  <CreateShareCardButton
+                    label="Share Card"
+                    achievement={{
+                      id: a._id,
+                      title: a.title,
+                      eventName: a.eventName,
+                      organizer: a.organizer,
+                      position: a.position,
+                      prizeAmount: a.prizeAmount,
+                      year: a.year,
+                      description: a.description,
+                      technologies: a.technologies,
+                      shareUrl: a.slug
+                        ? `/achievements/${a.slug}`
+                        : profile.username
+                        ? `/team/${profile.username}`
+                        : "/achievements",
+                      members: Array.from(
+                        new Set([a.teamLeader, ...(a.teamMembers || []), profile.name].filter(Boolean))
+                      ).map((name: string) => {
+                        const isMe =
+                          name.trim().toLowerCase() === String(profile.name || "").trim().toLowerCase();
+                        return {
+                          name,
+                          id: isMe ? profile._id : undefined,
+                          username: isMe ? profile.username : undefined,
+                          designation: isMe ? profile.designation : undefined,
+                          avatar: isMe ? profile.avatar : undefined,
+                          profileUrl: isMe && profile.username ? `/team/${profile.username}` : undefined,
+                          isLeader: name === a.teamLeader,
+                        };
+                      }),
+                    }}
+                  />
                 </div>
               ))}
               {personalAchievements.map((a: any) => (
                 <div
                   key={a.id}
-                  className="p-3 rounded-xl bg-[#0D1016] border border-[#242C38] flex justify-between items-center text-xs"
+                  className="p-3 rounded-xl bg-[#0D1016] border border-[#242C38] flex flex-wrap justify-between items-center gap-2 text-xs"
                 >
-                  <span className="font-bold text-white">{a.title}</span>
-                  <span
-                    className={`capitalize text-[10px] px-2 py-0.5 rounded font-bold ${
-                      a.approvalStatus === "approved"
-                        ? "bg-emerald-500/15 text-emerald-400"
-                        : "bg-amber-500/15 text-amber-300"
-                    }`}
-                  >
-                    {a.visibility} • {a.approvalStatus}
-                  </span>
+                  <div className="min-w-0">
+                    <div className="font-bold text-white truncate">{a.title}</div>
+                    <span
+                      className={`capitalize text-[10px] px-2 py-0.5 rounded font-bold inline-block mt-1 ${
+                        a.approvalStatus === "approved"
+                          ? "bg-emerald-500/15 text-emerald-400"
+                          : "bg-amber-500/15 text-amber-300"
+                      }`}
+                    >
+                      {a.visibility} • {a.approvalStatus}
+                    </span>
+                  </div>
+                  <CreateShareCardButton
+                    label="Share Card"
+                    achievement={{
+                      id: a.id,
+                      title: a.title,
+                      organizer: a.organizer,
+                      position: a.rank || a.award,
+                      prizeAmount: a.award,
+                      year: a.date,
+                      category: a.category,
+                      shareUrl: profile.username ? `/team/${profile.username}` : "/achievements",
+                      members: [
+                        {
+                          id: profile._id,
+                          name: profile.name,
+                          username: profile.username,
+                          designation: profile.designation,
+                          avatar: profile.avatar,
+                          profileUrl: profile.username ? `/team/${profile.username}` : undefined,
+                        },
+                      ],
+                    }}
+                  />
                 </div>
               ))}
             </div>

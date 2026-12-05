@@ -8,6 +8,10 @@ import WhatsAppButton from "@/components/shared/WhatsAppButton";
 import MaintenanceScreen from "@/components/shared/MaintenanceScreen";
 import AnalyticsTracker from "@/components/shared/AnalyticsTracker";
 import {
+  CreateShareCardButton,
+  ShareCardMemberInfo,
+} from "@/components/shared/SocialAchievementCardModal";
+import {
   getAchievementBySlug,
   getPublicTeamMembers,
   getWebsiteSettings,
@@ -109,11 +113,70 @@ export default async function AchievementDetailsPage({
             <strong className="text-white">{item.organizer}</strong>
           </div>
 
-          {item.prizeAmount && (
-            <div className="inline-block px-4 py-2 rounded-2xl bg-[#FF6B35]/15 border border-[#FF6B35]/40 text-xs sm:text-sm font-bold text-[#FF6B35]">
-              Prize / Honor: {item.prizeAmount}
-            </div>
-          )}
+          <div className="flex flex-wrap items-center gap-3">
+            {item.prizeAmount && (
+              <div className="inline-block px-4 py-2 rounded-2xl bg-[#FF6B35]/15 border border-[#FF6B35]/40 text-xs sm:text-sm font-bold text-[#FF6B35]">
+                Prize / Honor: {item.prizeAmount}
+              </div>
+            )}
+            <CreateShareCardButton
+              label="Create Share Card"
+              achievement={(() => {
+                const rawNames: string[] = Array.from(
+                  new Set([item.teamLeader, ...(item.teamMembers || [])].filter(Boolean))
+                );
+                const byId = new Map<string, ShareCardMemberInfo>();
+                for (const id of item.teamMemberIds || []) {
+                  const prof = findMemberProfile(id);
+                  if (prof) {
+                    byId.set(prof._id, {
+                      id: prof._id,
+                      name: prof.name,
+                      username: prof.username,
+                      designation: prof.designation,
+                      avatar: prof.avatar,
+                      profileUrl: `/team/${prof.username || prof._id}`,
+                      isLeader: prof.name === item.teamLeader,
+                    });
+                  }
+                }
+                for (const nm of rawNames) {
+                  const prof = findMemberProfile(nm);
+                  if (prof) {
+                    byId.set(prof._id, {
+                      id: prof._id,
+                      name: prof.name,
+                      username: prof.username,
+                      designation: prof.designation,
+                      avatar: prof.avatar,
+                      profileUrl: `/team/${prof.username || prof._id}`,
+                      isLeader: nm === item.teamLeader || prof.name === item.teamLeader,
+                    });
+                  }
+                }
+                const matchedLower = new Set(
+                  Array.from(byId.values()).map((m) => m.name.trim().toLowerCase())
+                );
+                const unmatched: ShareCardMemberInfo[] = rawNames
+                  .filter((n) => !matchedLower.has(String(n).trim().toLowerCase()))
+                  .map((name) => ({ name, isLeader: name === item.teamLeader }));
+                return {
+                  id: String(item._id || ""),
+                  title: item.title,
+                  eventName: item.eventName,
+                  organizer: item.organizer,
+                  position: item.position,
+                  prizeAmount: item.prizeAmount,
+                  year: item.year,
+                  category: item.category,
+                  description: item.description,
+                  technologies: item.technologies,
+                  shareUrl: `/achievements/${item.slug}`,
+                  members: [...Array.from(byId.values()), ...unmatched],
+                };
+              })()}
+            />
+          </div>
         </div>
 
         {/* Certificate / Editorial Showcase Card */}

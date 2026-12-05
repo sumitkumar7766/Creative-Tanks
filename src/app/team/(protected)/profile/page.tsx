@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
+import { CreateShareCardButton } from "@/components/shared/SocialAchievementCardModal";
 import {
   User,
   Code2,
@@ -28,6 +29,8 @@ import {
   Image as ImageIcon,
   FileCheck2,
   X,
+  ArrowLeft,
+  ArrowRight,
 } from "lucide-react";
 
 type Visibility = "public" | "private";
@@ -467,15 +470,15 @@ export default function TeamProfilePage() {
     return null;
   }
 
-  async function handleSave(submitForApproval: boolean) {
-    if (!profile) return;
+  async function handleSave(submitForApproval: boolean): Promise<boolean> {
+    if (!profile) return false;
     setError(null);
     setSuccess(null);
 
     const validationErr = validateProfile(profile);
     if (validationErr) {
       setError(validationErr);
-      return;
+      return false;
     }
 
     setSaving(true);
@@ -508,11 +511,26 @@ export default function TeamProfilePage() {
         throw new Error(json.error || "Failed to save profile");
       }
       setProfile(json.data);
-      setSuccess(json.message || "Profile saved!");
+      setSuccess(
+        submitForApproval
+          ? "Complete profile submitted for Admin approval!"
+          : json.message || "Section saved as draft!"
+      );
+      return true;
     } catch (err: any) {
       setError(err.message || "Unable to save profile.");
+      return false;
     } finally {
       setSaving(false);
+    }
+  }
+
+  async function handleSaveAndNext() {
+    const idx = TABS.findIndex((t) => t.key === activeTab);
+    const ok = await handleSave(false);
+    if (ok && idx >= 0 && idx < TABS.length - 1) {
+      setActiveTab(TABS[idx + 1].key);
+      window.scrollTo({ top: 0, behavior: "smooth" });
     }
   }
 
@@ -739,15 +757,6 @@ export default function TeamProfilePage() {
             >
               {saving ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Save className="w-3.5 h-3.5" />}
               Save Draft
-            </button>
-            <button
-              type="button"
-              disabled={saving}
-              onClick={() => handleSave(true)}
-              className="inline-flex items-center gap-1.5 rounded-xl bg-[#FF6B2C] px-4 py-2 text-xs font-semibold text-white hover:bg-[#ff7f47] disabled:opacity-50 transition shadow-lg shadow-[#FF6B2C]/20"
-            >
-              {saving ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Send className="w-3.5 h-3.5" />}
-              Save &amp; Submit for Approval
             </button>
           </div>
         </div>
@@ -1717,7 +1726,34 @@ export default function TeamProfilePage() {
                       <ApprovalBadge status={ach.approvalStatus} />
                     </div>
                   </div>
-                  <div className="flex items-center gap-1">
+                  <div className="flex items-center gap-1.5 shrink-0">
+                    <CreateShareCardButton
+                      label="Share Card"
+                      achievement={{
+                        id: ach.id,
+                        title: ach.title,
+                        eventName: ach.eventName || (ach as any).organizer,
+                        organizer: (ach as any).organizer,
+                        position: ach.rank || (ach as any).award,
+                        prizeAmount: (ach as any).award,
+                        year: ach.year || (ach as any).date,
+                        category: ach.type || (ach as any).category,
+                        description: ach.description,
+                        shareUrl: profile.username
+                          ? `/team/${profile.username}`
+                          : "/achievements",
+                        members: [
+                          {
+                            id: profile._id,
+                            name: profile.name,
+                            username: profile.username,
+                            designation: profile.designation,
+                            avatar: profile.avatar,
+                            profileUrl: profile.username ? `/team/${profile.username}` : undefined,
+                          },
+                        ],
+                      }}
+                    />
                     <button
                       type="button"
                       onClick={() => {
@@ -1808,6 +1844,70 @@ export default function TeamProfilePage() {
             </div>
           </div>
         )}
+
+        {/* Step Navigation Bar: Save Draft & Next per section, final Submit for Approval on last step */}
+        {(() => {
+          const currentIdx = TABS.findIndex((t) => t.key === activeTab);
+          const isFirst = currentIdx <= 0;
+          const isLast = currentIdx === TABS.length - 1;
+          const prevTab = !isFirst ? TABS[currentIdx - 1] : null;
+          const nextTab = !isLast ? TABS[currentIdx + 1] : null;
+
+          return (
+            <div className="mt-8 pt-5 border-t border-white/10 flex flex-wrap items-center justify-between gap-3">
+              <div className="flex items-center gap-3">
+                {prevTab ? (
+                  <button
+                    type="button"
+                    disabled={saving}
+                    onClick={() => {
+                      setActiveTab(prevTab.key);
+                      window.scrollTo({ top: 0, behavior: "smooth" });
+                    }}
+                    className="inline-flex items-center gap-1.5 rounded-xl border border-white/15 bg-[#08090D] px-4 py-2.5 text-xs font-semibold text-slate-200 hover:bg-white/5 disabled:opacity-50 transition"
+                  >
+                    <ArrowLeft className="w-3.5 h-3.5" />
+                    Previous: {prevTab.label}
+                  </button>
+                ) : (
+                  <span className="text-xs text-slate-400 font-medium">
+                    Step {currentIdx + 1} of {TABS.length}
+                  </span>
+                )}
+              </div>
+
+              <div className="flex flex-wrap items-center gap-3">
+                {!isFirst && (
+                  <span className="text-xs text-slate-400 font-medium hidden sm:inline">
+                    Step {currentIdx + 1} of {TABS.length}
+                  </span>
+                )}
+                {nextTab ? (
+                  <button
+                    type="button"
+                    disabled={saving}
+                    onClick={handleSaveAndNext}
+                    className="inline-flex items-center gap-1.5 rounded-xl bg-[#FF6B2C] px-5 py-2.5 text-xs font-bold text-white hover:bg-[#ff7f47] disabled:opacity-50 transition shadow-lg shadow-[#FF6B2C]/20"
+                  >
+                    {saving ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Save className="w-3.5 h-3.5" />}
+                    <span>Save Draft &amp; Next: {nextTab.label}</span>
+                    <ArrowRight className="w-3.5 h-3.5" />
+                  </button>
+                ) : (
+                  <button
+                    type="button"
+                    disabled={saving}
+                    onClick={() => handleSave(true)}
+                    className="inline-flex items-center gap-1.5 rounded-xl bg-[#FF6B2C] px-5 py-2.5 text-xs font-bold text-white hover:bg-[#ff7f47] disabled:opacity-50 transition shadow-lg shadow-[#FF6B2C]/20"
+                  >
+                    {saving ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Send className="w-3.5 h-3.5" />}
+                    <span>Save Complete Profile &amp; Send for Approval</span>
+                  </button>
+                )}
+              </div>
+            </div>
+          );
+        })()}
       </div>
     </div>
   );

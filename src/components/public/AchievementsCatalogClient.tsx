@@ -3,6 +3,10 @@
 import React, { useState } from "react";
 import Link from "next/link";
 import { Trophy, ArrowRight, Calendar, Users } from "lucide-react";
+import {
+  CreateShareCardButton,
+  ShareCardMemberInfo,
+} from "@/components/shared/SocialAchievementCardModal";
 
 export default function AchievementsCatalogClient({
   achievements,
@@ -36,6 +40,48 @@ export default function AchievementsCatalogClient({
     { id: "top_rank", label: "Top Rankings" },
     { id: "innovation_award", label: "Innovation Awards" },
   ];
+
+  const resolveAchievementMembers = (ach: any): ShareCardMemberInfo[] => {
+    const rawNames = Array.from(
+      new Set([ach.teamLeader, ...(ach.teamMembers || [])].filter(Boolean))
+    );
+    const byId = new Map<string, ShareCardMemberInfo>();
+    for (const id of ach.teamMemberIds || []) {
+      const prof = findMemberProfile(id);
+      if (prof) {
+        byId.set(prof._id, {
+          id: prof._id,
+          name: prof.name,
+          username: prof.username,
+          designation: prof.designation,
+          avatar: prof.avatar,
+          profileUrl: `/team/${prof.username || prof._id}`,
+          isLeader: prof.name === ach.teamLeader,
+        });
+      }
+    }
+    for (const nm of rawNames) {
+      const prof = findMemberProfile(nm);
+      if (prof) {
+        byId.set(prof._id, {
+          id: prof._id,
+          name: prof.name,
+          username: prof.username,
+          designation: prof.designation,
+          avatar: prof.avatar,
+          profileUrl: `/team/${prof.username || prof._id}`,
+          isLeader: nm === ach.teamLeader || prof.name === ach.teamLeader,
+        });
+      }
+    }
+    const matchedLower = new Set(
+      Array.from(byId.values()).map((m) => m.name.trim().toLowerCase())
+    );
+    const unmatched: ShareCardMemberInfo[] = rawNames
+      .filter((n) => !matchedLower.has(String(n).trim().toLowerCase()))
+      .map((name) => ({ name: String(name), isLeader: name === ach.teamLeader }));
+    return [...Array.from(byId.values()), ...unmatched];
+  };
 
   const filtered = achievements.filter((a) => {
     if (filter === "all") return true;
@@ -136,7 +182,7 @@ export default function AchievementsCatalogClient({
               </div>
             </div>
 
-            <div className="pt-4 border-t border-white/10 flex items-center justify-between">
+            <div className="pt-4 border-t border-white/10 flex flex-wrap items-center justify-between gap-3">
               <div className="flex items-center gap-2 text-xs text-slate-400">
                 <Users className="w-3.5 h-3.5 text-slate-500" />
                 {(() => {
@@ -157,13 +203,32 @@ export default function AchievementsCatalogClient({
                 })()}
               </div>
 
-              <Link
-                href={`/achievements/${ach.slug}`}
-                className="inline-flex items-center gap-1.5 text-xs font-bold text-[#FF6B35] hover:text-[#ff8152] transition-colors"
-              >
-                <span>View Case Study</span>
-                <ArrowRight className="w-3.5 h-3.5" />
-              </Link>
+              <div className="flex items-center gap-3">
+                <CreateShareCardButton
+                  label="Create Card"
+                  achievement={{
+                    id: ach._id,
+                    title: ach.title,
+                    eventName: ach.eventName,
+                    organizer: ach.organizer,
+                    position: ach.position,
+                    prizeAmount: ach.prizeAmount,
+                    year: ach.year,
+                    category: ach.category,
+                    description: ach.description,
+                    technologies: ach.technologies,
+                    shareUrl: `/achievements/${ach.slug}`,
+                    members: resolveAchievementMembers(ach),
+                  }}
+                />
+                <Link
+                  href={`/achievements/${ach.slug}`}
+                  className="inline-flex items-center gap-1.5 text-xs font-bold text-[#FF6B35] hover:text-[#ff8152] transition-colors"
+                >
+                  <span>View Case Study</span>
+                  <ArrowRight className="w-3.5 h-3.5" />
+                </Link>
+              </div>
             </div>
           </div>
         ))}
