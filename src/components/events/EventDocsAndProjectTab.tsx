@@ -11,7 +11,12 @@ import {
   Save,
   Lock,
   Loader2,
+  Eye,
+  Download,
 } from "lucide-react";
+import DocumentViewerModal, {
+  buildPlatformFileUrl,
+} from "@/components/shared/DocumentViewerModal";
 import {
   EVENT_DOC_CATEGORIES,
   PROJECT_DEV_STAGES,
@@ -44,6 +49,7 @@ export function EventDocumentsTab({
   const [description, setDescription] = useState("");
   const [visibility, setVisibility] = useState<"team" | "coordinators_only" | "admin_only">("team");
   const [uploading, setUploading] = useState(false);
+  const [previewDoc, setPreviewDoc] = useState<{ title: string; url: string } | null>(null);
 
   const canUpload =
     mode === "admin" ||
@@ -182,14 +188,22 @@ export function EventDocumentsTab({
             </div>
 
             <div className="flex items-center justify-between pt-2 border-t border-white/10 text-xs">
-              <a
-                href={doc.fileUrl}
-                target="_blank"
-                rel="noreferrer"
-                className="inline-flex items-center gap-1 text-[#FF6B2C] hover:underline font-medium"
-              >
-                <ExternalLink className="w-3.5 h-3.5" /> Open / Download
-              </a>
+              <div className="flex items-center gap-3">
+                <button
+                  type="button"
+                  onClick={() => setPreviewDoc({ title: doc.fileName, url: doc.fileUrl })}
+                  className="inline-flex items-center gap-1 text-[#FF6B2C] hover:underline font-semibold"
+                >
+                  <Eye className="w-3.5 h-3.5" /> View
+                </button>
+                <a
+                  href={buildPlatformFileUrl(doc.fileUrl, doc.fileName, true)}
+                  download={doc.fileName}
+                  className="inline-flex items-center gap-1 text-emerald-400 hover:underline font-semibold"
+                >
+                  <Download className="w-3.5 h-3.5" /> Download
+                </a>
+              </div>
               <div className="flex items-center gap-2">
                 <span className="text-[10px] text-slate-400 uppercase">{doc.visibility}</span>
                 {mode === "admin" && (
@@ -211,6 +225,13 @@ export function EventDocumentsTab({
           </div>
         ))}
       </div>
+
+      <DocumentViewerModal
+        open={Boolean(previewDoc)}
+        title={previewDoc?.title || "Document"}
+        fileUrl={previewDoc?.url || ""}
+        onClose={() => setPreviewDoc(null)}
+      />
     </div>
   );
 }
