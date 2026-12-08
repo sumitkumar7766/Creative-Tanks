@@ -194,7 +194,7 @@ export async function PATCH(
       );
     }
     const emoji = String(body.appreciation.emoji).slice(0, 12);
-    const message = String(body.appreciation.message || "").trim().slice(0, 240);
+    const message = String(body.appreciation.message || "").trim().slice(0, 8000);
     task.appreciations = task.appreciations || [];
     task.appreciations.push({
       id: uid(),

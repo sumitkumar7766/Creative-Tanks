@@ -116,7 +116,7 @@ export async function PATCH(
   }
 
   const emoji = String(body.appreciation.emoji).slice(0, 12);
-  const message = String(body.appreciation.message || "").trim().slice(0, 240);
+  const message = String(body.appreciation.message || "").trim().slice(0, 8000);
   doc.appreciations = doc.appreciations || [];
   doc.appreciations.push({
     id: `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 6)}`,

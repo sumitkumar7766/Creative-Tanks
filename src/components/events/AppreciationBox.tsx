@@ -28,8 +28,11 @@ export default function AppreciationBox({
   const [message, setMessage] = useState("");
   const [sending, setSending] = useState(false);
 
+  const wordCount = message.trim() ? message.trim().split(/\s+/).length : 0;
+
   async function submit(e: React.FormEvent) {
     e.preventDefault();
+    if (wordCount > 1000) return;
     setSending(true);
     try {
       await onSend(selectedEmoji, message.trim());
@@ -96,33 +99,46 @@ export default function AppreciationBox({
                   </button>
                 ))}
               </div>
-              <div className="flex gap-2">
-                <input
+              <div className="space-y-2">
+                <textarea
+                  rows={3}
                   value={message}
-                  onChange={(e) => setMessage(e.target.value)}
-                  placeholder="Write appreciation note (e.g. Awesome architecture!)..."
-                  maxLength={240}
-                  className="flex-1 rounded-lg bg-[#121720] border border-white/10 px-2.5 py-1.5 text-[11px] text-white focus:border-amber-400 outline-none"
+                  onChange={(e) => {
+                    const val = e.target.value;
+                    const words = val.trim() ? val.trim().split(/\s+/) : [];
+                    if (words.length <= 1000) {
+                      setMessage(val);
+                    }
+                  }}
+                  placeholder="Write your appreciation message (up to 1000 words)..."
+                  className="w-full rounded-lg bg-[#121720] border border-white/10 px-2.5 py-2 text-[11px] text-white focus:border-amber-400 outline-none resize-y"
                 />
-                <button
-                  type="submit"
-                  disabled={sending}
-                  className="px-3 py-1.5 rounded-lg bg-amber-500 hover:bg-amber-400 text-black font-bold text-[11px] inline-flex items-center gap-1 disabled:opacity-50"
-                >
-                  {sending ? (
-                    <Loader2 className="w-3 h-3 animate-spin" />
-                  ) : (
-                    <Send className="w-3 h-3" />
-                  )}
-                  Send
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setOpen(false)}
-                  className="px-2 py-1.5 rounded-lg bg-white/5 text-slate-400 hover:text-white text-[11px]"
-                >
-                  Cancel
-                </button>
+                <div className="flex items-center justify-between gap-2">
+                  <span className={`text-[10px] ${wordCount > 1000 ? "text-rose-400" : "text-slate-400"}`}>
+                    {wordCount} / 1000 words
+                  </span>
+                  <div className="flex items-center gap-2">
+                    <button
+                      type="submit"
+                      disabled={sending || wordCount > 1000}
+                      className="px-3 py-1.5 rounded-lg bg-amber-500 hover:bg-amber-400 text-black font-bold text-[11px] inline-flex items-center gap-1 disabled:opacity-50"
+                    >
+                      {sending ? (
+                        <Loader2 className="w-3 h-3 animate-spin" />
+                      ) : (
+                        <Send className="w-3 h-3" />
+                      )}
+                      Send
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setOpen(false)}
+                      className="px-2 py-1.5 rounded-lg bg-white/5 text-slate-400 hover:text-white text-[11px]"
+                    >
+                      Cancel
+                    </button>
+                  </div>
+                </div>
               </div>
             </form>
           )}
