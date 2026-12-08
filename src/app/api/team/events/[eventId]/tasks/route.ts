@@ -186,6 +186,44 @@ export async function PATCH(
     task.reviewerId === auth.member.id;
 
   // Comment on any visible event task
+  if (body.appreciation?.emoji) {
+    if (!membership.isTeamLeader && !membership.isCoordinator) {
+      return NextResponse.json(
+        { success: false, error: "Only Team Leaders or Coordinators can appreciate task work." },
+        { status: 403 }
+      );
+    }
+    const emoji = String(body.appreciation.emoji).slice(0, 12);
+    const message = String(body.appreciation.message || "").trim().slice(0, 240);
+    task.appreciations = task.appreciations || [];
+    task.appreciations.push({
+      id: uid(),
+      emoji,
+      message,
+      byId: auth.member.id,
+      byName: auth.member.name,
+      byRole: "team_leader",
+      createdAt: new Date(),
+    });
+    task.history.push({
+      action: "appreciated",
+      actorId: auth.member.id,
+      actorName: auth.member.name,
+      detail: `Appreciated ${emoji}${message ? `: ${message}` : ""}`,
+      at: new Date(),
+    });
+    await task.save();
+    await notifyEventParticipants({
+      eventId,
+      memberIds: task.assignedTo,
+      excludeMemberId: auth.member.id,
+      type: "task_updated",
+      title: `${emoji} Team Leader appreciated your work!`,
+      message: `${auth.member.name} appreciated "${task.title}"${message ? `: "${message}"` : ""}`,
+    });
+    return NextResponse.json({ success: true, data: task });
+  }
+
   if (body.addComment) {
     task.comments.push({
       id: uid(),

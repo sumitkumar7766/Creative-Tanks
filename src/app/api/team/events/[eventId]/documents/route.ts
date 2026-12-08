@@ -83,3 +83,73 @@ export async function POST(
 
   return NextResponse.json({ success: true, data: doc }, { status: 201 });
 }
+
+export async function PATCH(
+  req: NextRequest,
+  context: { params: Promise<{ eventId: string }> }
+) {
+  const auth = await requireTeamApi(req);
+  if ("errorResponse" in auth) return auth.errorResponse;
+
+  const { eventId } = await context.params;
+  await connectToDatabase();
+
+  const membership = await getMemberEventAccess(eventId, auth.member.id, false);
+  if (!membership || (!membership.isTeamLeader && !membership.isCoordinator)) {
+    return NextResponse.json(
+      { success: false, error: "Only Team Leaders or Coordinators can appreciate documents." },
+      { status: 403 }
+    );
+  }
+
+  const body = sanitizeInput(await req.json());
+  if (!body.documentId || !body.appreciation?.emoji) {
+    return NextResponse.json(
+      { success: false, error: "documentId and appreciation emoji are required." },
+      { status: 400 }
+    );
+  }
+
+  const doc = await EventDocument.findOne({ _id: body.documentId, eventId });
+  if (!doc) {
+    return NextResponse.json({ success: false, error: "Document not found." }, { status: 404 });
+  }
+
+  const emoji = String(body.appreciation.emoji).slice(0, 12);
+  const message = String(body.appreciation.message || "").trim().slice(0, 240);
+  doc.appreciations = doc.appreciations || [];
+  doc.appreciations.push({
+    id: `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 6)}`,
+    emoji,
+    message,
+    byId: auth.member.id,
+    byName: auth.member.name,
+    byRole: "team_leader",
+    createdAt: new Date(),
+  });
+  await doc.save();
+
+  await Promise.all([
+    recordEventActivity({
+      eventId,
+      actorId: auth.member.id,
+      actorName: auth.member.name,
+      actorRole: "team",
+      activityType: "work_appreciated",
+      message: `${auth.member.name} (Team Leader) reacted ${emoji} to "${doc.fileName}"${message ? `: "${message}"` : ""}`,
+    }),
+    ...(doc.uploadedById && doc.uploadedById !== auth.member.id
+      ? [
+          notifyEventParticipants({
+            eventId,
+            memberIds: [doc.uploadedById],
+            type: "hackathon_update",
+            title: `${emoji} Team Leader appreciated your work!`,
+            message: `${auth.member.name} appreciated "${doc.fileName}"${message ? `: "${message}"` : ""}`,
+          }),
+        ]
+      : []),
+  ]);
+
+  return NextResponse.json({ success: true, data: doc });
+}

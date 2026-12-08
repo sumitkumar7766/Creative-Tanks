@@ -79,6 +79,15 @@ export interface IEventTask extends Document {
     detail: string;
     at: Date;
   }[];
+  appreciations?: {
+    id: string;
+    emoji: string;
+    message: string;
+    byId: string;
+    byName: string;
+    byRole: "admin" | "team_leader";
+    createdAt: Date;
+  }[];
 
   createdAt: Date;
   updatedAt: Date;
@@ -169,6 +178,17 @@ const EventTaskSchema = new Schema<IEventTask>(
         actorName: { type: String, required: true },
         detail: { type: String, required: true },
         at: { type: Date, default: Date.now },
+      },
+    ],
+    appreciations: [
+      {
+        id: { type: String, required: true },
+        emoji: { type: String, required: true },
+        message: { type: String, default: "" },
+        byId: { type: String, required: true },
+        byName: { type: String, required: true },
+        byRole: { type: String, enum: ["admin", "team_leader"], default: "admin" },
+        createdAt: { type: Date, default: Date.now },
       },
     ],
   },

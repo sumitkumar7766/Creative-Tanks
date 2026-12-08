@@ -18,6 +18,7 @@ import {
   WorkspaceMode,
   fmtDate,
 } from "./event-types";
+import AppreciationBox from "./AppreciationBox";
 
 export function EventTasksTab({
   mode,
@@ -473,6 +474,18 @@ export function EventTasksTab({
                     </div>
                   )}
                 </div>
+
+                <AppreciationBox
+                  appreciations={t.appreciations || []}
+                  canAppreciate={
+                    mode === "admin" ||
+                    Boolean(myMembership?.isTeamLeader) ||
+                    Boolean(myMembership?.isCoordinator)
+                  }
+                  onSend={async (emoji, message) => {
+                    await patchTask(t._id, { appreciation: { emoji, message } });
+                  }}
+                />
 
                 {/* Comments */}
                 <div className="pt-3 border-t border-white/10 space-y-2">

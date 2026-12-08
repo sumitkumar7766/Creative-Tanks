@@ -122,6 +122,46 @@ export async function PATCH(
     return NextResponse.json({ success: false, error: "Document not found" }, { status: 404 });
   }
 
+  if (body.appreciation?.emoji) {
+    const emoji = String(body.appreciation.emoji).slice(0, 12);
+    const message = String(body.appreciation.message || "").trim().slice(0, 240);
+    doc.appreciations = doc.appreciations || [];
+    doc.appreciations.push({
+      id: `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 6)}`,
+      emoji,
+      message,
+      byId: auth.user.id,
+      byName: auth.user.name,
+      byRole: "admin",
+      createdAt: new Date(),
+    });
+    await doc.save();
+
+    await Promise.all([
+      recordEventActivity({
+        eventId,
+        actorId: auth.user.id,
+        actorName: auth.user.name,
+        actorRole: "admin",
+        activityType: "work_appreciated",
+        message: `${auth.user.name} reacted ${emoji} to "${doc.fileName}"${message ? `: "${message}"` : ""}`,
+      }),
+      ...(doc.uploadedByRole === "team" && doc.uploadedById
+        ? [
+            notifyEventParticipants({
+              eventId,
+              memberIds: [doc.uploadedById],
+              type: "hackathon_update",
+              title: `${emoji} Your work was appreciated!`,
+              message: `${auth.user.name} appreciated "${doc.fileName}"${message ? `: "${message}"` : ""}`,
+            }),
+          ]
+        : []),
+    ]);
+
+    return NextResponse.json({ success: true, data: doc });
+  }
+
   if (body.approvalStatus) {
     doc.approvalStatus = body.approvalStatus;
     if (body.approvalStatus === "approved") doc.approvedByName = auth.user.name;

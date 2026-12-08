@@ -41,6 +41,15 @@ export interface IEventDocument extends Document {
   isSensitive: boolean;
   approvalStatus: "pending" | "approved" | "rejected";
   approvedByName?: string;
+  appreciations?: {
+    id: string;
+    emoji: string;
+    message: string;
+    byId: string;
+    byName: string;
+    byRole: "admin" | "team_leader";
+    createdAt: Date;
+  }[];
   createdAt: Date;
   updatedAt: Date;
 }
@@ -82,6 +91,17 @@ const EventDocumentSchema = new Schema<IEventDocument>(
       index: true,
     },
     approvedByName: { type: String },
+    appreciations: [
+      {
+        id: { type: String, required: true },
+        emoji: { type: String, required: true },
+        message: { type: String, default: "" },
+        byId: { type: String, required: true },
+        byName: { type: String, required: true },
+        byRole: { type: String, enum: ["admin", "team_leader"], default: "admin" },
+        createdAt: { type: Date, default: Date.now },
+      },
+    ],
   },
   { timestamps: true }
 );

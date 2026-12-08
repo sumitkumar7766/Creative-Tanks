@@ -17,6 +17,7 @@ import {
 import DocumentViewerModal, {
   buildPlatformFileUrl,
 } from "@/components/shared/DocumentViewerModal";
+import AppreciationBox from "./AppreciationBox";
 import {
   EVENT_DOC_CATEGORIES,
   PROJECT_DEV_STAGES,
@@ -95,6 +96,26 @@ export function EventDocumentsTab({
     setFileName("");
     setFileUrl("");
     setDescription("");
+    await onReload();
+  }
+
+  const canAppreciate =
+    mode === "admin" ||
+    Boolean(myMembership?.isTeamLeader) ||
+    Boolean(myMembership?.isCoordinator);
+
+  async function appreciateDoc(documentId: string, emoji: string, message: string) {
+    const res = await fetch(endpoint, {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ documentId, appreciation: { emoji, message } }),
+    });
+    const j = await res.json();
+    if (!res.ok || !j.success) {
+      onFeedback(j.error || "Failed to send appreciation", true);
+      return;
+    }
+    onFeedback(`Sent ${emoji} appreciation!`);
     await onReload();
   }
 
@@ -186,6 +207,12 @@ export function EventDocumentsTab({
               </div>
               {doc.isSensitive && <Lock className="w-3.5 h-3.5 text-amber-400 shrink-0" />}
             </div>
+
+            <AppreciationBox
+              appreciations={doc.appreciations || []}
+              canAppreciate={canAppreciate}
+              onSend={(emoji, message) => appreciateDoc(doc._id, emoji, message)}
+            />
 
             <div className="flex items-center justify-between pt-2 border-t border-white/10 text-xs">
               <div className="flex items-center gap-3">

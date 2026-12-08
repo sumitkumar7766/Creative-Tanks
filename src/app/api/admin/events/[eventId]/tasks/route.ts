@@ -132,6 +132,38 @@ export async function PATCH(
     return NextResponse.json({ success: false, error: "Task not found" }, { status: 404 });
   }
 
+  // Appreciation reaction from Admin
+  if (body.appreciation?.emoji) {
+    const emoji = String(body.appreciation.emoji).slice(0, 12);
+    const message = String(body.appreciation.message || "").trim().slice(0, 240);
+    task.appreciations = task.appreciations || [];
+    task.appreciations.push({
+      id: uid(),
+      emoji,
+      message,
+      byId: auth.user.id,
+      byName: auth.user.name,
+      byRole: "admin",
+      createdAt: new Date(),
+    });
+    task.history.push({
+      action: "appreciated",
+      actorId: auth.user.id,
+      actorName: auth.user.name,
+      detail: `Appreciated ${emoji}${message ? `: ${message}` : ""}`,
+      at: new Date(),
+    });
+    await task.save();
+    await notifyEventParticipants({
+      eventId,
+      memberIds: task.assignedTo,
+      type: "task_updated",
+      title: `${emoji} Your task work was appreciated!`,
+      message: `${auth.user.name} appreciated "${task.title}"${message ? `: "${message}"` : ""}`,
+    });
+    return NextResponse.json({ success: true, data: task });
+  }
+
   // Comment action
   if (body.addComment) {
     task.comments.push({
